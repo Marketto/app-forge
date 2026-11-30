@@ -31,3 +31,22 @@ test("catalogo: leone, versione, Condividi e modalità d'uso", () => {
   assert.doesNotMatch(html, /<ol/);
   assert.match(fs.readFileSync("_site/favicon.svg", "utf8"), /<svg/);
 });
+
+test("alternative: «gruppo» con almeno 2 proposte, etichetta e un solo sì", () => {
+  const alt = { titolo: "T", proposte: [
+    { id: "P1", titolo: "Uno", gruppo: "struttura", dopo: { html: "<p>1</p>" } },
+    { id: "P2", titolo: "Due", gruppo: "struttura", dopo: { html: "<p>2</p>" } }] };
+  assert.deepEqual(validaSpec(alt), []);
+  const sola = { titolo: "T", proposte: [{ id: "P1", titolo: "Uno", gruppo: "g", dopo: { html: "x" } }] };
+  assert.ok(validaSpec(sola).some(x => /gruppo «g»/.test(x)));
+  const html = creaPagina(alt);
+  assert.match(html, /alternativa a /);
+  assert.match(html, /sono alternative/);
+});
+
+test("colori della pagina dalla spec, solo variabili e valori esadecimali", () => {
+  const html = creaPagina({ ...base, colori: { chiaro: { "--accent": "#126a6a", "--x": "red;}" }, scuro: { "--accent": "#5fd1cc" } } });
+  assert.match(html, /:root\{--accent:#126a6a\}/);
+  assert.match(html, /prefers-color-scheme: dark\)\{:root\{--accent:#5fd1cc\}\}/);
+  assert.doesNotMatch(html.split("</style>")[0], /red;/);
+});

@@ -22,7 +22,12 @@ Usa AskUserQuestion (o una lista numerata se non c'è):
 - Fotografa lo stato attuale («prima»): HTML statico che riproduce la schermata con le classi vere dell'app, oppure una schermata ridotta (JPEG ≤ 150 KB come `data:` URL; `npm run ui -- --shots /tmp/s` nelle app dal modello).
 
 ## 3. Bozza delle proposte
-Agente `architetto` per le funzioni, `ui-kawaii` per l'interfaccia. Per ogni proposta: titolo, descrizione in 2 righe, regole che tocca (es. `R11`), pro, contro, lavoro (piccolo/medio/grande), «dopo» (o varianti con il proprio «dopo»).
+Agente `architetto` per le funzioni, `ui-kawaii` per l'interfaccia.
+**Prima decidi il tipo di scelta**: le proposte sono *indipendenti* (si possono fare tutte) o *alternative* (stessa schermata, struttura o stile: se ne fa una sola)?
+- Alternative tra loro → stesso `"gruppo"` (es. `"struttura"`): la pagina ammette un solo «sì» nel gruppo e lo scrive nel prompt.
+- Versioni estetiche di una stessa idea → `varianti` dentro una proposta.
+- Mai alternative come proposte indipendenti: con più «sì» nello stesso ambito la scelta resta ambigua.
+Per ogni proposta: titolo, descrizione in 2 righe, regole che tocca (es. `R11`), pro, contro, lavoro (piccolo/medio/grande), «dopo» (o varianti con il proprio «dopo»).
 I «dopo» sono HTML **statico** (niente script) con le classi e i token dell'app: devono sembrare l'app vera, nei testi italiani definitivi.
 
 ## 4. Revisione
@@ -44,6 +49,7 @@ Scrivi la spec in `docs/proposte/<AAAA-MM-GG>-<tema>.json`:
   ]
 }
 ```
+Facoltativi: `"gruppo"` su una proposta (alternative), `"colori": {"chiaro": {"--accent": "#…"}, "scuro": {…}}` per dare alla pagina i colori dell'app (variabili `--bg --card --ink --muted --line --accent --on --soft`).
 «prima»/«dopo» accettano `html` (+ `css`, `altezza`), `img` (URL o `data:`) con `alt`, oppure `testo`.
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/tools/proposte.mjs docs/proposte/<file>.json --app . -o docs/proposte/<file>.html
@@ -63,6 +69,7 @@ Ogni proposta arriva con uno di questi esiti:
 - **RIPROVA** (era «no» con indicazioni): non realizzarla; prepara una nuova proposta secondo «Prova invece» e rifai i passi 3–6 solo per queste, in una nuova pagina (`…-v2`).
 - **SCARTA** (era «no» senza indicazioni) e **NON DECISA**: non fare nulla.
 Le «Note generali» valgono per tutte.
+Se arrivano più «SÌ» su proposte che si escludono (pagine vecchie, senza `gruppo`), non realizzare niente: chiedi quale tenere, o prepara una `-v2` con il `gruppo`.
 
 1. Segna l'esito nella spec (`"esito": "si|riprova|scarta"`, `"nota"`) e fai commit insieme al lavoro: resta la storia delle decisioni.
 2. Per ogni «SÌ»: requisito in `docs/REQUISITI.md`, codice, testi (`traduzioni`), passo nel wizard se è una funzione visibile (R13), `verifica`. Un commit per proposta.

@@ -24,6 +24,10 @@ export function validaSpec(spec) {
     if (!p.dopo && !(p.varianti || []).length) err.push(`${at}: serve «dopo» oppure «varianti»`);
     for (const [j, v] of (p.varianti || []).entries()) if (!v.id || !v.titolo || !v.dopo) err.push(`${at}.varianti[${j}]: servono id, titolo e dopo`);
   }
+  // «gruppo»: proposte alternative tra loro (stessa schermata o scelta). La pagina ammette un solo «sì» per gruppo.
+  const gruppi = {};
+  for (const p of spec.proposte || []) if (p.gruppo != null) (gruppi[p.gruppo] ||= []).push(p.id);
+  for (const [g, ids] of Object.entries(gruppi)) if (ids.length < 2) err.push(`gruppo «${g}»: servono almeno 2 proposte alternative (per una sola usa le «varianti»)`);
   return err;
 }
 
@@ -35,6 +39,13 @@ export function stiliApp(dir) {
   const font = path.join(dir, "fonts/app-icons.woff2");
   if (fs.existsSync(font)) css = css.replace(/url\(["']?\.\.\/fonts\/app-icons\.woff2["']?\)/g, `url(data:font/woff2;base64,${fs.readFileSync(font).toString("base64")})`);
   return css;
+}
+
+/** «colori» della spec: { "chiaro": {"--accent":"#…"}, "scuro": {…} } per dare alla pagina i colori dell'app invece di quelli predefiniti. */
+export function coloriPagina(c) {
+  if (!c) return "";
+  const vars = o => Object.entries(o || {}).filter(([k, v]) => /^--[a-z-]+$/.test(k) && /^#[0-9a-f]{3,8}$/i.test(v)).map(([k, v]) => k + ":" + v).join(";");
+  return (c.chiaro ? ":root{" + vars(c.chiaro) + "}" : "") + (c.scuro ? "@media (prefers-color-scheme: dark){:root{" + vars(c.scuro) + "}}" : "");
 }
 
 export function creaPagina(spec, { appCss = "" } = {}) {
@@ -54,6 +65,7 @@ export function creaPagina(spec, { appCss = "" } = {}) {
   --ok:#2f7d4f; --mid:#9a5b00; --no:#b3261e; --r:20px; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root { --bg:#1d1a2b; --card:#2b2540; --ink:#f6eefc; --muted:#c9bddc; --line:#3d3456; --accent:#ff9cbd; --on:#2b1530; --soft:#3b2f52;
   --ok:#7ad3a0; --mid:#f3c46b; --no:#ff9b8f; color-scheme: dark; } }
+${coloriPagina(spec.colori)}
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif; }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
@@ -68,6 +80,7 @@ header h1 { margin:0 0 4px; font-size:clamp(1.3rem,4vw,1.8rem); }
 .card h2 { margin:0; font-size:1.2rem; }
 .tags { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
 .tag { font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--soft); }
+.tag.alt { background:var(--card); color:var(--ink); border:2px solid var(--accent); }
 .pc { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin:8px 0; }
 .pc div { border-radius:14px; padding:8px 12px; background:var(--bg); }
 .pc ul { margin:4px 0 0; padding-left:1.1em; }
@@ -117,7 +130,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
 <footer>
   <section class="card" id="finale">
     <h2>Prompt di risposta</h2>
-    <p class="muted">Per ogni proposta scegli sì o no. Con «sì» puoi aggiungere migliorie; con «no» puoi dire cosa riprovare (senza indicazioni la proposta si scarta). Poi genera il prompt e incollalo a Claude.</p>
+    <p class="muted">Per ogni proposta scegli sì o no. Le proposte segnate «alternativa» si escludono: puoi dire sì a una sola. Con «sì» puoi aggiungere migliorie; con «no» puoi dire cosa riprovare (senza indicazioni la proposta si scarta). Poi genera il prompt e incollalo a Claude.</p>
     <label for="general"><strong>Note generali</strong> <span class="muted">(facoltative)</span></label>
     <textarea id="general" placeholder="Indicazioni che valgono per tutte le proposte…"></textarea>
     <div class="btns"><button class="btn" id="gen" type="button">Genera il prompt</button></div>
@@ -164,6 +177,8 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     const card = el("section", { class: "card", id: "p-" + p.id, "aria-labelledby": "h-" + p.id });
     card.append(el("p", { class: "muted", text: "Proposta " + (n + 1) + " di " + S.proposte.length }), el("h2", { id: "h-" + p.id, text: p.titolo }));
     const tags = el("div", { class: "tags" });
+    const alt = p.gruppo != null ? S.proposte.filter(q => q.gruppo === p.gruppo && q.id !== p.id).map(q => q.id) : [];
+    if (alt.length) tags.append(el("span", { class: "tag alt", text: "alternativa a " + alt.join(", ") + ": scegline una" }));
     for (const t of [...(p.regole || []), p.lavoro && "lavoro: " + p.lavoro].filter(Boolean)) tags.append(el("span", { class: "tag", text: t }));
     card.append(tags);
     if (p.descrizione) card.append(el("p", { text: p.descrizione }));
@@ -203,7 +218,15 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       const i = el("input", { type: "radio", name, value: val });
       i.checked = s.scelta === val && (!extra || s.variante === extra);
       i.onchange = () => {
-        s.scelta = val; s.variante = extra || ""; save();
+        s.scelta = val; s.variante = extra || "";
+        // Alternative: un «sì» qui toglie il «sì» alle altre proposte dello stesso gruppo (le note restano).
+        if (val === "si") for (const id of alt) if (st[id]?.scelta === "si") {
+          st[id].scelta = "no"; st[id].variante = "";
+          const no = document.querySelector('input[name="c-' + id + '"][value="no"]');
+          if (no) { no.checked = true; no.dispatchEvent(new Event("change", { bubbles: true })); }
+          toast("Scelta «" + p.id + "» al posto di «" + id + "»: sono alternative");
+        }
+        save();
         if (extra) { shown = extra; card.querySelectorAll('[aria-label="Varianti"] button').forEach((b, k) => b.setAttribute("aria-pressed", String(variants[k].id === extra))); }
         draw();
       };
@@ -248,6 +271,10 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       const nota = (s.nota || "").trim().replace(/\\n+/g, " / ");
       const esito = s.scelta === "si" ? "SÌ" : s.scelta === "no" ? (nota ? "RIPROVA" : "SCARTA") : "NON DECISA";
       let r = (n + 1) + ". [" + p.id + "] " + p.titolo + ": " + esito;
+      if (p.gruppo != null) {
+        const scelta = S.proposte.find(q => q.gruppo === p.gruppo && st[q.id]?.scelta === "si");
+        r += scelta && scelta.id !== p.id ? " (alternativa: scelta " + scelta.id + ")" : " (alternative: " + S.proposte.filter(q => q.gruppo === p.gruppo).map(q => q.id).join("/") + ")";
+      }
       if (v && s.scelta === "si") r += " — variante «" + v.titolo + "» (" + v.id + ")";
       if (nota && s.scelta) r += "\\n   " + (s.scelta === "si" ? "Migliorie: " : "Prova invece: ") + nota;
       L.push(r);
