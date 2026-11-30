@@ -222,6 +222,24 @@
         "generico": false
       },
       "iconaManuale": true
+    },
+    {
+      "id": "cantierino",
+      "nome": "Cantierino",
+      "repo": "Marketto/cantierino",
+      "url": "https://marketto.github.io/cantierino/",
+      "descrizione": "Cruscotto dei tuoi progetti GitHub: attività, priorità e decisioni in attesa.",
+      "categoria": "Lavoro",
+      "mascotte": {
+        "nome": "Momiji",
+        "animale": "panda rosso"
+      },
+      "piattaforme": [
+        "Web"
+      ],
+      "stack": "PWA, JavaScript senza build",
+      "colore": "#f6c3a1",
+      "stato": "in sviluppo"
     }
   ]
 }
