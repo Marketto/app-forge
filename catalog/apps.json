@@ -240,6 +240,24 @@
       "stack": "PWA, JavaScript senza build",
       "colore": "#e07a47",
       "stato": "in sviluppo"
+    },
+    {
+      "id": "sumi-note",
+      "nome": "Sumi Note",
+      "repo": "Marketto/sumi-note",
+      "url": "https://marketto.github.io/sumi-note/",
+      "descrizione": "Note con sync su Dropbox, Google Drive e OneDrive; import da Keep e Note di Apple",
+      "categoria": "Produttività",
+      "mascotte": {
+        "nome": "Sumi",
+        "animale": "seppia"
+      },
+      "piattaforme": [
+        "Web"
+      ],
+      "stack": "PWA, JavaScript senza build",
+      "colore": "#ffe36e",
+      "stato": "in sviluppo"
     }
   ]
 }
