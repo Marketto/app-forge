@@ -14,7 +14,7 @@ test("spec: segnala gli errori utili", () => {
 test("pagina: dati incorporati senza poter chiudere lo script", () => {
   const html = creaPagina({ ...base, titolo: "</script><script>alert(1)</script>" });
   assert.equal((html.match(/<\/script>/g) || []).length, 2, "solo i due script della pagina");
-  assert.match(html, /Genera il prompt/);
+  assert.match(html, /Genera ora/);
   assert.match(html, /name="viewport"/);
 });
 
@@ -41,7 +41,7 @@ test("alternative: «gruppo» con almeno 2 proposte, etichetta e un solo sì", (
   assert.ok(validaSpec(sola).some(x => /gruppo «g»/.test(x)));
   const html = creaPagina(alt);
   assert.match(html, /alternativa a /);
-  assert.match(html, /sono alternative/);
+  assert.match(html, /Nessuna di queste/);
 });
 
 test("colori della pagina dalla spec, solo variabili e valori esadecimali", () => {
@@ -49,4 +49,14 @@ test("colori della pagina dalla spec, solo variabili e valori esadecimali", () =
   assert.match(html, /:root\{--accent:#126a6a\}/);
   assert.match(html, /prefers-color-scheme: dark\)\{:root\{--accent:#5fd1cc\}\}/);
   assert.doesNotMatch(html.split("</style>")[0], /red;/);
+});
+
+test("pagina: alternative in una sola domanda, gruppi validati", () => {
+  const spec = { titolo: "G", gruppi: { pal: "Quale palette?" }, proposte: [
+    { id: "P1", titolo: "A", gruppo: "pal", dopo: { testo: "a" } },
+    { id: "P2", titolo: "B", gruppo: "pal", varianti: [{ id: "X", titolo: "x", dopo: { testo: "x" } }] }] };
+  assert.deepEqual(validaSpec(spec), []);
+  assert.ok(validaSpec({ titolo: "G", proposte: [{ id: "P1", titolo: "A", gruppo: "solo", dopo: { testo: "a" } }] }).some(e => /gruppo/.test(e)));
+  const html = creaPagina(spec);
+  assert.match(html, /groupCard/); assert.match(html, /Nessuna di queste/); assert.match(html, /prompt pronto/);
 });

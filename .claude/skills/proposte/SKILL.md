@@ -1,12 +1,12 @@
 ---
 name: proposte
-description: Prima di modifiche all'interfaccia o di progettare una funzione nuova - analisi, revisione e una pagina HTML con le proposte prima/dopo da scegliere e commentare (anche dal telefono), che genera il prompt di risposta. Usala per «cambia la schermata…», «nuova funzione…», «migliora la UI…».
+description: Ogni volta che ci sono alternative grafiche (palette, varianti di interfaccia, mascotte, icone, stile) o si progetta una funzione nuova - analisi, revisione e una pagina HTML con le varianti da scegliere (anche dal telefono) che genera da sola il prompt di risposta. Usala per «cambia la schermata…», «nuova funzione…», «che colori?», «proponi una mascotte…».
 ---
 # Proposte da scegliere
 
 > **Percorsi**: `tools/proposte.mjs` è in app-forge (`${CLAUDE_PLUGIN_ROOT}` se usi il plugin; senza: `npx -y github:Marketto/app-forge proposte`).
 
-Quando: modifiche visibili dell'interfaccia, funzioni nuove, scelte di stile o mascotte. Non per correzioni di una riga o bug evidenti.
+Quando: **sempre** se ci sono alternative grafiche (palette, varianti UI, mascotte, icone, stile), più le modifiche visibili e le funzioni nuove. Mai proporre alternative grafiche solo a parole. Non per correzioni di una riga o bug evidenti.
 Nessun codice dell'app si tocca finché non arriva il prompt di risposta.
 
 ## 1. Chiedi prima, con scelte (una sola domanda multipla)
@@ -24,7 +24,8 @@ Usa AskUserQuestion (o una lista numerata se non c'è):
 ## 3. Bozza delle proposte
 Agente `architetto` per le funzioni, `ui-kawaii` per l'interfaccia.
 **Prima decidi il tipo di scelta**: le proposte sono *indipendenti* (si possono fare tutte) o *alternative* (stessa schermata, struttura o stile: se ne fa una sola)?
-- Alternative tra loro → stesso `"gruppo"` (es. `"struttura"`): la pagina ammette un solo «sì» nel gruppo e lo scrive nel prompt.
+- **Una scelta = un solo gruppo di pulsanti.** Varianti della stessa cosa (es. 3 palette) → `"varianti"` di una proposta. Proposte alternative tra loro (es. due strutture diverse) → stesso `"gruppo"`: la pagina mostra le schede e poi **una sola domanda** con tutte le alternative (e le loro varianti) più «Nessuna di queste»; titolo della domanda in `"gruppi": {"<gruppo>": "Quale struttura?"}`. Mai due «sì» possibili per la stessa scelta.
+- Scelte non necessarie: `"facoltativa": true`. Il prompt si scrive da solo appena tutte le scelte obbligatorie sono fatte e si aggiorna a ogni modifica.
 - Versioni estetiche di una stessa idea → `varianti` dentro una proposta.
 - Mai alternative come proposte indipendenti: con più «sì» nello stesso ambito la scelta resta ambigua.
 Per ogni proposta: titolo, descrizione in 2 righe, regole che tocca (es. `R11`), pro, contro, lavoro (piccolo/medio/grande), «dopo» (o varianti con il proprio «dopo»).
@@ -61,7 +62,7 @@ Secondo la scelta del punto 1:
 - **Artifact** (privato, telefono e PC): pubblica il file HTML con lo strumento Artifact; dai il link.
 - **File**: invialo (SendUserFile) o indica il percorso.
 - **GitHub Pages**: copia l'HTML in `proposte/` e fai push (pubblico!); link `https://marketto.github.io/<repo>/proposte/<file>.html`. Nel modello `pages.yml` pubblica la cartella `proposte/`.
-Scrivi in una riga: «Per ogni proposta sì o no (con indicazioni se vuoi), poi premi Genera il prompt e incollamelo». Poi **fermati**.
+Scrivi in una riga: «Fai le scelte (con indicazioni se vuoi): il prompt compare da solo in fondo, copialo e incollamelo». Poi **fermati**.
 
 ## 7. Con il prompt di risposta
 Ogni proposta arriva con uno di questi esiti:

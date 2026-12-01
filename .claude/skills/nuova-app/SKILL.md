@@ -14,7 +14,7 @@ Passa l'idea all'agente `architetto`: restituisce piano, 3 mascotte e le domande
 ## 2. Domande a scelta (una sola volta, tutte insieme)
 Usa AskUserQuestion (o una lista numerata se non c'è). Non andare avanti senza risposte.
 1. **Nome dell'app** (2–3 proposte dal piano).
-2. **Mascotte (R01)**: le 3 proposte dell'architetto + «Nessuna mascotte».
+2. **Mascotte sì/no (R01)**. Se sì, le 3 mascotte dell'architetto si scelgono **nella pagina di proposte** (skill `proposte`, disegni veri, R00), non qui.
 3. **Musica di sottofondo (R16)**: «No» / «Sì, a tema, con pulsante per accenderla e spegnerla».
 4. **Lavori lunghi (R17)**, solo se l'app elabora file o calcoli lunghi: «Continua anche con app nascosta o schermo spento (Android)» / «No».
 5. **Salvataggio dati (R18)**, solo se ha senso per l'app: «Solo sul dispositivo» / «+ Dropbox» / «+ Google Drive» / «+ provider personale (WebDAV)» (scelta multipla).

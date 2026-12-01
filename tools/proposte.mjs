@@ -104,6 +104,8 @@ legend { font-weight:700; margin-bottom:6px; }
 .choices input { width:22px; height:22px; margin:2px 0 0; accent-color:var(--accent); flex:none; }
 .choices label:has(input:checked) { border-color:var(--accent); background:var(--soft); }
 .vlab { margin:10px 0 0; font-weight:700; font-size:.9rem; }
+.ready { font-weight:700; color:var(--ok); }
+.card.ask { border-color:var(--accent); }
 .hint { display:block; margin-top:12px; font-weight:700; font-size:.95rem; }
 textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; border-radius:14px; border:2px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; resize:vertical; }
 .btn { min-height:48px; padding:0 22px; border-radius:999px; border:2px solid var(--accent); background:var(--accent); color:var(--on); font:inherit; font-weight:700; cursor:pointer; }
@@ -130,10 +132,11 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
 <footer>
   <section class="card" id="finale">
     <h2>Prompt di risposta</h2>
-    <p class="muted">Per ogni proposta scegli sì o no. Le proposte segnate «alternativa» si escludono: puoi dire sì a una sola. Con «sì» puoi aggiungere migliorie; con «no» puoi dire cosa riprovare (senza indicazioni la proposta si scarta). Poi genera il prompt e incollalo a Claude.</p>
+    <p class="muted">Per ogni proposta scegli sì o no; tra proposte alternative ne scegli una sola. Con «sì» puoi aggiungere migliorie; con «no» puoi dire cosa riprovare (senza indicazioni si scarta). Appena hai fatto tutte le scelte il prompt compare qui da solo e si aggiorna se cambi qualcosa.</p>
+    <p class="ready" id="ready" hidden>✓ Tutte le scelte fatte: copia il prompt e incollalo a Claude.</p>
     <label for="general"><strong>Note generali</strong> <span class="muted">(facoltative)</span></label>
     <textarea id="general" placeholder="Indicazioni che valgono per tutte le proposte…"></textarea>
-    <div class="btns"><button class="btn" id="gen" type="button">Genera il prompt</button></div>
+    <div class="btns"><button class="btn ghost" id="gen" type="button">Genera ora</button></div>
     <label class="sr" for="out" hidden>Prompt</label>
     <textarea id="out" readonly hidden aria-label="Prompt generato"></textarea>
     <div class="btns" id="outBtns" hidden>
@@ -172,13 +175,51 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     return box;
   }
 
+  const toast = t => { const d = el("div", { class: "toast", role: "status", text: t }); document.body.append(d); setTimeout(() => d.remove(), 2500); };
+  const HINT = {
+    "": ["Indicazioni (facoltative)", "Scegli, poi aggiungi indicazioni se vuoi…"],
+    si: ["Indicazioni per migliorarla (facoltative)", "Es. «più spazio sopra», «colore più tenue»…"],
+    no: ["Cosa provare invece (facoltativo: se lo lasci vuoto si scarta)", "Es. «prova con una lista a schede»…"],
+  };
+  // Domanda unica per proposte alternative: radio con lo stesso name, quindi se ne sceglie una sola.
+  function groupCard(g, membri) {
+    const key = "g:" + g, s = one(key), name = "g-" + g;
+    const titolo = (S.gruppi && S.gruppi[g]) || "Quale tieni tra " + membri.map(q => q.id).join(", ") + "?";
+    const card = el("section", { class: "card ask", id: "g-" + g });
+    const fs = el("fieldset", {}, el("legend", { text: titolo + (membri.every(q => q.facoltativa) ? " (facoltativa)" : "") }));
+    const choices = el("div", { class: "choices" });
+    const opt = (val, label, prop, variante) => {
+      const i = el("input", { type: "radio", name, value: val + ":" + (prop || "") + ":" + (variante || "") });
+      i.checked = s.scelta === val && (s.prop || "") === (prop || "") && (s.variante || "") === (variante || "");
+      i.onchange = () => { s.scelta = val; s.prop = prop || ""; s.variante = variante || ""; save(); };
+      return el("label", {}, i, el("span", { text: label }));
+    };
+    for (const q of membri) {
+      if ((q.varianti || []).length) q.varianti.forEach(v => choices.append(opt("si", q.id + " · " + q.titolo + " — variante «" + v.titolo + "»", q.id, v.id)));
+      else choices.append(opt("si", q.id + " · " + q.titolo, q.id));
+    }
+    choices.append(opt("no", "Nessuna di queste"));
+    fs.append(choices, ...noteField(key, s, choices));
+    card.append(fs);
+    return card;
+  }
+  // Campo indicazioni: cambia senso con la scelta (migliorie se sì, nuovo tentativo se no).
+  function noteField(id, s, choices) {
+    const lab = el("label", { for: "t-" + id, class: "hint" });
+    const ta = el("textarea", { id: "t-" + id });
+    const hint = () => { const [l, ph] = HINT[s.scelta] || HINT[""]; lab.textContent = l; ta.placeholder = ph; };
+    ta.value = s.nota || ""; ta.oninput = () => { s.nota = ta.value; save(); };
+    choices.addEventListener("change", hint); hint();
+    return [lab, ta];
+  }
+
   S.proposte.forEach((p, n) => {
     const s = one(p.id);
     const card = el("section", { class: "card", id: "p-" + p.id, "aria-labelledby": "h-" + p.id });
     card.append(el("p", { class: "muted", text: "Proposta " + (n + 1) + " di " + S.proposte.length }), el("h2", { id: "h-" + p.id, text: p.titolo }));
     const tags = el("div", { class: "tags" });
     const alt = p.gruppo != null ? S.proposte.filter(q => q.gruppo === p.gruppo && q.id !== p.id).map(q => q.id) : [];
-    if (alt.length) tags.append(el("span", { class: "tag alt", text: "alternativa a " + alt.join(", ") + ": scegline una" }));
+    if (alt.length) tags.append(el("span", { class: "tag alt", text: "alternativa a " + alt.join(", ") + ": scegli sotto, una sola" }));
     for (const t of [...(p.regole || []), p.lavoro && "lavoro: " + p.lavoro].filter(Boolean)) tags.append(el("span", { class: "tag", text: t }));
     card.append(tags);
     if (p.descrizione) card.append(el("p", { text: p.descrizione }));
@@ -211,21 +252,22 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       card.append(el("p", { class: "vlab", text: variants.length + " varianti: toccale per vederle" }), vt);
     }
     card.append(el("div", {}, tabs, devs), views);
-    // Scelta
-    const name = "c-" + p.id, fs = el("fieldset", {}, el("legend", { text: "La tua scelta" }));
+    $("#list").append(card);
+    draw();
+    // Alternative (stesso «gruppo»): una sola domanda dopo l'ultima, con un solo gruppo di pulsanti.
+    if (p.gruppo != null) {
+      const membri = S.proposte.filter(q => q.gruppo === p.gruppo);
+      if (membri[membri.length - 1] === p) $("#list").append(groupCard(p.gruppo, membri));
+      return;
+    }
+    // Scelta (sì con le varianti e no: un solo gruppo di pulsanti per proposta)
+    const name = "c-" + p.id, fs = el("fieldset", {}, el("legend", { text: "La tua scelta" + (p.facoltativa ? " (facoltativa)" : "") }));
     const choices = el("div", { class: "choices" });
     const opt = (val, label, extra) => {
       const i = el("input", { type: "radio", name, value: val });
       i.checked = s.scelta === val && (!extra || s.variante === extra);
       i.onchange = () => {
         s.scelta = val; s.variante = extra || "";
-        // Alternative: un «sì» qui toglie il «sì» alle altre proposte dello stesso gruppo (le note restano).
-        if (val === "si") for (const id of alt) if (st[id]?.scelta === "si") {
-          st[id].scelta = "no"; st[id].variante = "";
-          const no = document.querySelector('input[name="c-' + id + '"][value="no"]');
-          if (no) { no.checked = true; no.dispatchEvent(new Event("change", { bubbles: true })); }
-          toast("Scelta «" + p.id + "» al posto di «" + id + "»: sono alternative");
-        }
         save();
         if (extra) { shown = extra; card.querySelectorAll('[aria-label="Varianti"] button').forEach((b, k) => b.setAttribute("aria-pressed", String(variants[k].id === extra))); }
         draw();
@@ -236,58 +278,63 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     else choices.append(opt("si", "Sì"));
     choices.append(opt("no", "No"));
     fs.append(choices);
-    // Il campo cambia senso con la scelta: migliorie se «sì», nuovo tentativo se «no» (vuoto = scarta).
-    const HINT = {
-      "": ["Indicazioni (facoltative)", "Scegli sì o no, poi aggiungi indicazioni se vuoi…"],
-      si: ["Indicazioni per migliorarla (facoltative)", "Es. «più spazio sopra», «colore più tenue»…"],
-      no: ["Cosa provare invece (facoltativo: se lo lasci vuoto la proposta si scarta)", "Es. «prova con una lista a schede»…"],
-    };
-    const lab = el("label", { for: "t-" + p.id, class: "hint" });
-    const ta = el("textarea", { id: "t-" + p.id });
-    const hint = () => { const [l, ph] = HINT[s.scelta] || HINT[""]; lab.textContent = l; ta.placeholder = ph; };
-    ta.value = s.nota; ta.oninput = () => { s.nota = ta.value; save(); };
-    choices.addEventListener("change", hint); hint();
-    fs.append(lab, ta);
+    fs.append(...noteField(p.id, s, choices));
     card.append(fs);
-    $("#list").append(card);
-    draw();
   });
 
   const general = $("#general");
   general.value = st._generali || ""; general.oninput = () => { st._generali = general.value; save(); };
-  function refresh() {
-    const done = S.proposte.filter(p => st[p.id]?.scelta).length;
-    $("#count").textContent = done + " di " + S.proposte.length + " decise";
-    $("#prog").max = S.proposte.length; $("#prog").value = done;
+  // Unità da decidere: ogni proposta senza gruppo e ogni gruppo (domanda unica).
+  const units = [];
+  for (const p of S.proposte) {
+    if (p.gruppo == null) units.push({ key: p.id, req: !p.facoltativa, p });
+    else if (!units.some(u => u.key === "g:" + p.gruppo)) {
+      const membri = S.proposte.filter(q => q.gruppo === p.gruppo);
+      units.push({ key: "g:" + p.gruppo, req: !membri.every(q => q.facoltativa), g: p.gruppo, membri });
+    }
   }
-  refresh();
+  const decided = u => !!st[u.key]?.scelta;
+  let ready = false;
+  function refresh() {
+    if (!units.length) return; // ancora in costruzione
+    const done = units.filter(decided).length, miss = units.filter(u => u.req && !decided(u)).length;
+    $("#count").textContent = done + " di " + units.length + " scelte" + (miss ? " · ne mancano " + miss : " · prompt pronto");
+    $("#prog").max = units.length; $("#prog").value = done;
+    $("#gen").hidden = !miss;
+    $("#gen").textContent = "Genera ora (mancano " + miss + " scelte)";
+    // Appena tutte le scelte obbligatorie ci sono, il prompt si scrive da solo e si aggiorna a ogni modifica.
+    if (!miss) {
+      show();
+      if (!ready) { ready = true; $("#ready").hidden = false; toast("Prompt pronto in fondo alla pagina"); }
+    } else { ready = false; $("#ready").hidden = true; if (!$("#out").hidden) $("#out").value = prompt(); }
+  }
 
   function prompt() {
     const L = [];
     L.push("Risposte alle proposte «" + S.titolo + "»" + (S.app ? " per " + S.app : "") + (S.id ? " (" + S.id + ")" : "") + ".");
     L.push("Procedi con la skill «proposte» dal passo 7: SÌ = realizza (con le migliorie, se ci sono); RIPROVA = nuova proposta secondo le indicazioni; SCARTA e NON DECISA = non fare.", "");
-    S.proposte.forEach((p, n) => {
-      const s = st[p.id] || {}; const v = (p.varianti || []).find(x => x.id === s.variante);
+    units.forEach((u, n) => {
+      const s = st[u.key] || {};
       const nota = (s.nota || "").trim().replace(/\\n+/g, " / ");
-      const esito = s.scelta === "si" ? "SÌ" : s.scelta === "no" ? (nota ? "RIPROVA" : "SCARTA") : "NON DECISA";
-      let r = (n + 1) + ". [" + p.id + "] " + p.titolo + ": " + esito;
-      if (p.gruppo != null) {
-        const scelta = S.proposte.find(q => q.gruppo === p.gruppo && st[q.id]?.scelta === "si");
-        r += scelta && scelta.id !== p.id ? " (alternativa: scelta " + scelta.id + ")" : " (alternative: " + S.proposte.filter(q => q.gruppo === p.gruppo).map(q => q.id).join("/") + ")";
+      let r;
+      if (u.g != null) {
+        const tit = (S.gruppi && S.gruppi[u.g]) || "alternative " + u.membri.map(q => q.id).join("/");
+        const q = u.membri.find(x => x.id === s.prop), v = q && (q.varianti || []).find(x => x.id === s.variante);
+        r = (n + 1) + ". [" + u.g + "] " + tit + ": " + (s.scelta === "si" && q ? "SÌ a [" + q.id + "] " + q.titolo + (v ? " — variante «" + v.titolo + "» (" + v.id + ")" : "") + " (le altre: no)" : s.scelta === "no" ? "NESSUNA, " + (nota ? "RIPROVA" : "SCARTA") : "NON DECISA");
+      } else {
+        const p = u.p, v = (p.varianti || []).find(x => x.id === s.variante);
+        r = (n + 1) + ". [" + p.id + "] " + p.titolo + ": " + (s.scelta === "si" ? "SÌ" : s.scelta === "no" ? (nota ? "RIPROVA" : "SCARTA") : "NON DECISA");
+        if (v && s.scelta === "si") r += " — variante «" + v.titolo + "» (" + v.id + ")";
       }
-      if (v && s.scelta === "si") r += " — variante «" + v.titolo + "» (" + v.id + ")";
       if (nota && s.scelta) r += "\\n   " + (s.scelta === "si" ? "Migliorie: " : "Prova invece: ") + nota;
       L.push(r);
     });
     if (st._generali && st._generali.trim()) L.push("", "Note generali: " + st._generali.trim());
     return L.join("\\n");
   }
-  const toast = t => { const d = el("div", { class: "toast", role: "status", text: t }); document.body.append(d); setTimeout(() => d.remove(), 2500); };
-  $("#gen").onclick = () => {
-    const out = $("#out"); out.value = prompt(); out.hidden = false; $("#outBtns").hidden = false; out.focus(); out.select();
-    const miss = S.proposte.filter(p => !st[p.id]?.scelta).length;
-    if (miss) toast(miss + " proposte non decise: nel prompt risultano «non fare»");
-  };
+  function show() { const out = $("#out"); out.value = prompt(); out.hidden = false; $("#outBtns").hidden = false; }
+  $("#gen").onclick = () => { show(); $("#out").focus(); $("#out").select(); };
+  refresh();
   $("#copy").onclick = async () => {
     const out = $("#out");
     try { await navigator.clipboard.writeText(out.value); toast("Prompt copiato"); }

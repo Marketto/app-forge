@@ -13,6 +13,7 @@ Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in 
 In breve:
 - **Chiedi prima di costruire** (domande a scelta): mascotte sì/no e quale (R01), musica sì/no (R16), salvataggio cloud se ha senso (R18).
 - **Modifiche UI e funzioni nuove**: analisi → revisione → pagina di proposte prima/dopo (skill `proposte`) → si realizza solo ciò che è scelto nel prompt di risposta.
+- **Alternative grafiche sempre in pagina**: palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo.
 - **Aspetto**: mascotte kawaii anni '90/2000 animata e interattiva con frasi motivazionali (R01–R02), icone in font con simboli standard (R03), icona app su sfondo che esalta la mascotte (R04).
 - **Sempre**: installabile (R05), offline con aggiornamenti automatici (R06), versione e Condividi visibili (R07), 42 lingue (R08), WCAG AA (R09), temi chiaro/scuro/alto contrasto/daltonici (R10), responsive e allineata (R11), semplice (R12), wizard con focus (R13), privacy e condizioni con scarico di responsabilità (R14), statistiche anonime con consenso (R15).
 - **Se serve**: lavoro in background (R17).
@@ -25,7 +26,7 @@ In breve:
 | nuova app, idea, «fammi un'app che…» | `nuova-app` | `architetto` (piano) → poi gli altri | opus · high |
 | migliorare un'app esistente, «cosa manca a…», allinearla alle regole | `migliora-app` | `architetto` solo per cambi grossi | sonnet · medium |
 | portare una funzione da un'app a un'altra | `porta-funzione` | — | sonnet · medium |
-| modifica dell'interfaccia o funzione nuova da progettare | `proposte` (pagina prima/dopo da scegliere) | `architetto` / `ui-kawaii` + `revisore` | opus · high |
+| modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` (pagina prima/dopo da scegliere) | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | mascotte, icone, palette, stile kawaii | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
 | testi, traduzioni, nuova lingua | `traduzioni` | `traduttore` | sonnet · low |
 | test, «funziona?», controllo prima del push | `verifica` | `collaudatore` | haiku · low |
