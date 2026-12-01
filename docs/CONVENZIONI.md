@@ -6,7 +6,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | Regola | Nel modello | Esempio in un'app |
 |---|---|---|
 | R00 Scelte grafiche in pagina | `tools/proposte.mjs` (skill `proposte`) | `docs/proposte/` di app-forge (pagina del leone) |
-| R01 Mascotte kawaii animata | `js/mascot.js` (fonte unica), animazioni in `css/style.css` | Ottoteca `app/js/otto.js` (occhi che seguono), Schiaccia PDF `tools/mascot.mjs` |
+| R01 Mascotte kawaii animata, curata (volumi, riflessi, ombre, dettagli) e con movimenti fluidi | `js/mascot.js` (fonte unica), animazioni in `css/style.css` e `js/mascot-live.js` | Sumi Note `js/mascot.js` (riferimento: gradienti, pinna che ondeggia, parti sfalsate), Ottoteca `app/js/otto.js` (occhi che seguono) |
 | R02 Mascotte interattiva | `js/mascot-live.js`, frasi `mascot.ev.*` | Kapibo `cheer.js` |
 | R03 Icone in font | `tools/icons/icons.mjs` → `npm run font` | Kapibo `tools/build-font.mjs`, Turnotto `tools/build-icons.py` |
 | R04 Icona dell'app | `tools/icons.mjs` (sfondo calcolato) | Printopus `tools/mascot/takotta.py` |

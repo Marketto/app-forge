@@ -56,6 +56,8 @@ export function controlla(dir) {
   else {
     add(mascot.length > 0, 1, "Mascotte da una fonte unica", mascot.slice(0, 2).join(", ") || "nessun file mascot*");
     add(any([...css, ...code], /@keyframes[^{]*(blink|breath|respir|ciglia|idle|bob|float)|animation:[^;]*(blink|breath|respir|idle)/i), 1, "Mascotte animata (respiro, ciglia…)", "");
+    { const g = any(mascot, /Gradient/); add(g, 1, "Mascotte curata (volumi e riflessi con gradienti)", g ? "" : "solo colori piatti: aggiungi luce, ombra e riflessi"); }
+    add(any(css, /\.m-sway|cubic-bezier/), 1, "Animazioni fluide (easing morbidi, parti secondarie sfalsate)", "");
     add(any(code, /pointermove|mousemove|deviceorientation/) && mascot.length > 0, 2, "Mascotte interattiva (occhi che seguono, reazioni al tocco)", "");
     const locs = has(/(^|\/)(locales|i18n|lang|lingue)\/(it|en)\.(json|js|ts)$/);
     add(any(locs, /(cheer|motiv|incoragg|mascot)[^"']*["']\s*:\s*["'][^"']*\|/i) || any(code, /cheer|motivat|incoragg/i), 2, "Frasi di incoraggiamento della mascotte", "");
