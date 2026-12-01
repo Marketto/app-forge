@@ -2,6 +2,7 @@
 
 ## Solo per Claude Code
 - Skill e agenti si caricano da `.claude/`: usa la tabella del router sopra.
-- Strumenti: in questa cartella usa direttamente `node tools/<nome>.mjs` (gli stessi del server MCP `app-forge` del plugin: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`, `proposte`).
+- Strumenti in questa cartella (gli stessi del server MCP del plugin): `node tools/cli.mjs app|mascotte|regole`, `docs/APP.md`, `node tools/nuova-app.mjs`, `node tools/controlla-app.mjs`, `node tools/attiva-plugin.mjs`, `node tools/proposte.mjs`.
+- Dopo modifiche a `tools/proposte.mjs`: `npm run test:browser` (serve Chrome: `CHROMIUM_PATH=…`); `npm test` li salta.
 - Prima di dire che un lavoro è finito esegui `npm test` e riporta il risultato.
 - Cambi ad agenti, skill o MCP: alza `version` in `.claude-plugin/plugin.json` e lancia `claude plugin validate .`.

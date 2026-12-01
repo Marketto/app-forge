@@ -26,7 +26,7 @@ export function validaSpec(spec) {
     for (const [j, v] of (p.varianti || []).entries()) if (!v.id || !v.titolo || !v.dopo) err.push(`${at}.varianti[${j}]: servono id, titolo e dopo`);
   }
   // «gruppo»: proposte alternative tra loro (stessa schermata o scelta). La pagina ammette un solo «sì» per gruppo.
-  const gruppi = {};
+  const gruppi = Object.create(null);
   for (const p of spec.proposte || []) if (p.gruppo != null) (gruppi[p.gruppo] ||= []).push(p.id);
   for (const [g, ids] of Object.entries(gruppi)) if (ids.length < 2) err.push(`gruppo «${g}»: servono almeno 2 proposte alternative (per una sola usa le «varianti»)`);
   return err;
@@ -203,7 +203,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
   // Domanda unica per proposte alternative: radio con lo stesso name, quindi se ne sceglie una sola.
   function groupCard(g, membri) {
     const key = "g:" + g, s = one(key), name = "g-" + g;
-    const titolo = (S.gruppi && S.gruppi[g]) || "Quale tieni tra " + membri.map(q => q.id).join(", ") + "?";
+    const titolo = (S.gruppi && Object.hasOwn(S.gruppi, g) && S.gruppi[g]) || "Quale tieni tra " + membri.map(q => q.id).join(", ") + "?";
     const card = el("section", { class: "card ask", id: "g-" + g });
     const fs = el("fieldset", {}, el("legend", { text: titolo + (membri.every(q => q.facoltativa) ? " (facoltativa)" : "") }));
     const choices = el("div", { class: "choices" });
@@ -252,6 +252,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     const views = el("div", { class: "views" });
     // Variante mostrata: si sfoglia con i pulsanti (senza scegliere); scegliendola diventa quella mostrata.
     let shown = s.variante || variants[0]?.id;
+    if (p.gruppo != null) { const g = st["g:" + p.gruppo]; if (g && g.prop === p.id && g.variante) shown = g.variante; }
     const draw = () => {
       const v = variants.find(x => x.id === shown) || variants[0];
       const after = v ? v.dopo : p.dopo;
@@ -272,7 +273,6 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     }
     card.append(el("div", {}, tabs, devs), views);
     if (p.gruppo != null) { // la variante scelta nella domanda del gruppo diventa quella mostrata
-      const g = st["g:" + p.gruppo]; if (g && g.prop === p.id && g.variante) shown = g.variante;
       showVar[p.id] = v => { shown = v; card.querySelectorAll('[aria-label="Varianti"] button').forEach((b, k) => b.setAttribute("aria-pressed", String(variants[k].id === v))); draw(); };
     }
     $("#list").append(card);
@@ -332,10 +332,10 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     $("#gen").hidden = !miss;
     $("#gen").textContent = "Genera ora (" + (miss === 1 ? "manca 1 scelta" : "mancano " + miss + " scelte") + ")";
     // Appena tutte le scelte obbligatorie ci sono, il prompt si scrive da solo e si aggiorna a ogni modifica.
-    if (!miss) {
+    if (!miss && (done || touched)) {
       show();
       if (!ready) { ready = true; $("#ready").hidden = false; if (touched) toast("Prompt pronto in fondo alla pagina"); }
-    } else { ready = false; $("#ready").hidden = true; if (!$("#out").hidden) $("#out").value = prompt(); }
+    } else if (miss) { ready = false; $("#ready").hidden = true; if (!$("#out").hidden) $("#out").value = prompt(); }
   }
 
   function prompt() {
@@ -347,7 +347,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       const nota = (s.nota || "").trim().replace(/\\n+/g, " / ");
       let r;
       if (u.g != null) {
-        const tit = (S.gruppi && S.gruppi[u.g]) || "alternative " + u.membri.map(q => q.id).join("/");
+        const tit = (S.gruppi && Object.hasOwn(S.gruppi, u.g) && S.gruppi[u.g]) || "alternative " + u.membri.map(q => q.id).join("/");
         const q = u.membri.find(x => x.id === s.prop), v = q && (q.varianti || []).find(x => x.id === s.variante);
         r = (n + 1) + ". [" + u.g + "] " + tit + ": " + (s.scelta === "si" && q ? "SÌ a [" + q.id + "] " + q.titolo + (v ? " — variante «" + v.titolo + "» (" + v.id + ")" : "") + " (le altre: no)" : s.scelta === "no" ? "NESSUNA, " + (nota ? "RIPROVA" : "SCARTA") : "NON DECISA");
       } else {
@@ -378,7 +378,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
   let armed = 0;
   $("#reset").onclick = () => {
     if (Date.now() - armed > 4000) { armed = Date.now(); $("#reset").textContent = "Tocca di nuovo per cancellare tutto"; setTimeout(() => { $("#reset").textContent = "Ricomincia"; }, 4000); return; }
-    st = {}; save(); location.reload();
+    for (const k of Object.keys(st)) delete st[k]; save(); location.reload();
   };
 })();
 </script>

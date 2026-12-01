@@ -36,6 +36,7 @@ test("una scelta = un radio group; prompt automatico; ricarica; stato vecchio", 
   assert.match(await p.inputValue("#out"), /Note generali: tono caldo/);
   await p.reload();
   assert.equal(await p.isVisible("#out"), true, "dopo la ricarica resta pronto");
+  assert.equal(await p.getAttribute('#p-P2 [aria-label="Varianti"] button >> nth=1', "aria-pressed"), "true", "pulsante della variante scelta acceso");
   // stato vecchio («mod», voce non oggetto, sì per proposta in un gruppo)
   await p.evaluate(() => localStorage.setItem("proposte:prova", JSON.stringify({ P1: { scelta: "mod", variante: "B", nota: "più grande" }, P4: "si", P3: { scelta: "si" } })));
   await p.reload();
@@ -43,6 +44,9 @@ test("una scelta = un radio group; prompt automatico; ricarica; stato vecchio", 
   assert.match(await p.inputValue("#out"), /\[P1\] Mascotte: SÌ — variante «Gatto»[^]*Migliorie: più grande[^]*SÌ a \[P3\]/);
   await p.check('input[name="c-P4"][value="si"]');
   assert.match(await p.inputValue("#out"), /\[P4\] Extra: SÌ/);
+  await p.click("#reset"); await p.click("#reset"); await p.waitForLoadState();
+  assert.equal(await p.locator("input[type=radio]:checked").count(), 0, "Ricomincia cancella le scelte");
+  assert.equal(await p.isVisible("#out"), false);
   assert.deepEqual(errs, []);
   await ctx.close();
 });
@@ -52,6 +56,9 @@ test("solo scelte facoltative: niente messaggio prima di una scelta", { skip }, 
   fs.writeFileSync(f, creaPagina({ id: "fac", titolo: "F", proposte: [{ id: "P1", titolo: "A", facoltativa: true, dopo: { testo: "a" } }] }));
   const p = await browser.newPage(); await p.goto("file://" + f);
   assert.equal(await p.locator(".toast").count(), 0);
+  assert.equal(await p.isVisible("#out"), false, "niente prompt pronto con zero scelte");
+  await p.check('input[name="c-P1"][value="si"]');
+  assert.equal(await p.isVisible("#out"), true);
   await p.close();
 });
 

@@ -160,11 +160,13 @@ export function controlla(dir) {
   add(wf.some(f => /deploy-pages|pages/.test(text(f))) || native, 20, "Deploy su GitHub Pages", wf.find(f => /deploy-pages|pages/.test(text(f))) || "");
   add(files.includes("LICENSE") || files.includes("LICENSE.md"), 20, "LICENSE", "");
 
+  // R00: le scelte grafiche passano dalla pagina di proposte (archivio in docs/proposte/)
+  add(has(/^docs\/proposte\//).length > 0 ? true : null, 0, "Scelte grafiche con la pagina di proposte", has(/^docs\/proposte\//).length ? "" : "nessuna pagina in docs/proposte/: normale se non ci sono ancora state scelte grafiche");
   // Agenti
-  add(files.includes("AGENTS.md") || files.includes("CLAUDE.md"), 0, "Guida per agenti (AGENTS.md o CLAUDE.md)", "");
+  add(files.includes("AGENTS.md") || files.includes("CLAUDE.md"), null, "Guida per agenti (AGENTS.md o CLAUDE.md)", "");
   let plugin = false;
   try { plugin = !!JSON.parse(text(".claude/settings.json")).enabledPlugins?.["app-forge@app-forge"]; } catch {}
-  add(plugin, 0, "Plugin app-forge attivo", plugin ? "" : "npx github:Marketto/app-forge attiva-plugin");
+  add(plugin, null, "Plugin app-forge attivo", plugin ? "" : "npx github:Marketto/app-forge attiva-plugin");
 
   return { dir, app: path.basename(dir), stack: vitePwa || vite.length ? "Vite" : native ? "nativa" : "senza build", controlli: out };
 }
@@ -173,7 +175,7 @@ export function formatta(r) {
   const ko = r.controlli.filter(c => c.ok === false), known = r.controlli.filter(c => c.ok === true || c.ok === false);
   const icon = c => (c.ok === true ? "✅" : c.ok === false ? "⚠️ " : c.ok === null ? "❔" : "➖");
   return [`# ${r.app} (${r.stack}) — ${known.length - ko.length}/${known.length} ok`, "",
-    ...r.controlli.map(c => `${icon(c)} ${c.regola ? `R${String(c.regola).padStart(2, "0")} ` : ""}${c.cosa}${c.dettaglio ? ` — ${c.dettaglio}` : ""}`),
+    ...r.controlli.map(c => `${icon(c)} ${c.regola != null ? `R${String(c.regola).padStart(2, "0")} ` : ""}${c.cosa}${c.dettaglio ? ` — ${c.dettaglio}` : ""}`),
     "", "✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve. Controllo veloce sui file: conferma ogni ⚠️ leggendo il codice."].join("\n");
 }
 

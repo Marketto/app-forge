@@ -13,7 +13,7 @@ Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in 
 In breve:
 - **Chiedi prima di costruire** (domande a scelta): mascotte sì/no e quale (R01), musica sì/no (R16), salvataggio cloud se ha senso (R18).
 - **Modifiche UI e funzioni nuove**: analisi → revisione → pagina di proposte prima/dopo (skill `proposte`) → si realizza solo ciò che è scelto nel prompt di risposta.
-- **R00 Alternative grafiche sempre in pagina**: palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo.
+- **R00 Scelte grafiche in pagina**: palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo.
 - **Aspetto**: mascotte kawaii anni '90/2000 animata e interattiva con frasi motivazionali (R01–R02), icone in font con simboli standard (R03), icona app su sfondo che esalta la mascotte (R04).
 - **Sempre**: installabile (R05), offline con aggiornamenti automatici (R06), versione e Condividi visibili (R07), 42 lingue (R08), WCAG AA (R09), temi chiaro/scuro/alto contrasto/daltonici (R10), responsive e allineata (R11), semplice (R12), wizard con focus (R13), privacy e condizioni con scarico di responsabilità (R14), statistiche anonime con consenso (R15).
 - **Se serve**: lavoro in background (R17).
@@ -66,5 +66,6 @@ npm run serve                              # catalogo su http://localhost:8080
 npm run schermate [-- <id>]                # icone e schermate dalle app online
 node tools/controlla-app.mjs ../<app>      # cosa manca a un'app esistente
 node tools/attiva-plugin.mjs ../<app>      # attiva il plugin in quel repo
+node tools/proposte.mjs <spec.json> --app ../<app>   # pagina delle proposte da scegliere (R00)
 npm run nuova-app -- --id x --nome "X" --mascotte Nome --animale volpe --colore "#ffd6a5" --categoria Casa
 ```

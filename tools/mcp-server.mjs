@@ -88,7 +88,13 @@ TOOLS.push(
       dest: { type: "string", description: "file HTML da scrivere (percorso assoluto)" },
       app: { type: "string", description: "cartella dell'app (facoltativa): incorpora i suoi stili e il font di icone" },
     } },
-    run: a => { const html = creaPagina(a.spec, { appCss: stiliApp(a.app) }); fs.writeFileSync(a.dest, html); return `Pagina scritta in ${a.dest} (${Math.round(html.length / 1024)} KB). Aprila o pubblicala e aspetta il prompt di risposta.`; },
+    run: a => {
+      const dest = path.resolve(a.dest);
+      const noStyle = a.app && !fs.existsSync(path.join(a.app, "css/style.css"));
+      const html = creaPagina(a.spec, { appCss: noStyle ? "" : stiliApp(a.app) });
+      fs.writeFileSync(dest, html);
+      return `Pagina scritta in ${dest} (${Math.round(html.length / 1024)} KB).${noStyle ? ` Attenzione: ${a.app} non ha css/style.css, la pagina usa gli stili predefiniti.` : ""} Aprila o pubblicala e aspetta il prompt di risposta.`;
+    },
   },
   {
     name: "controlla_app",
@@ -123,7 +129,8 @@ Poi crea lo scheletro con «nuova_app».`,
 1. Leggi CLAUDE.md/AGENTS.md dell'app: le sue regole vincono su quelle comuni.
 2. Usa «controlla_app» e «regole»; conferma ogni punto nel codice.
 3. Proponimi al massimo 7 miglioramenti in ordine di importanza (privacy, offline, accessibilità, lingue, test, stile, tour), con lavoro stimato e da dove copiarli («da_dove_copiare»).
-4. Aspetta la mia scelta, poi un miglioramento alla volta, con test e un commit ciascuno.`,
+4. Le alternative grafiche (palette, mascotte, icone, varianti) solo con lo strumento «proposte» (R00).
+5. Aspetta la mia scelta, poi un miglioramento alla volta, con test e un commit ciascuno.`,
   },
 ];
 

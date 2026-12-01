@@ -22,7 +22,7 @@ Specifiche di quest'app:
 | testi, lingue | `traduzioni` | `traduttore` | sonnet · low |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |
-| revisione completa | `revisione` (plugin app-forge) | `revisore` | opus · high |
+| revisione completa | `revisione` (plugin app-forge) | `revisore` ([istruzioni](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md) per gli agenti senza plugin) | opus · high |
 | richiesta ambigua | — | `router` | haiku · low |
 
 Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`. Agenti diversi da Claude Code: leggi quei file e seguili (ignora `model`/`effort`).
