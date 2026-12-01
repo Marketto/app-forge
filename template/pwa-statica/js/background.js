@@ -3,7 +3,7 @@
 // (tono a 17 kHz, −50 dB: non si sente; niente basse frequenze, che alcuni telefoni trasformano in vibrazione).
 // Il tono porta anche il riquadro del lettore (Media Session) con l'avanzamento e i pulsanti per fermare.
 // In più: una notifica silenziosa quando l'app va in secondo piano (icona nella barra), la notifica dell'esito
-// a lavoro finito e lo schermo tenuto acceso mentre l'app è aperta. Su iPhone la pagina si ferma comunque:
+// a lavoro finito e lo schermo tenuto acceso durante il lavoro (solo con CONFIG.background). Su iPhone la pagina si ferma comunque:
 // lì si avvisa di restare nell'app. Si attiva solo con CONFIG.background e con il sì dell'utente.
 // Uso: await bg.ask(); bg.begin({ title, stop }); bg.update("3 di 10 · 30%"); … bg.end(t("bg.done"));
 import { CONFIG } from "./config.js";
@@ -43,6 +43,7 @@ export async function ask({ again = false } = {}) {
   if (ios) { if (!iosSaid) { iosSaid = true; toast(t("bg.ios")); } return; }
   if (pref() !== null && !again) return;
   const yes = await dialog();
+  if (yes === null) return;
   try { localStorage.setItem(KEY, yes ? "1" : "0"); } catch {}
 }
 function dialog() {
@@ -57,19 +58,21 @@ function dialog() {
     const y = d.querySelector('[value="yes"]'); y.textContent = t("bg.yes");
     // Il permesso per le notifiche va chiesto dentro il tocco.
     y.addEventListener("click", () => { try { if (Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch {} });
-    d.addEventListener("close", () => { d.remove(); res(d.returnValue === "yes"); });
+    // Chiusa con Esc: nessuna risposta (null), si richiede al prossimo lavoro.
+    d.addEventListener("close", () => { d.remove(); res(d.returnValue === "yes" ? true : d.returnValue === "no" ? false : null); });
     document.body.append(d); d.showModal();
   });
 }
 
-let n = 0, audio = null, last = 0, opt = {}, noteOn = false, lock = null, text = "";
+let n = 0, audio = null, last = 0, noteOn = false, lock = null, text = "";
+const stops = new Set(); // «Pausa/Stop» del lettore fermano tutti i lavori in corso
 const icons = () => [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }];
 const sw = () => (navigator.serviceWorker?.controller ? navigator.serviceWorker.ready : Promise.reject());
 const canNote = () => enabled() && typeof Notification !== "undefined" && Notification.permission === "granted" && !!navigator.serviceWorker?.controller;
 
 async function keepScreen(on) {
   try {
-    if (on && !lock && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); }
+    if (on && !lock && CONFIG.background && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); }
     if (!on && lock) { await lock.release(); lock = null; }
   } catch { lock = null; }
 }
@@ -77,15 +80,15 @@ async function keepScreen(on) {
 /** Inizia un lavoro lungo (si possono annidare: tutto si ferma all'ultimo end). stop = funzione di «Pausa/Stop». */
 export function begin({ title = "", stop } = {}) {
   n++;
+  if (stop) stops.add(stop);
   if (n === 1) {
-    opt = { stop };
     keepScreen(true);
     if (enabled()) {
       try {
         if (!audio) { audio = new Audio(URL.createObjectURL(new Blob([humWav()], { type: "audio/wav" }))); audio.loop = true; audio.setAttribute("playsinline", ""); }
         audio.play()?.catch?.(() => {});
         if (navigator.mediaSession) {
-          const s = () => opt.stop?.();
+          const s = () => [...stops].forEach(f => { try { f(); } catch {} });
           navigator.mediaSession.setActionHandler("pause", s);
           try { navigator.mediaSession.setActionHandler("stop", s); } catch {}
           navigator.mediaSession.playbackState = "playing";
@@ -107,13 +110,20 @@ export function update(msg, now = false) {
   }
 }
 /** Fine del lavoro. result = testo della notifica d'esito, mandata solo se l'app è nascosta (vibra solo qui). */
-export function end(result) {
+export function end(result, stop) {
+  if (stop) stops.delete(stop);
   n = Math.max(0, n - 1);
   if (n) return;
+  stops.clear();
   keepScreen(false);
   closeNote();
   try { audio?.pause(); if (audio) audio.currentTime = 0; } catch {}
-  try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } } catch {}
+  try {
+    if (navigator.mediaSession) {
+      navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none";
+      for (const a of ["pause", "stop"]) try { navigator.mediaSession.setActionHandler(a, null); } catch {}
+    }
+  } catch {}
   if (result && document.hidden && canNote())
     sw().then(r => r.showNotification(document.title, { body: result, tag: `${CONFIG.id}-esito`, icon: "icons/icon-192.png", badge: "icons/badge-96.png", vibrate: [180, 80, 180] })).catch(() => {});
 }

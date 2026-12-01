@@ -5,7 +5,7 @@ Fabbrica agentica delle app di Marketto: crea app nuove, migliora quelle esisten
 👉 **Catalogo: https://marketto.github.io/app-forge/** — icone su telefono, schermate su desktop.
 
 ## Cosa c'è
-- **Agenti e skill** (`AGENTS.md`, `.claude/`): anche come plugin di Claude Code, server MCP e riga di comando per creare nuove app con le regole delle app già fatte: regole R01–R20: mascotte kawaii animata, icone in font, installabile, 42 lingue, temi chiaro/scuro/alto contrasto/daltonici, wizard, privacy con scarico di responsabilità, statistiche anonime.
+- **Agenti e skill** (`AGENTS.md`, `.claude/`): anche come plugin di Claude Code, server MCP e riga di comando per creare nuove app con le regole delle app già fatte: regole R00–R20: mascotte kawaii animata, icone in font, installabile, 42 lingue, temi chiaro/scuro/alto contrasto/daltonici, wizard, privacy con scarico di responsabilità, statistiche anonime.
 - **Modello di app** (`template/pwa-statica`): PWA senza build che rispetta già le regole; `pages.yml` non pubblica senza 42 lingue e testi legali adattati.
 - **Catalogo** (`catalog/apps.json` → `_site/`): generato a ogni push; icone e schermate si aggiornano da sole ogni lunedì.
 
@@ -40,10 +40,10 @@ npx -y github:Marketto/app-forge revisione
 ```
 **Con il plugin attivo**: «revisiona il progetto» oppure `/app-forge:revisione`.
 
-Claude fa 2 giri con un revisore indipendente (opus): coerenza, struttura, ottimizzazione, errori e, per le app, regole R01–R20. Applica e testa le correzioni sicure, fa un commit per giro (senza push) e ti lascia le decisioni.
+Claude fa 2 giri con un revisore indipendente (opus): coerenza, struttura, ottimizzazione, errori e, per le app, regole R00–R20. Applica e testa le correzioni sicure, fa un commit per giro (senza push) e ti lascia le decisioni.
 
 ## Proposte prima delle modifiche
-Per cambi dell'interfaccia o funzioni nuove Claude non tocca subito il codice: fa domande a scelta, analizza, fa revisionare e prepara una **pagina con le proposte** (prima/dopo, varianti, scelta sì/no: con «sì» indicazioni facoltative per migliorarla, con «no» cosa riprovare; senza indicazioni si scarta). La apri dal telefono o dal PC, scegli e premi **Genera il prompt**: lo incolli a Claude e realizza solo ciò che hai scelto.
+Per cambi dell'interfaccia, funzioni nuove e **ogni alternativa grafica** (palette, mascotte, icone, varianti: regola R00) Claude non tocca subito il codice: fa domande a scelta, analizza, fa revisionare e prepara una **pagina con le proposte** (prima/dopo, varianti, scelta sì/no: con «sì» indicazioni facoltative per migliorarla, con «no» cosa riprovare; senza indicazioni si scarta). La apri dal telefono o dal PC, scegli: appena hai fatto tutte le scelte il prompt compare da solo, lo copi e lo incolli a Claude e realizza solo ciò che hai scelto.
 Skill `proposte`; a mano: `npx -y github:Marketto/app-forge proposte spec.json --app .`
 
 ## Attivare il plugin
@@ -71,4 +71,4 @@ npm run serve                # http://localhost:8080
 ```
 
 ## App nel catalogo
-Hari Hari Puzzle · Kapibo · Mochi Spesa · Ottoteca · Schiaccia PDF · Turnotto · Lunibù · Printopus · SuriClean · Hoppy
+L'elenco aggiornato è in `catalog/apps.json` e nella pagina del catalogo.

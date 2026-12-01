@@ -5,19 +5,20 @@ Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in 
 Creata con [app-forge](https://github.com/Marketto/app-forge).
 
 ## Regole
-**Regole comuni R01–R20: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
+**Regole comuni R00–R20: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
 Specifiche di quest'app:
 1. Scelte fatte alla creazione (mascotte, musica, cloud, statistiche) in `js/config.js`: cambiale lì.
 2. Prima i requisiti (`docs/REQUISITI.md`), poi il codice. Lavoro in sospeso in `docs/TODO.md`.
    Modifiche dell'interfaccia e funzioni nuove: prima la pagina di proposte da scegliere (skill `proposte`, archivio in `docs/proposte/`).
+   **R00**: palette, varianti di interfaccia, mascotte, icone e stili si propongono sempre con quella pagina, mai solo a parole.
 3. Consegna = `npm test` + `npm run check` verdi, commit e push su `main` (skill `rilascio`).
 
 ## Router
 | Se la richiesta parla di… | Skill | Agente | Modello · effort |
 |---|---|---|---|
 | dati, architettura, sicurezza, funzione complessa | — | `architetto` | opus · high |
-| modifica dell'interfaccia o funzione nuova | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
-| mascotte, icone, stile, animazioni | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
+| modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
+| realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
 | testi, lingue | `traduzioni` | `traduttore` | sonnet · low |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |

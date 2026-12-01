@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Controlla un'app rispetto alle regole comuni R01–R20 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
+// Controlla un'app rispetto alle regole comuni R00–R20 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
 //   node tools/controlla-app.mjs [cartella] [--json]
 // Controllo veloce sui file, senza browser: ✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve per quest'app.
 // È il punto di partenza delle skill migliora-app, verifica e revisione: ogni ⚠️ va confermato leggendo il codice.

@@ -34,7 +34,7 @@ const MODI = [
   { t: "Creare una nuova app", d: "incolla in Claude Code e descrivi l'idea:", p: `Creami un'app che … seguendo ${RAW}/nuova-app/SKILL.md` },
   { t: "Migliorare un'app esistente", d: "nel repo dell'app:", p: `Migliora quest'app seguendo ${RAW}/migliora-app/SKILL.md` },
   { t: "Revisionare un progetto", d: "due giri con un revisore indipendente:", p: `Revisiona questo progetto seguendo ${RAW}/revisione/SKILL.md` },
-  { t: "Con il plugin sul computer", d: "in Claude Code: /plugin marketplace add Marketto/app-forge, poi «fammi un'app che…»." },
+  { t: "Con il plugin sul computer", d: "in Claude Code: /plugin marketplace add Marketto/app-forge e /plugin install app-forge@app-forge, poi «fammi un'app che…»." },
 ];
 const card = a => {
   const shot = exists(`screenshots/${a.id}.jpg`)

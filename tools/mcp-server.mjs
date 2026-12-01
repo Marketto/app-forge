@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Server MCP di app-forge (stdio, senza dipendenze). Lo usano il plugin, .mcp.json e qualsiasi client MCP.
+// Server MCP di app-forge (stdio, senza dipendenze). Lo usano il plugin e qualsiasi client MCP.
 //   node tools/mcp-server.mjs        oppure   npx github:Marketto/app-forge mcp
 import fs from "node:fs";
 import path from "node:path";
@@ -8,6 +8,7 @@ import readline from "node:readline";
 import { spawnSync } from "node:child_process";
 import { controlla } from "./controlla-app.mjs";
 import { attivaPlugin } from "./attiva-plugin.mjs";
+import { creaPagina, stiliApp } from "./proposte.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -80,8 +81,18 @@ const TOOLS = [
 
 TOOLS.push(
   {
+    name: "proposte",
+    description: "R00: crea la pagina HTML delle proposte (prima/dopo, varianti, scelta in un solo gruppo per domanda, prompt di risposta automatico). Da usare per ogni alternativa grafica (palette, mascotte, icone, varianti UI). Formato della spec: skill proposte di app-forge.",
+    inputSchema: { type: "object", required: ["spec", "dest"], properties: {
+      spec: { type: "object", description: "spec delle proposte: {id, titolo, app, contesto, gruppi?, proposte:[{id, titolo, descrizione, prima?, dopo|varianti, gruppo?, facoltativa?}]}" },
+      dest: { type: "string", description: "file HTML da scrivere (percorso assoluto)" },
+      app: { type: "string", description: "cartella dell'app (facoltativa): incorpora i suoi stili e il font di icone" },
+    } },
+    run: a => { const html = creaPagina(a.spec, { appCss: stiliApp(a.app) }); fs.writeFileSync(a.dest, html); return `Pagina scritta in ${a.dest} (${Math.round(html.length / 1024)} KB). Aprila o pubblicala e aspetta il prompt di risposta.`; },
+  },
+  {
     name: "controlla_app",
-    description: "Controllo veloce di un'app rispetto alle regole R01–R20. Per ogni controllo ok: true (fatto), false (manca), null (da verificare a mano), \"na\" (non serve per quest'app).",
+    description: "Controllo veloce di un'app rispetto alle regole R00–R20. Per ogni controllo ok: true (fatto), false (manca), null (da verificare a mano), \"na\" (non serve per quest'app).",
     inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" } } },
     run: a => JSON.stringify(controlla(a.cartella), null, 2),
   },
@@ -100,8 +111,9 @@ const PROMPTS = [
     arguments: [{ name: "idea", description: "cosa deve fare l'app", required: true }],
     text: ({ idea }) => `Voglio una nuova app: ${idea}
 Usa gli strumenti di app-forge: leggi «regole», «da_dove_copiare» e «mascotte_usate».
-Proponimi un piano breve (cosa fa, dati, schermate, stack) e 3 mascotte con animali non usati.
-Aspetta la mia scelta, poi crea lo scheletro con «nuova_app».`,
+Proponimi un piano breve (cosa fa, dati, schermate, stack) e chiedimi a scelta se voglio una mascotte.
+Le 3 mascotte (animali non usati) e ogni alternativa grafica mettile in una pagina con lo strumento «proposte» (R00) e aspetta il prompt di risposta.
+Poi crea lo scheletro con «nuova_app».`,
   },
   {
     name: "migliora_app",

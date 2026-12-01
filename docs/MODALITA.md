@@ -53,7 +53,7 @@ git clone https://github.com/Marketto/app-forge && cd app-forge
 claude
 ```
 Chiedi «fammi un'app che…» (skill `nuova-app`) o «aggiungi Volpe Note al catalogo» (skill `catalogo`).
-All'avvio un hook installa le dipendenze di sviluppo; il server MCP del repo (`.mcp.json`) è già attivo.
+All'avvio un hook installa le dipendenze di sviluppo; gli strumenti si usano da `tools/` (il server MCP arriva con il plugin).
 
 ## 2. Plugin da un altro repo
 Solo in Claude Code sul computer (terminale, app desktop, editor): nell'app sul telefono e nel cloud `/plugin` non esiste, lì usa il prompt della sezione «Revisione».
@@ -115,14 +115,14 @@ Skill e agenti sono file Markdown in `.claude/`: gli altri agenti li leggono e l
 Per gli strumenti (nuova app, mascotte usate) collegali al server MCP (modalità 7).
 
 ## 7. Server MCP
-Strumenti: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`. Prompt: `crea_app` (idea → piano → scheletro), `migliora_app` (controllo → proposte → modifiche).
+Strumenti: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`, `proposte`. Prompt: `crea_app` (idea → piano → scheletro), `migliora_app` (controllo → proposte → modifiche).
 Comando del server: `npx -y github:Marketto/app-forge mcp`.
 
 **Claude Code**
 ```bash
 claude mcp add app-forge -- npx -y github:Marketto/app-forge mcp
 ```
-(Già incluso nel plugin e nel `.mcp.json` di app-forge.)
+(Già incluso nel plugin.)
 
 **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json`)
 ```json

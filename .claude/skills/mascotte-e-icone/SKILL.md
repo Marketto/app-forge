@@ -14,11 +14,13 @@ description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/
 - **Frasi** in `locales/*.json` sotto `mascot.ev.*`: più varianti separate da `|`, brevi, gentili, motivazionali, mai giudicanti. Al tocco: `mascot.ev.cheer`.
 
 ## Icone dell'interfaccia (R03)
+- Nuove icone o stile delle icone in alternativa: prima la pagina di proposte (R00).
 - In font: disegna i simboli in `tools/icons/icons.mjs` (SVG 24×24, tratti tondi da 2, stile della mascotte) e lancia `npm run font` → `fonts/app-icons.woff2` + `css/icons.css`.
 - Simboli standard: condividi (tre nodi), impostazioni (ingranaggio), chiudi (X), aiuto (?), installa (freccia giù nel vassoio), cestino, più… Non inventare metafore.
 - In pagina: `<i class="ic ic-share" aria-hidden="true"></i>` dentro un pulsante con `aria-label` (o testo visibile).
 
 ## Icona dell'app (R04)
+- Colori di sfondo o versioni alternative: prima la pagina di proposte (R00).
 - `npm run icons` → `icons/icon.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png`.
 - Sfondo pieno che esalta i colori della mascotte: calcolato da `tools/icons.mjs` (contrasto ≥ 3:1 col corpo) oppure scelto in `COLORS.iconBg`. Controlla il risultato a 48 px su sfondo chiaro e scuro.
 - Mai ritoccare a mano SVG o PNG generati.

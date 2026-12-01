@@ -13,10 +13,11 @@ export async function runInWorker(url, data, { onProgress, title, label, done, s
     const w = new Worker(url, { type: "module" });
     let ended = false;
     if (active++ === 0) addEventListener("beforeunload", guard);
-    bg.begin({ title, stop: () => { stop?.(); finish(); reject(new Error("stopped")); } });
+    const halt = () => { stop?.(); finish(); reject(new Error("stopped")); };
+    bg.begin({ title, stop: halt });
     const finish = (msg) => {
       if (ended) return; ended = true;
-      w.terminate(); bg.end(msg);
+      w.terminate(); bg.end(msg, halt);
       if (--active === 0) removeEventListener("beforeunload", guard);
     };
     w.onmessage = ({ data: m }) => {

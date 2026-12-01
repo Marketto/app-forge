@@ -1,10 +1,11 @@
-# Convenzioni: come applicare le regole R01–R20
+# Convenzioni: come applicare le regole R00–R20
 
 Le regole sono **solo** in `.claude/skills/regole-app/SKILL.md`. Qui trovi, per ogni regola, dove è già fatta bene:
 nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in una delle app del catalogo.
 
 | Regola | Nel modello | Esempio in un'app |
 |---|---|---|
+| R00 Scelte grafiche in pagina | `tools/proposte.mjs` (skill `proposte`) | `docs/proposte/` di app-forge (pagina del leone) |
 | R01 Mascotte kawaii animata | `js/mascot.js` (fonte unica), animazioni in `css/style.css` | Ottoteca `app/js/otto.js` (occhi che seguono), Schiaccia PDF `tools/mascot.mjs` |
 | R02 Mascotte interattiva | `js/mascot-live.js`, frasi `mascot.ev.*` | Kapibo `cheer.js` |
 | R03 Icone in font | `tools/icons/icons.mjs` → `npm run font` | Kapibo `tools/build-font.mjs`, Turnotto `tools/build-icons.py` |

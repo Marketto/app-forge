@@ -3,7 +3,7 @@
 //   nuova-app --id … --nome … --mascotte … --animale … --colore …   crea un'app in ./<id> (o --dest)
 //   app                                                              elenco delle app del catalogo
 //   mascotte                                                         animali già usati
-//   regole                                                           regole comuni R01–R20 (skill regole-app)
+//   regole                                                           regole comuni R00–R20 (skill regole-app)
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
 //   attiva-plugin [cartella]                                         attiva il plugin in un repo esistente

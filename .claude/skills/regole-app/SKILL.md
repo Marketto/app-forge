@@ -1,6 +1,6 @@
 ---
 name: regole-app
-description: Regole comuni delle app di Marketto (R01–R20: mascotte, icone, installazione, lingue, accessibilità, temi, wizard, privacy, statistiche, musica, sync…). Caricala prima di creare, modificare o verificare un'app. Nelle app esistenti le regole del loro CLAUDE.md/AGENTS.md vincono.
+description: Regole comuni delle app di Marketto (R00–R20: mascotte, icone, installazione, lingue, accessibilità, temi, wizard, privacy, statistiche, musica, sync…). Caricala prima di creare, modificare o verificare un'app. Nelle app esistenti le regole del loro CLAUDE.md/AGENTS.md vincono.
 ---
 # Regole comuni delle app di Marketto
 
@@ -10,7 +10,7 @@ description: Regole comuni delle app di Marketto (R01–R20: mascotte, icone, in
 
 ## Mascotte e aspetto
 - **R00 Scelte grafiche in pagina** — palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo. Domande non grafiche (sì/no, numeri, dove pubblicare) restano domande a scelta.
-- **R01 Mascotte (chiedi)** — «Vuoi una mascotte?» con 3 proposte di animale non ancora usato (`catalog/apps.json`; il coniglio doppio di Mochi Spesa e Hoppy è un'eccezione storica) + «nessuna». Stile kawaii giapponese anni '90/2000 (testa grande, occhioni lucidi con due riflessi, guance rosa, contorno morbido, colori pastello). Animazioni realistiche e leggere: respiro, battito di ciglia, occhi che seguono il dito/puntatore, salto di gioia, stati (`happy`, `think`, `wow`, `sleep`). Fonte unica `js/mascot.js`.
+- **R01 Mascotte (chiedi)** — «Vuoi una mascotte?» sì/no; se sì, 3 proposte disegnate nella pagina di proposte (R00), con animali non ancora usati (`catalog/apps.json`; il coniglio doppio di Mochi Spesa e Hoppy è un'eccezione storica) + «nessuna». Stile kawaii giapponese anni '90/2000 (testa grande, occhioni lucidi con due riflessi, guance rosa, contorno morbido, colori pastello). Animazioni realistiche e leggere: respiro, battito di ciglia, occhi che seguono il dito/puntatore, salto di gioia, stati (`happy`, `think`, `wow`, `sleep`). Fonte unica `js/mascot.js`.
 - **R02 Mascotte interattiva** — al tocco reagisce; dispensa frasi brevi di incoraggiamento e motivazione (più varianti per evento, in tutte le lingue), mai giudicanti. Con «riduci movimento» resta ferma ma continua a parlare.
 - **R03 Icone in font** — icone dell'interfaccia in un font di icone (`fonts/*.woff2`, generato da SVG con `npm run font`), nello stile del tema e della mascotte (tratti tondi). Simboli standard e riconoscibili (condividi, impostazioni, chiudi, aiuto, installa…). Sempre `aria-hidden="true"` sull'icona e `aria-label` sul pulsante se non c'è testo.
 - **R04 Icona dell'app** — mascotte o simbolo su sfondo pieno di un colore che ne esalta i colori (contrasto soggetto/sfondo ≥ 3:1), versione maskable, leggibile a 48 px.

@@ -17,7 +17,8 @@ export function validaSpec(spec) {
   const ids = new Set();
   for (const [i, p] of (spec.proposte || []).entries()) {
     const at = `proposte[${i}]`;
-    if (!p.id || !/^[A-Za-z0-9_-]+$/.test(p.id)) err.push(`${at}: «id» mancante o con caratteri non ammessi`);
+    if (!p.id || !/^[A-Za-z0-9_-]+$/.test(p.id) || ["__proto__", "constructor", "prototype", "_generali"].includes(p.id)) err.push(`${at}: «id» mancante, riservato o con caratteri non ammessi`);
+    if (p.gruppo != null && (typeof p.gruppo !== "string" || !/^[A-Za-z0-9_-]+$/.test(p.gruppo))) err.push(`${at}: «gruppo» deve essere un testo (lettere, numeri, - e _)`);
     if (ids.has(p.id)) err.push(`${at}: id «${p.id}» ripetuto`);
     ids.add(p.id);
     if (!p.titolo) err.push(`${at}: manca «titolo»`);
@@ -137,7 +138,6 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     <label for="general"><strong>Note generali</strong> <span class="muted">(facoltative)</span></label>
     <textarea id="general" placeholder="Indicazioni che valgono per tutte le proposte…"></textarea>
     <div class="btns"><button class="btn ghost" id="gen" type="button">Genera ora</button></div>
-    <label class="sr" for="out" hidden>Prompt</label>
     <textarea id="out" readonly hidden aria-label="Prompt generato"></textarea>
     <div class="btns" id="outBtns" hidden>
       <button class="btn" id="copy" type="button">Copia</button>
@@ -153,9 +153,27 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
   const KEY = "proposte:" + (S.id || S.titolo);
   const $ = s => document.querySelector(s);
   const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.textContent = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v); } e.append(...kids.filter(Boolean)); return e; };
-  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  // Stato salvato: solo voci valide (pagine vecchie usavano «mod» o il sì per proposta anche nei gruppi).
+  const st = Object.create(null);
+  try {
+    const old = JSON.parse(localStorage.getItem(KEY)) || {};
+    if (typeof old._generali === "string") st._generali = old._generali;
+    const ok = (key, v) => {
+      if (!v || typeof v !== "object") return null;
+      const s = { scelta: v.scelta === "si" || v.scelta === "no" ? v.scelta : "", variante: typeof v.variante === "string" ? v.variante : "", nota: typeof v.nota === "string" ? v.nota : "", prop: typeof v.prop === "string" ? v.prop : "" };
+      if (v.scelta === "mod") s.scelta = "si"; // «sì con modifiche» di prima = sì con migliorie
+      return s;
+    };
+    for (const p of S.proposte) {
+      if (p.gruppo == null) { const s = ok(p.id, old[p.id]); if (s) st[p.id] = s; continue; }
+      const k = "g:" + p.gruppo; let s = ok(k, old[k]);
+      if (!s && old[p.id]?.scelta === "si") s = { scelta: "si", prop: p.id, variante: old[p.id].variante || "", nota: old[p.id].nota || "" }; // vecchio sì per proposta
+      if (s && !st[k]) st[k] = s;
+    }
+  } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} refresh(); };
-  const one = id => (st[id] ||= { scelta: "", variante: "", nota: "" });
+  const one = id => (st[id] ||= { scelta: "", variante: "", nota: "", prop: "" });
+  let touched = false; // per il messaggio «prompt pronto» solo dopo una scelta dell'utente
 
   $("#title").textContent = S.titolo;
   $("#meta").textContent = [S.app, S.creata].filter(Boolean).join(" · ");
@@ -176,6 +194,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
   }
 
   const toast = t => { const d = el("div", { class: "toast", role: "status", text: t }); document.body.append(d); setTimeout(() => d.remove(), 2500); };
+  const showVar = Object.create(null);
   const HINT = {
     "": ["Indicazioni (facoltative)", "Scegli, poi aggiungi indicazioni se vuoi…"],
     si: ["Indicazioni per migliorarla (facoltative)", "Es. «più spazio sopra», «colore più tenue»…"],
@@ -191,7 +210,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     const opt = (val, label, prop, variante) => {
       const i = el("input", { type: "radio", name, value: val + ":" + (prop || "") + ":" + (variante || "") });
       i.checked = s.scelta === val && (s.prop || "") === (prop || "") && (s.variante || "") === (variante || "");
-      i.onchange = () => { s.scelta = val; s.prop = prop || ""; s.variante = variante || ""; save(); };
+      i.onchange = () => { touched = true; s.scelta = val; s.prop = prop || ""; s.variante = variante || ""; save(); if (prop && variante) showVar[prop]?.(variante); };
       return el("label", {}, i, el("span", { text: label }));
     };
     for (const q of membri) {
@@ -208,7 +227,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
     const lab = el("label", { for: "t-" + id, class: "hint" });
     const ta = el("textarea", { id: "t-" + id });
     const hint = () => { const [l, ph] = HINT[s.scelta] || HINT[""]; lab.textContent = l; ta.placeholder = ph; };
-    ta.value = s.nota || ""; ta.oninput = () => { s.nota = ta.value; save(); };
+    ta.value = s.nota || ""; ta.oninput = () => { touched = true; s.nota = ta.value; save(); };
     choices.addEventListener("change", hint); hint();
     return [lab, ta];
   }
@@ -252,6 +271,10 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       card.append(el("p", { class: "vlab", text: variants.length + " varianti: toccale per vederle" }), vt);
     }
     card.append(el("div", {}, tabs, devs), views);
+    if (p.gruppo != null) { // la variante scelta nella domanda del gruppo diventa quella mostrata
+      const g = st["g:" + p.gruppo]; if (g && g.prop === p.id && g.variante) shown = g.variante;
+      showVar[p.id] = v => { shown = v; card.querySelectorAll('[aria-label="Varianti"] button').forEach((b, k) => b.setAttribute("aria-pressed", String(variants[k].id === v))); draw(); };
+    }
     $("#list").append(card);
     draw();
     // Alternative (stesso «gruppo»): una sola domanda dopo l'ultima, con un solo gruppo di pulsanti.
@@ -267,7 +290,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       const i = el("input", { type: "radio", name, value: val });
       i.checked = s.scelta === val && (!extra || s.variante === extra);
       i.onchange = () => {
-        s.scelta = val; s.variante = extra || "";
+        touched = true; s.scelta = val; s.variante = extra || "";
         save();
         if (extra) { shown = extra; card.querySelectorAll('[aria-label="Varianti"] button').forEach((b, k) => b.setAttribute("aria-pressed", String(variants[k].id === extra))); }
         draw();
@@ -283,7 +306,7 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
   });
 
   const general = $("#general");
-  general.value = st._generali || ""; general.oninput = () => { st._generali = general.value; save(); };
+  general.value = st._generali || ""; general.oninput = () => { touched = true; st._generali = general.value; save(); };
   // Unità da decidere: ogni proposta senza gruppo e ogni gruppo (domanda unica).
   const units = [];
   for (const p of S.proposte) {
@@ -293,19 +316,25 @@ textarea { width:100%; min-height:84px; margin-top:6px; padding:10px 12px; borde
       units.push({ key: "g:" + p.gruppo, req: !membri.every(q => q.facoltativa), g: p.gruppo, membri });
     }
   }
-  const decided = u => !!st[u.key]?.scelta;
+  // Decisa: no, oppure sì con una proposta/variante valida.
+  const decided = u => {
+    const s = st[u.key]; if (!s || !s.scelta) return false;
+    if (s.scelta === "no") return true;
+    const p = u.g != null ? u.membri.find(q => q.id === s.prop) : u.p;
+    return !!p && (!(p.varianti || []).length || p.varianti.some(v => v.id === s.variante));
+  };
   let ready = false;
   function refresh() {
     if (!units.length) return; // ancora in costruzione
     const done = units.filter(decided).length, miss = units.filter(u => u.req && !decided(u)).length;
-    $("#count").textContent = done + " di " + units.length + " scelte" + (miss ? " · ne mancano " + miss : " · prompt pronto");
+    $("#count").textContent = done + " di " + units.length + " scelte" + (miss ? " · " + (miss === 1 ? "ne manca 1" : "ne mancano " + miss) : " · prompt pronto");
     $("#prog").max = units.length; $("#prog").value = done;
     $("#gen").hidden = !miss;
-    $("#gen").textContent = "Genera ora (mancano " + miss + " scelte)";
+    $("#gen").textContent = "Genera ora (" + (miss === 1 ? "manca 1 scelta" : "mancano " + miss + " scelte") + ")";
     // Appena tutte le scelte obbligatorie ci sono, il prompt si scrive da solo e si aggiorna a ogni modifica.
     if (!miss) {
       show();
-      if (!ready) { ready = true; $("#ready").hidden = false; toast("Prompt pronto in fondo alla pagina"); }
+      if (!ready) { ready = true; $("#ready").hidden = false; if (touched) toast("Prompt pronto in fondo alla pagina"); }
     } else { ready = false; $("#ready").hidden = true; if (!$("#out").hidden) $("#out").value = prompt(); }
   }
 

@@ -17,7 +17,7 @@ Usa AskUserQuestion (o una lista numerata se non c'è):
 4. **Dove consultare la pagina**: «Pagina privata su claude.ai, apribile da telefono e PC» (consigliato, se c'è lo strumento Artifact) · «File HTML da aprire sul PC» · «GitHub Pages del repo (pubblica: chiunque abbia il link)».
 
 ## 2. Analisi
-- Leggi `docs/REQUISITI.md`, le regole R01–R20 (skill `regole-app`) e solo i file toccati (`grep -n`).
+- Leggi `docs/REQUISITI.md`, le regole R00–R20 (skill `regole-app`) e solo i file toccati (`grep -n`).
 - Con le varianti la pagina mostra pulsanti A/B/C per sfogliarle prima di scegliere.
 - Fotografa lo stato attuale («prima»): HTML statico che riproduce la schermata con le classi vere dell'app, oppure una schermata ridotta (JPEG ≤ 150 KB come `data:` URL; `npm run ui -- --shots /tmp/s` nelle app dal modello).
 
