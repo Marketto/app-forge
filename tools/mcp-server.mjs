@@ -55,6 +55,7 @@ const TOOLS = [
         dest: { type: "string", description: "cartella di destinazione (assoluta), vuota o inesistente; la cartella che la contiene deve esistere" },
         senza_mascotte: { type: "boolean", description: "R01: app senza mascotte (mascotte e animale allora non servono)" },
         musica: { type: "boolean", description: "R16: musica di sottofondo con interruttore" },
+        background: { type: "boolean", description: "R17: elaborazioni lunghe che continuano con l'app nascosta o lo schermo spento" },
         sync: { type: "array", items: { enum: ["dropbox", "gdrive", "webdav"] }, description: "R18: salvataggio cloud facoltativo" },
         goatcounter: { type: "string", description: "R15: codice del sito GoatCounter per le statistiche anonime" },
       },
@@ -65,6 +66,7 @@ const TOOLS = [
       const args = ["--id", a.id, "--nome", a.nome, "--colore", a.colore, "--dest", a.dest, "--prova"];
       if (a.senza_mascotte) args.push("--senza-mascotte"); else args.push("--mascotte", a.mascotte, "--animale", a.animale);
       if (a.musica) args.push("--musica");
+      if (a.background) args.push("--background");
       if (a.sync?.length) args.push("--sync", a.sync.join(","));
       if (a.goatcounter) args.push("--goatcounter", a.goatcounter);
       if (a.categoria) args.push("--categoria", a.categoria);

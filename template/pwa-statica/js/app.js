@@ -12,6 +12,7 @@ import { setupUpdates } from "./update.js";
 import { STEPS, pick, seen, markSeen, runTour } from "./tour.js";
 import { gate, showLegal } from "./legal.js";
 import * as usage from "./usage.js";
+import * as bg from "./background.js";
 import { setMusic, wanted, playing } from "./music.js";
 import { load, save } from "./store.js";
 import { addItem, removeItem } from "./logic/items.js";
@@ -44,6 +45,10 @@ function setupSettings() {
   const current = getTheme();
   dlg.querySelectorAll('input[name="theme"]').forEach(r => { r.checked = r.value === current; r.onchange = () => setTheme(r.value); });
   $("#statsRow").hidden = !usage.available();
+  // R17: cosa succede fuori dall'app, con «Cambia» per rispondere di nuovo
+  const bgShow = () => { const s = bg.state(); $("#bgRow").hidden = s === "off"; $("#bgState").textContent = t(`bg.state.${s}`); $("#bgChange").hidden = s === "ios"; };
+  $("#bgChange").onclick = async () => { await bg.ask({ again: true }); setTimeout(bgShow, 800); };
+  dlg.addEventListener("toggle", bgShow); bgShow();
   $("#stats").checked = usage.consent() === true;
   $("#stats").onchange = e => usage.setConsent(e.target.checked);
   $("#settingsBtn").onclick = () => dlg.showModal();

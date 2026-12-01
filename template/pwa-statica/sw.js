@@ -4,12 +4,20 @@ const VERSION = "dev";
 const CACHE = "__ID__@" + VERSION; // «@» non può stare in un id: le app sullo stesso dominio non si cancellano le cache
 const CORE = ["./", "index.html", "manifest.webmanifest", "css/style.css", "css/icons.css", "fonts/app-icons.woff2",
   "js/app.js", "js/config.js", "js/i18n.js", "js/theme.js", "js/ui.js", "js/share.js", "js/install.js", "js/update.js",
-  "js/mascot.js", "js/mascot-live.js", "js/tour.js", "js/legal.js", "js/usage.js", "js/music.js", "js/work.js",
+  "js/mascot.js", "js/mascot-live.js", "js/tour.js", "js/legal.js", "js/usage.js", "js/music.js", "js/work.js", "js/background.js",
   "js/store.js", "js/version.js", "js/logic/items.js", "js/logic/backup.js",
   "locales/it.json", "locales/en.json", "locales/legal/it.json", "locales/legal/en.json", "icons/icon.svg", "icons/icon-192.png"];
 // Se un file manca l'installazione fallisce e il browser riprova: meglio che un'app «offline» senza cache.
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))));
 self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
+// R17: toccare una notifica (avanzamento o esito) riporta all'app.
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("./");
+  }));
+});
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith("__ID__@") && k !== CACHE).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));

@@ -137,7 +137,11 @@ export function controlla(dir) {
   else add(NA, 16, "Musica", "l'app non ha audio (chiedi se la vuole)");
   const heavy = any(code, /tesseract|pdf\.?js|pdfjs|ffmpeg|\bocr\b|OffscreenCanvas|\.wasm/i);
   const worker = any(code, /new Worker\(|new SharedWorker\(|\?worker/);
-  if (heavy || worker) add(worker, 17, "Elaborazioni in un Web Worker", worker ? "" : "l'app elabora file ma non usa Worker");
+  if (heavy || worker) {
+    add(worker, 17, "Elaborazioni in un Web Worker", worker ? "" : "l'app elabora file ma non usa Worker");
+    const alive = any(code, /mediaSession|humWav|Sfondo\.|sfondo\.js|background\.js/);
+    add(alive, 17, "Continua con app nascosta o schermo spento (tono muto + riquadro del lettore)", alive ? "" : "porta js/background.js dal modello (tecnica di Schiaccia PDF)");
+  }
   else add(NA, 17, "Lavoro in background", "nessuna elaborazione pesante trovata");
   const sync = any(code, /dropbox|googleapis|drive\.google|webdav|remoteStorage/i);
   add(sync ? true : null, 18, "Salvataggio/condivisione dati", sync ? "cloud presente" : "solo locale: chiedi se serve Dropbox, Google Drive o WebDAV");

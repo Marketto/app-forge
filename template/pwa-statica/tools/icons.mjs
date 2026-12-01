@@ -15,7 +15,9 @@ fs.writeFileSync("icons/icon.svg", icon);
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage();
-for (const [name, svg, size] of [["icon-192.png", icon, 192], ["icon-512.png", icon, 512], ["maskable-512.png", maskable, 512]]) {
+// R17: icona piccola della barra di stato per le notifiche: sagoma bianca della mascotte (Android la vuole così).
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" style="filter:brightness(0) invert(1)">${inner}</svg>`;
+for (const [name, svg, size] of [["icon-192.png", icon, 192], ["icon-512.png", icon, 512], ["maskable-512.png", maskable, 512], ["badge-96.png", badge, 96]]) {
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<body style="margin:0;background:transparent">${svg.replace("<svg ", `<svg width="${size}" height="${size}" `)}</body>`);
   await page.screenshot({ path: `icons/${name}`, omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } });

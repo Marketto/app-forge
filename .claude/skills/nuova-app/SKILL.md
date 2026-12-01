@@ -16,8 +16,9 @@ Usa AskUserQuestion (o una lista numerata se non c'è). Non andare avanti senza 
 1. **Nome dell'app** (2–3 proposte dal piano).
 2. **Mascotte (R01)**: le 3 proposte dell'architetto + «Nessuna mascotte».
 3. **Musica di sottofondo (R16)**: «No» / «Sì, a tema, con pulsante per accenderla e spegnerla».
-4. **Salvataggio dati (R18)**, solo se ha senso per l'app: «Solo sul dispositivo» / «+ Dropbox» / «+ Google Drive» / «+ provider personale (WebDAV)» (scelta multipla).
-5. **Statistiche anonime (R15)**: codice GoatCounter, oppure «dopo» (restano spente finché non c'è).
+4. **Lavori lunghi (R17)**, solo se l'app elabora file o calcoli lunghi: «Continua anche con app nascosta o schermo spento (Android)» / «No».
+5. **Salvataggio dati (R18)**, solo se ha senso per l'app: «Solo sul dispositivo» / «+ Dropbox» / «+ Google Drive» / «+ provider personale (WebDAV)» (scelta multipla).
+6. **Statistiche anonime (R15)**: codice GoatCounter, oppure «dopo» (restano spente finché non c'è).
 
 ## 3. Repo
 Il proprietario crea su GitHub un repo **vuoto e pubblico** con l'id scelto (minuscole e trattini) e abilita Pages con «GitHub Actions» (Settings → Pages).
@@ -26,7 +27,7 @@ Il proprietario crea su GitHub un repo **vuoto e pubblico** con l'id scelto (min
 ```bash
 npm run nuova-app -- --id <id> --nome "<Nome>" --mascotte <Nome> --animale <animale> --colore "#rrggbb" \
   --categoria <Categoria> --descrizione "<una riga>" --dest ../<id> \
-  [--senza-mascotte] [--musica] [--sync dropbox,gdrive,webdav] [--goatcounter <codice>]
+  [--senza-mascotte] [--musica] [--background] [--sync dropbox,gdrive,webdav] [--goatcounter <codice>]
 ```
 Da un altro repo (plugin): `node ${CLAUDE_PLUGIN_ROOT}/tools/nuova-app.mjs … --dest .` (non tocca il catalogo: aggiornalo poi da app-forge con la skill `catalogo`).
 Il modello ha già: icone in font (R03), installazione (R05), offline e aggiornamenti (R06), versione e Condividi (R07), temi chiaro/scuro/alto contrasto/daltonici (R10), wizard (R13), consenso con scarico di responsabilità (R14), statistiche con consenso (R15), musica facoltativa (R16), Worker (R17), audit dell'interfaccia (R09–R11). Le scelte vanno in `js/config.js`.

@@ -70,5 +70,20 @@
   "mascot.ev.imported": "Data restored, everything in its place!",
   "share.manual": "Copy this link: {url}",
   "backup.done": "Data imported.",
-  "backup.undo": "Undo"
+  "backup.undo": "Undo",
+  "bg.title": "Keep going outside the app?",
+  "bg.body": "If you switch to another app or turn off the screen I keep working and let you know when I'm done. To do this I play a sound you can't hear.",
+  "bg.yes": "Yes, keep going",
+  "bg.no": "No, thanks",
+  "bg.ios": "On iPhone stay in the app until I'm done: outside the app the work stops.",
+  "bg.working": "Working…",
+  "bg.done": "All done!",
+  "bg.row": "Outside the app",
+  "bg.change": "Change",
+  "bg.state.off": "",
+  "bg.state.ios": "On iPhone the work stops outside the app.",
+  "bg.state.ask": "I'll ask you at the first long job.",
+  "bg.state.no": "I pause until you come back.",
+  "bg.state.yes": "I keep going and let you know at the end.",
+  "bg.state.yes-no-notes": "I keep going, but notifications are blocked: I can't let you know."
 }
