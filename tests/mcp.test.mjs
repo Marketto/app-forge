@@ -32,6 +32,11 @@ test("server MCP: inizializza, elenca e usa gli strumenti", async () => {
   assert.ok(fs.existsSync(path.join(dest, "index.html")));
   const bad = await c.call("tools/call", { name: "nuova_app", arguments: { id: "x", nome: "X", mascotte: "Y", animale: "riccio", colore: "#ffffff", dest: dest + "-2" } });
   assert.ok(bad.result.isError);
+  const ico = await c.call("tools/call", { name: "icona_cloud", arguments: { scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "share", dest: path.join(dest, "branding") } });
+  assert.ok(!ico.result.isError, ico.result.content[0].text);
+  assert.ok(fs.existsSync(path.join(dest, "branding/cloud-icon.svg")));
+  const rel = await c.call("tools/call", { name: "icona_cloud", arguments: { scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "share", dest: "branding" } });
+  assert.match(rel.result.content[0].text, /assoluto/);
   c.close();
   fs.rmSync(path.dirname(dest), { recursive: true, force: true });
 });

@@ -147,7 +147,7 @@ export function controlla(dir) {
     add(alive, 17, "Continua con app nascosta o schermo spento (tono muto + riquadro del lettore)", alive ? "" : "porta js/background.js dal modello (tecnica di Schiaccia PDF)");
   }
   else add(NA, 17, "Lavoro in background", "nessuna elaborazione pesante trovata");
-  // Solo chiamate vere ai servizi cloud (non i commenti, non Google Fonts).
+  // Indirizzi e SDK dei servizi cloud, non la sola parola (es. in un commento) né Google Fonts.
   const CLOUD = /dropboxapi\.com|dropbox\.com\/oauth2|\bnew Dropbox\(|googleapis\.com\/(drive|upload\/drive)|accounts\.google\.com|apis\.google\.com\/js|gsi\/client|drive\.google\.com/i;
   const sync = any(code, CLOUD) || any(code, /PROPFIND|new RemoteStorage|remoteStorage\.(access|connect)/);
   add(sync ? true : null, 18, "Salvataggio/condivisione dati", sync ? "cloud presente" : "solo locale: chiedi se serve Dropbox, Google Drive o WebDAV");

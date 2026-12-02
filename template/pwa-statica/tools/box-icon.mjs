@@ -11,7 +11,7 @@ const tint = (hex, k) => {
 };
 
 const VIEWBOX = /viewBox\s*=\s*["']\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/;
-const ROOT_SKIP = /^(xmlns(:\w+)?|viewBox|width|height|id|class|version|x|y|preserveAspectRatio)$/;
+const ROOT_SKIP = /^(xmlns(:\w+)?|viewBox|width|height|id|class|version|x|y|preserveAspectRatio|transform)$/;
 
 /** Separa un SVG completo in { vb: [x, y, l, a], attrs (attributi grafici della radice), inner }. */
 export function splitSVG(svg) {
@@ -19,34 +19,55 @@ export function splitSVG(svg) {
   if (!root) return null;
   const vb = VIEWBOX.exec(root[1])?.slice(1).map(Number) ?? null;
   const attrs = [...root[1].matchAll(/([\w:-]+)\s*=\s*("[^"]*"|'[^']*')/g)].filter(m => !ROOT_SKIP.test(m[1])).map(m => `${m[1]}=${m[2]}`).join(" ");
-  const inner = svg.slice(root.index + root[0].length).replace(/<\/svg>\s*$/i, "");
+  const end = svg.toLowerCase().lastIndexOf("</svg>");
+  const inner = svg.slice(root.index + root[0].length, end > root.index ? end : undefined);
   return { vb, attrs, inner };
 }
 
-/** Rinomina gli id (e i loro riferimenti) con un prefisso: così non si scontrano con quelli della scatola. */
+/** Rinomina gli id e tutti i loro riferimenti (url(), href, #id negli stili, begin/end SMIL) in un solo passaggio. */
 export const prefixIds = (svg, p) => {
-  const ids = [...svg.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(m => m[1]);
-  return ids.reduce((t, id) => {
-    const e = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return t.replace(new RegExp(`(\\bid\\s*=\\s*["'])${e}(["'])`, "g"), `$1${p}${id}$2`)
-      .replace(new RegExp(`(url\\(\\s*["']?#)${e}(["']?\\s*\\))`, "g"), `$1${p}${id}$2`)
-      .replace(new RegExp(`(href\\s*=\\s*["']#)${e}(["'])`, "g"), `$1${p}${id}$2`);
-  }, svg);
+  const map = new Map([...svg.matchAll(/(?<![\w-])id\s*=\s*["']([^"']+)["']/g)].map(m => [m[1], p + m[1]]));
+  if (!map.size) return svg;
+  const to = id => map.get(id) ?? id;
+  return svg
+    .replace(/((?<![\w-])id\s*=\s*["'])([^"']+)(["'])/g, (_, a, id, b) => a + to(id) + b)
+    .replace(/(url\(\s*["']?#)([^"')\s]+)/g, (_, a, id) => a + to(id))
+    .replace(/((?:xlink:)?href\s*=\s*["']#)([^"']+)/g, (_, a, id) => a + to(id))
+    .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (_, a, css, b) => a + css.replace(/#([\w-]+)/g, (m, id) => map.has(id) ? "#" + to(id) : m) + b)
+    .replace(/((?:begin|end)\s*=\s*["'])([^"']+)/g, (_, a, v) => a + v.replace(/([\w-]+)\.(?=[a-z])/gi, (m, id) => map.has(id) ? to(id) + "." : m));
 };
 
+const COLOR_ATTR = /\s(fill|stroke)\s*=\s*("(?!none")[^"]*"|'(?!none')[^']*')/g;
+
 /**
- * Simbolo dell'app → contenuto 24×24. Accetta il contenuto di un'icona del font (class="f" = pieno)
- * oppure un SVG completo con qualsiasi viewBox (es. Material 0 -960 960 960), che viene scalato a 24.
+ * Simbolo dell'app → contenuto 24×24 nel colore del tratto. Accetta il contenuto di un'icona del font
+ * (class="f" = pieno) oppure un SVG completo con qualsiasi viewBox (es. Material 0 -960 960 960), scalato a 24:
+ * i suoi colori diventano quello del tratto e, se non ha tratti, viene disegnato pieno.
  */
-export function symbol24(symbol, line) {
+export function symbol24(symbol, line, fill = false) {
   const full = /<svg\b/i.test(symbol) ? splitSVG(symbol) : null;
   let inner = (full ? full.inner : symbol).replace(/currentColor/g, line);
   inner = inner.replace(/<([a-z]+)\b([^>]*?)\bclass\s*=\s*["']f["']([^>]*?)(\/?)>/gi,
     (_, tag, a, b, end) => `<${tag}${(a + b).replace(/\s(fill|stroke)\s*=\s*("[^"]*"|'[^']*')/g, "").replace(/\s+/g, " ").trimEnd()} fill="${line}" stroke="none"${end}>`);
   if (!full) return inner;
   if (!full.vb) throw new Error("symbol: l'SVG del simbolo non ha un viewBox");
-  const [x, y, l, a] = full.vb, k = 24 / Math.max(l, a);
-  return `<g transform="scale(${+k.toFixed(5)}) translate(${-x - (l - Math.max(l, a)) / 2} ${-y - (a - Math.max(l, a)) / 2})" ${full.attrs.replace(/currentColor/g, line)}>${inner}</g>`;
+  inner = inner.replace(COLOR_ATTR, (_, k) => ` ${k}="${line}"`);
+  const attrs = (" " + full.attrs).replace(/currentColor/g, line).replace(COLOR_ATTR, "").trim();
+  const stroked = /\sstroke\s*=\s*["'](?!none)/.test(" " + full.attrs + inner);
+  const [x, y, l, a] = full.vb, m = Math.max(l, a), k = 24 / m;
+  const paint = stroked && !fill ? `fill="none" stroke="${line}" stroke-width="${+(2.3 / k).toFixed(2)}"` : `fill="${line}" stroke="none"`;
+  return `<g ${[`transform="scale(${+k.toFixed(5)}) translate(${-x - (l - m) / 2} ${-y - (a - m) / 2})"`, attrs, paint].filter(Boolean).join(" ")}>${inner}</g>`;
+}
+
+const lum = hex => [16, 8, 0].map(b => ((parseInt(hex.slice(1), 16) >> b) & 255) / 255)
+  .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+/** Avviso se scatola e sfondo non si staccano né per luce (contrasto < 1,5) né per tinta (distanza RGB < 110); altrimenti "". */
+export function boxWarning(box, bg) {
+  if (!HEX.test(box) || !HEX.test(bg)) return "";
+  const [x, y] = [lum(box), lum(bg)].sort((p, q) => q - p);
+  const rgb = h => [16, 8, 0].map(b => (parseInt(h.slice(1), 16) >> b) & 255);
+  const dist = Math.hypot(...rgb(box).map((v, i) => v - rgb(bg)[i]));
+  return (x + 0.05) / (y + 0.05) < 1.5 && dist < 110 ? `Scatola ${box} e sfondo ${bg} si distinguono poco: prova un'altra scatola o un altro sfondo.` : "";
 }
 
 /**
@@ -80,7 +101,7 @@ export function boxIconSVG({ mascot, box, bg, ink, symbol, symbolFill = false, p
   const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const leftFace = d(L, F, Fd, Ld), rightFace = d(R, F, Fd, Rd);
   // Adesivo sul fianco destro (stesso piano: pendenza -1/2), sotto l'aletta anteriore che lo copre in parte.
-  const sym = symbol24(symbol, line);
+  const sym = symbol24(symbol, line, symbolFill);
   const symStyle = symbolFill ? `fill="${line}" stroke="none"` : `fill="none" stroke="${line}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"`;
   const sx = C + W / 2 + 6, sy = (F[1] + R[1]) / 2 + D * 0.5 + 12;
   const sticker = `<g clip-path="url(#bx-rf)"><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) matrix(1 -.5 0 1 0 0) rotate(-4)">

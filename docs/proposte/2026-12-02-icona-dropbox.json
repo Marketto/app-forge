@@ -30,7 +30,7 @@
      "id": "A",
      "titolo": "Sfondo blu, scatola arancio",
      "dopo": {
-      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-dropbox/A-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-dropbox/A-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-dropbox/A-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-dropbox/A/cloud-icon-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-dropbox/A/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-dropbox/A/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
       "altezza": 540
      }
     },
@@ -38,7 +38,7 @@
      "id": "B",
      "titolo": "Rosa del catalogo",
      "dopo": {
-      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-dropbox/B-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-dropbox/B-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-dropbox/B-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-dropbox/B/cloud-icon-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-dropbox/B/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-dropbox/B/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
       "altezza": 540
      }
     },
@@ -46,7 +46,7 @@
      "id": "C",
      "titolo": "Scatola blu (vicina a Dropbox)",
      "dopo": {
-      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-dropbox/C-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-dropbox/C-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-dropbox/C-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-dropbox/C/cloud-icon-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-dropbox/C/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-dropbox/C/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
       "altezza": 540
      }
     }

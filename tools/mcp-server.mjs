@@ -91,6 +91,7 @@ TOOLS.push(
       base: { type: "string", description: "cartella da cui leggere le immagini locali di img e src (default: quella di dest)" },
     } },
     run: a => {
+      for (const k of ["dest", "base"]) if (a[k] && !path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
       const dest = path.resolve(a.dest);
       const noStyle = a.app && !fs.existsSync(path.join(a.app, "css/style.css"));
       const html = creaPagina(incorporaImmagini(a.spec, path.resolve(a.base || path.dirname(dest))), { appCss: noStyle ? "" : stiliApp(a.app) });
@@ -117,7 +118,10 @@ TOOLS.push(
       zampe: { type: "string", description: "colore del corpo della mascotte #rrggbb (zampette sul bordo)" },
       dest: { type: "string", description: "cartella di uscita, percorso assoluto (di solito <app>/branding)" },
     } },
-    run: a => iconaCloud(a),
+    run: a => {
+      for (const k of ["dest", "mascotte", "simbolo"]) if (a[k] && (k !== "simbolo" || /[\\/.]/.test(a[k])) && !path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
+      return iconaCloud(a);
+    },
   },
   {
     name: "attiva_plugin",

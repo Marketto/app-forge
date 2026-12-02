@@ -70,5 +70,9 @@ test("immagini locali incorporate da sole (img e src dentro html)", async () => 
   assert.match(s.proposte[0].dopo.img, /^data:image\/png;base64,iVBORw==$/);
   assert.match(s.proposte[0].dopo.html, /src="data:image\/png;base64,iVBORw=="><img src="https:\/\/x\/y\.png">/);
   assert.throws(() => incorporaImmagini({ img: "manca.png" }, dir), /non trovata/);
+  assert.throws(() => incorporaImmagini({ img: "../fuori.png" }, dir), /fuori dalla cartella/);
+  assert.throws(() => incorporaImmagini({ img: "/etc/x.png" }, dir), /fuori dalla cartella/);
+  const h = incorporaImmagini({ html: `<iframe src="demo.html"></iframe><img src="//cdn/x.png"><img src="a.png?v=2">` }, dir).html;
+  assert.match(h, /^<iframe src="demo.html"><\/iframe><img src="\/\/cdn\/x.png"><img src="data:image\/png/);
   fs.rmSync(dir, { recursive: true, force: true });
 });

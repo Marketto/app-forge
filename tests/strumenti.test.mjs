@@ -73,6 +73,9 @@ test("icona-cloud per app non fatte dal modello: SVG e PNG, errori chiari", asyn
   fs.writeFileSync(m, '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd6a5"/></svg>');
   const msg = await iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "share", mascotte: m, zampe: "#ffd6a5", dest: dir });
   assert.match(msg, /cloud-icon/);
+  let sharpOk = true; try { await import("sharp"); } catch { sharpOk = false; }
+  for (const s of [64, 120, 256]) assert.equal(fs.existsSync(path.join(dir, `cloud-icon-${s}.png`)), sharpOk);
+  assert.match(await iconaCloud({ scatola: "#c2416b", sfondo: "#c84a70", simbolo: "share", dest: dir }), /distinguono poco/);
   assert.match(fs.readFileSync(path.join(dir, "cloud-icon.svg"), "utf8"), /^<svg[^>]*512/);
   await assert.rejects(() => iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "toString", dest: dir }), /sconosciuto/);
   await assert.rejects(() => iconaCloud({ simbolo: "share" }), /scatola/);

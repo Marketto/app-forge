@@ -10,27 +10,29 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
+const MAX_IMG = 2 * 1024 * 1024;
 /**
- * Immagini locali → data: (la pagina resta un file unico). Vale per `img` e per `src="…"` dentro `html`,
- * con percorsi relativi a `base` (la cartella della spec). Così la spec non porta base64 a mano.
+ * Immagini locali → data: (la pagina resta un file unico): `img` e `src` di <img> e <source> dentro `html`,
+ * con percorsi relativi a `base` (la cartella della spec). Solo file dentro `base`, al massimo 2 MB:
+ * la pagina si pubblica, non deve portarsi dietro altro (R20). Così la spec non porta base64 a mano.
  */
 export function incorporaImmagini(spec, base) {
-  const local = src => !/^(data:|https?:|blob:|#)/i.test(src);
+  const root = path.resolve(base);
+  const local = src => !/^(data:|[a-z][\w+.-]*:|\/\/|#)/i.test(src);
   const uri = src => {
-    const f = path.resolve(base, src), ext = path.extname(f).slice(1).toLowerCase();
+    const clean = src.replace(/[?#].*$/, ""), f = path.resolve(root, clean), ext = path.extname(f).slice(1).toLowerCase();
+    if (path.isAbsolute(clean) || (f !== root && !f.startsWith(root + path.sep))) throw new Error(`Immagine fuori dalla cartella della spec: ${src}`);
     if (!MIME[ext]) throw new Error(`Immagine non supportata: ${src}`);
-    if (!fs.existsSync(f)) throw new Error(`Immagine non trovata: ${src} (relativa a ${base})`);
+    if (!fs.existsSync(f)) throw new Error(`Immagine non trovata: ${src} (relativa a ${root})`);
+    if (fs.statSync(f).size > MAX_IMG) throw new Error(`Immagine troppo grande (max 2 MB): ${src}`);
     return `data:${MIME[ext]};base64,${fs.readFileSync(f).toString("base64")}`;
   };
+  const tag = html => html.replace(/<(img|source)\b[^>]*>/gi, t => t.replace(/(\ssrc\s*=\s*)(["'])([^"']+)\2/i, (m, a, q, src) => local(src) ? `${a}${q}${uri(src)}${q}` : m));
   const walk = v => {
     if (Array.isArray(v)) return v.map(walk);
     if (!v || typeof v !== "object") return v;
     const o = {};
-    for (const [k, x] of Object.entries(v)) {
-      if (k === "img" && typeof x === "string" && local(x)) o[k] = uri(x);
-      else if (k === "html" && typeof x === "string") o[k] = x.replace(/(\ssrc\s*=\s*)(["'])([^"']+)\2/g, (m, a, q, src) => local(src) ? `${a}${q}${uri(src)}${q}` : m);
-      else o[k] = walk(x);
-    }
+    for (const [k, x] of Object.entries(v)) o[k] = k === "img" && typeof x === "string" && local(x) ? uri(x) : k === "html" && typeof x === "string" ? tag(x) : walk(x);
     return o;
   };
   return walk(spec);

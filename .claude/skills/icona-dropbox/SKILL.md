@@ -18,19 +18,21 @@ Quando: l'app usa Dropbox o Google Drive (R18), alla creazione o quando si aggiu
 ## Strumenti
 | App | Comando |
 |---|---|
-| fatta dal modello | `npm run icona-cloud -- --simbolo <icona\|file.svg> [--pieno] [--scatola #rrggbb] [--sfondo #rrggbb] [--dest cartella]` |
-| qualsiasi altra (es. Kapibo) | `npx -y github:Marketto/app-forge icona-cloud --scatola #… --sfondo #… --simbolo … [--mascotte m.svg --inchiostro #… --zampe #…] [--pieno] [--dest cartella]` (MCP: `icona_cloud`) |
+| fatta dal modello | `npm run icona-cloud -- --simbolo <icona\|file.svg> [--pieno] [--scatola "#rrggbb"] [--sfondo "#rrggbb"] [--dest cartella]` |
+| qualsiasi altra (es. Kapibo) | `npx -y github:Marketto/app-forge icona-cloud --scatola "#…" --sfondo "#…" --simbolo … [--mascotte m.svg --inchiostro "#…" --zampe "#…"] [--pieno] [--dest cartella]` (MCP: `icona_cloud`, percorsi assoluti) |
+
+I colori vanno tra virgolette: nella shell `#` apre un commento.
 
 - Uscita: `branding/cloud-icon.svg` e `cloud-icon-64.png`, `-120.png`, `-256.png`.
-- `--simbolo`: un'icona di `tools/icons/icons.mjs` oppure un file `.svg` con qualsiasi viewBox (viene scalato); `--pieno` per i loghi pieni.
+- `--simbolo`: un'icona di `tools/icons/icons.mjs` oppure un file `.svg` con qualsiasi viewBox (es. Material Symbols): viene scalato e preso nel colore del tratto, pieno se non ha tratti; `--pieno` lo forza pieno.
 - `--mascotte`: un SVG con viewBox. Se l'app la disegna in JS, salvala prima, es. `node -e "import('./js/mascot.js').then(m => process.stdout.write(m.mascotSVG({ size: 120 })))" > /tmp/m.svg`.
 - Senza `sharp` (es. con `npx`) esce solo l'SVG: i PNG si fanno dal repo di app-forge dopo `npm install`.
-- Funzione unica: `template/pwa-statica/tools/box-icon.mjs` (`boxIconSVG`, pura, senza import, testata). Non copiarla a mano: usa i comandi sopra (R19).
+- Funzione unica: `tools/box-icon.mjs` del modello ([in app-forge](https://github.com/Marketto/app-forge/blob/main/template/pwa-statica/tools/box-icon.mjs): `boxIconSVG`, pura, senza import, testata). Non copiarla a mano: usa i comandi sopra (R19).
 
 ## Passi
 1. **Simbolo e colori**: 2–3 candidati che ricordano l'app.
 2. **Anteprime**, una cartella per variante, senza toccare `branding/`: stesso comando con `--dest docs/proposte/<data>-icona/A` (poi `B`, `C`).
-3. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e le varianti. Nella spec metti i percorsi delle anteprime (`<img src="<data>-icona/A/cloud-icon-256.png">` e la 64 px su chiaro e su scuro): la pagina le incorpora da sola. «Prima» = l'icona attuale dell'app. Modello leggero da copiare: `docs/proposte/2026-12-02-icona-dropbox.json` di app-forge. **Fermati** finché non arriva il prompt di risposta.
+3. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e le varianti. Nella spec metti i percorsi delle anteprime (`<img src="<data>-icona/A/cloud-icon-256.png">` e la 64 px su chiaro e su scuro): la pagina le incorpora da sola. «Prima» = l'icona attuale dell'app. Modello leggero da copiare: [`docs/proposte/2026-12-02-icona-dropbox.json`](https://github.com/Marketto/app-forge/blob/main/docs/proposte/2026-12-02-icona-dropbox.json) di app-forge. **Fermati** finché non arriva il prompt di risposta.
 4. **Genera** la variante scelta senza `--dest` e guardala a 256 e 64 px: mascotte riconoscibile, simbolo leggibile, adesivo sotto l'aletta.
 5. **Carica** (lo fa il proprietario) e annotalo in `docs/CLOUD.md` (crealo se manca: app registrate, dove, quali icone):
    - Dropbox: App Console → app → *Settings → Branding* → icone 64 e 256 px.
