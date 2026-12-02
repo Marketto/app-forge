@@ -14,6 +14,7 @@ Quando serve una soluzione già fatta, prendila da qui invece di riscriverla. Mo
 | Mascotte interattiva | Ottoteca | `app/js/otto.js` |
 | OCR e PDF nel browser | Schiaccia PDF (Kapibo lo riusa dallo stesso dominio) | `motore.js`, `vendor/` |
 | Sincronizzazione Dropbox / Google Drive | Kapibo, Mochi Spesa | `js/sync/` (Kapibo), `js/dropbox.js` (Mochi) |
+| Icona per registrare l'app su Dropbox/Google | Mochi Spesa, Tako Maker, modello | `branding/app-icon-iso.svg` (Mochi), `tools/mascot/branding/` (Tako), `tools/box-icon.mjs` (modello) |
 | Lazy load di moduli | Hari Hari Puzzle | `src/games/catalog.js` |
 | Export Excel | Turnotto | sezione `EXCEL` di `app/app.js` |
 | Agente AI dentro l'app (Claude API) | Printopus | `src/agent/`, `src/agent/config.ts` |

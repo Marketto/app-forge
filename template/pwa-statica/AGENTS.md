@@ -47,7 +47,7 @@ js/store.js            salvataggio locale                    js/version.js  vers
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
-tools/                 i18n-check, legal-check, privacy-check, ui-audit, icons, build-font, colors
+tools/                 i18n-check, legal-check, privacy-check, ui-audit, icons, build-font, colors, box-icon + cloud-icon (icona per Dropbox/Google)
 tests/                 node --test
 ```
 
@@ -57,4 +57,5 @@ npm test          # logica, lingue, legali, privacy
 npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe)
 npm run serve     # http://localhost:8000
 npm run icons     # icone dalla mascotte          npm run font   # font di icone
+npm run icona-cloud -- --simbolo <icona>   # icona per registrare l'app su Dropbox/Google (R18)
 ```
