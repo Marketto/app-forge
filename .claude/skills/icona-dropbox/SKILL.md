@@ -16,12 +16,14 @@ Quando: l'app usa Dropbox o Google Drive (R18), alla creazione o quando si aggiu
 - Leggibile a 64 px. Esempi: Mochi Spesa (`branding/app-icon-iso.svg`), Tako Maker (`tools/mascot/branding/backup-icon.svg`).
 
 ## Passi
-1. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e 3 varianti (colori o simbolo diversi), ognuna con l'icona a 256 e 64 px. Fermati finché non arriva il prompt di risposta.
-2. **Genera** (app dal modello):
+1. **Simbolo**: scegli 2–3 candidati che ricordano l'app (logo, o un'icona di `tools/icons/icons.mjs`, o un SVG 24×24 con tratti come quelle: `class="f"` = pieno).
+2. **Anteprime**: una cartella per variante (colori o simbolo diversi), senza toccare `branding/`:
    ```bash
-   npm run icona-cloud -- --simbolo <icona di tools/icons/icons.mjs | file.svg 24×24> [--scatola #rrggbb] [--sfondo #rrggbb]
+   npm run icona-cloud -- --simbolo <icona|file.svg> [--scatola #rrggbb] [--sfondo #rrggbb] --dest docs/proposte/<data>-icona/A
    ```
-   → `branding/cloud-icon.svg` e `cloud-icon-64.png`, `-120.png`, `-256.png`. La funzione è `tools/box-icon.mjs` (`boxIconSVG`, pura e testata): nelle app non dal modello copiala con `porta-funzione` e passale la mascotte dell'app.
-3. **Controlla** a 256 e 64 px su sfondo chiaro e scuro: mascotte riconoscibile, simbolo leggibile.
-4. **Carica** (lo fa il proprietario): Dropbox App Console → app → *Branding* → icone 64 e 256. Google Cloud → *Schermata di consenso OAuth* → logo 120. Annotalo in `docs/` (dove c'è la guida al cloud).
-5. Commit dei file in `branding/` (sono pubblici: niente chiavi né dati).
+3. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e le varianti, ognuna con l'icona a 256 px e a 64 px su chiaro e su scuro; «prima» = l'icona dell'app. Esempio: `docs/proposte/2026-12-02-icona-dropbox.json` di app-forge. **Fermati** finché non arriva il prompt di risposta.
+4. **Genera** la variante scelta con lo stesso comando senza `--dest` → `branding/cloud-icon.svg` e `cloud-icon-64.png`, `-120.png`, `-256.png`. Controlla a 256 e 64 px: mascotte riconoscibile, simbolo leggibile, adesivo sotto l'aletta.
+5. **Carica** (lo fa il proprietario): Dropbox App Console → app → *Branding* → icone 64 e 256. Google Cloud → *Schermata di consenso OAuth* → logo 120. Annotalo dove c'è la guida al cloud (`docs/`).
+6. Commit di `branding/` (file pubblici: niente chiavi né dati).
+
+**App non fatte dal modello**: copia `tools/box-icon.mjs` (nessuna dipendenza, `boxIconSVG` pura e testata) con la skill `porta-funzione`, poi uno script come `tools/cloud-icon.mjs` che le passa la mascotte e i colori dell'app.

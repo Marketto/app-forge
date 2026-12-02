@@ -1,9 +1,14 @@
 // Icona per la registrazione dell'app su Dropbox (e Google): scatola isometrica nei colori dell'app,
 // un simbolino dell'app sul fianco e la mascotte che esce. Funzione pura, testata (tests/box-icon.test.mjs).
 // Niente loghi di Dropbox o Google: le loro regole lo vietano.
-import { tint } from "../js/mascot.js";
+// Senza import: si copia così com'è in qualsiasi app (skill porta-funzione).
 
 const HEX = /^#[0-9a-f]{6}$/i;
+/** Schiarisce (k > 0) o scurisce (k < 0) un colore #rrggbb. */
+const tint = (hex, k) => {
+  const n = parseInt(hex.slice(1), 16), to = k > 0 ? 255 : 0, a = Math.abs(k);
+  return "#" + [16, 8, 0].map(b => Math.round(((n >> b) & 255) + (to - ((n >> b) & 255)) * a).toString(16).padStart(2, "0")).join("");
+};
 
 /**
  * @param {object} o
@@ -32,7 +37,7 @@ export function boxIconSVG({ mascot, box, bg, ink, symbol, paw = "", size = 300,
   const d = (...pts) => "M" + pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L") + "Z";
   const k = size / Number(vb[1]), mx = C - size / 2, my = F[1] - lift * Number(vb[2]) * k;
   const line = tint(box, -0.55), sw = 'stroke-width="6" stroke-linejoin="round"';
-  const face = (path, fill, extra = "") => `<path d="${path}" fill="${fill}" stroke="${line}" ${sw}${extra}/>`;
+  const face = (path, fill) => `<path d="${path}" fill="${fill}" stroke="${line}" ${sw}/>`;
   const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const leftFace = d(L, F, Fd, Ld), rightFace = d(R, F, Fd, Rd);
   // Adesivo sul fianco destro (stesso piano: pendenza -1/2), sotto l'aletta anteriore che lo copre in parte.
@@ -57,8 +62,9 @@ ${grad("bx-r", box, tint(box, -0.2))}
 ${grad("bx-in", tint(box, -0.5), tint(box, -0.25))}
 ${grad("bx-fb", tint(box, 0.5), tint(box, 0.25))}
 ${grad("bx-ff", tint(box, 0.42), tint(box, 0.2))}
+${grad("bx-ffr", tint(box, 0.3), tint(box, 0.1))}
 ${grad("bx-st", "#ffffff", "#eef0f6")}
-<radialGradient id="bx-paw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${paw && HEX.test(paw) ? tint(paw, 0.5) : "#fff"}"/><stop offset="1" stop-color="${paw || "#fff"}"/></radialGradient>
+${paws ? `<radialGradient id="bx-paw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${tint(paw, 0.5)}"/><stop offset="1" stop-color="${paw}"/></radialGradient>` : ""}
 <radialGradient id="bx-gr"><stop offset="0" stop-color="${tint(bg, -0.6)}" stop-opacity=".45"/><stop offset="1" stop-color="${tint(bg, -0.6)}" stop-opacity="0"/></radialGradient>
 <clipPath id="bx-rf"><path d="${rightFace}"/></clipPath><clipPath id="bx-lf"><path d="${leftFace}"/></clipPath>
 </defs>
@@ -68,7 +74,7 @@ ${grad("bx-st", "#ffffff", "#eef0f6")}
 <path d="${d(L, B, R, F)}" fill="url(#bx-in)"/>
 ${face(flapBL, "url(#bx-fb)")}
 ${face(flapBR, "url(#bx-fb)")}
-<path d="${d(add(L, 0, 0), add(B, 0, 0), add(B, 0, 30), add(L, 0, 30))}" fill="${tint(box, -0.6)}" opacity=".35"/>
+<path d="${d(L, B, add(B, 0, 30), add(L, 0, 30))}" fill="${tint(box, -0.6)}" opacity=".35"/>
 <ellipse cx="${C}" cy="${(L[1] + F[1]) / 2 + 2}" rx="${W * 0.72}" ry="${W * 0.26}" fill="${tint(box, -0.7)}" opacity=".45"/>
 ${mascot ? `<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${k.toFixed(4)})">${inner}</g>` : ""}
 ${face(leftFace, "url(#bx-l)")}
@@ -78,7 +84,7 @@ ${sticker}
 <g clip-path="url(#bx-rf)"><path d="${d(R, F, add(F, 0, 46), add(R, 0, 46))}" fill="${tint(box, -0.6)}" opacity=".3"/></g>
 <path d="M${F[0]} ${F[1] + 8}V${Fd[1] - 8}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
 ${face(flapFL, "url(#bx-ff)")}
-${face(flapFR, "url(#bx-ff)", ` style="filter:brightness(.93)"`)}
+${face(flapFR, "url(#bx-ffr)")}
 <path d="M${(L[0] + 8).toFixed(1)} ${(L[1] + 4).toFixed(1)}L${(F[0] - 10).toFixed(1)} ${(F[1] - 1).toFixed(1)}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
 ${paws}
 </svg>`;

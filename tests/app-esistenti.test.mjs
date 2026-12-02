@@ -30,3 +30,15 @@ test("controlla-app: il modello di app passa quasi tutto, una cartella vuota no"
   // Il modello ha solo it/en (le altre 40 lingue si fanno per ogni app) e il plugin si attiva solo nelle app create.
   assert.deepEqual(ko.sort(), ["Plugin app-forge attivo", "Tutte le 42 lingue"].sort(), ko.join(", "));
 });
+
+test("controlla-app: con Dropbox chiede l'icona per registrare l'app (R18)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-dbx-"));
+  fs.mkdirSync(path.join(dir, "js"));
+  fs.writeFileSync(path.join(dir, "js/sync.js"), "fetch('https://api.dropboxapi.com/2/files/upload')");
+  const icona = () => controlla(dir).controlli.find(c => /Dropbox\/Google/.test(c.cosa));
+  assert.equal(icona().ok, null);
+  fs.mkdirSync(path.join(dir, "branding"));
+  fs.writeFileSync(path.join(dir, "branding/cloud-icon.svg"), "<svg/>");
+  assert.equal(icona().ok, true);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
