@@ -7,9 +7,10 @@ description: Icona per registrare l'app su Dropbox (Branding 64 e 256 px) e Goog
 Quando: l'app usa Dropbox o Google Drive (R18), alla creazione o quando si aggiunge la sync. Si propone, non si impone.
 
 ## Regola
-- **Scatola aperta in prospettiva isometrica**, alette aperte.
+- **Scatola cubica aperta in prospettiva isometrica** (spigoli orizzontali lunghi quanto l'altezza: deve sembrare quadrata), alette posteriori aperte in alto, anteriori ripiegate in basso.
 - **Mascotte che esce** dalla scatola, zampette sul bordo. Senza mascotte (R01): solo scatola e simbolo.
-- **Simbolino dell'app** su un'etichetta bianca sul fianco destro: il suo logo o l'icona del font che la ricorda (es. martello, carrello, nota).
+- **Simbolino dell'app** su un **adesivo** bianco incollato al fianco destro (stessa inclinazione, ritagliato sul fianco), **in parte coperto dall'aletta anteriore**: mai sopra le alette, rovinerebbe la profondità. È il logo o l'icona del font che ricorda l'app (es. martello, carrello, nota).
+- **Luce come la mascotte** (dall'alto a sinistra): fianchi sfumati, sinistro più chiaro, ombra delle alette sui fianchi, interno scuro con ombra della mascotte, riflesso sul fianco sinistro, sull'adesivo e sulle zampette, spigolo anteriore luminoso, ombra a terra sfumata spostata a destra.
 - **Colori dell'app**: scatola = colore principale (`--accent`), sfondo = sfondo dell'icona dell'app (R04), contorni scuri della stessa tinta.
 - **Mai loghi di Dropbox o Google** (le loro regole lo vietano).
 - Leggibile a 64 px. Esempi: Mochi Spesa (`branding/app-icon-iso.svg`), Tako Maker (`tools/mascot/branding/backup-icon.svg`).
