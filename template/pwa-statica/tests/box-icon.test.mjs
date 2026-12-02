@@ -71,3 +71,11 @@ test("avviso se scatola e sfondo non si staccano", () => {
 });
 
 test("misure di Dropbox e Google", () => assert.deepEqual(SIZES, { dropbox: [64, 256], google: [120] }));
+
+test("simbolo con stroke-width sulla radice: nessun attributo doppio", () => {
+  const svg = boxIconSVG({ box: "#ffe36e", bg: "#2f3b86", ink: "#4a3550", symbol: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M6 3h9v18H6z"/></svg>' });
+  for (const tag of svg.match(/<[a-z][^>]*>/gi)) {
+    const names = [...tag.matchAll(/\s([\w:-]+)\s*=/g)].map(m => m[1]);
+    assert.equal(new Set(names).size, names.length, tag);
+  }
+});

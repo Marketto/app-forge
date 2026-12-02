@@ -52,7 +52,8 @@ export function symbol24(symbol, line, fill = false) {
   if (!full) return inner;
   if (!full.vb) throw new Error("symbol: l'SVG del simbolo non ha un viewBox");
   inner = inner.replace(COLOR_ATTR, (_, k) => ` ${k}="${line}"`);
-  const attrs = (" " + full.attrs).replace(/currentColor/g, line).replace(COLOR_ATTR, "").trim();
+  // Fill, stroke e spessore li decide `paint`: toglierli dalla radice evita attributi doppi (SVG non valido).
+  const attrs = (" " + full.attrs).replace(/currentColor/g, line).replace(COLOR_ATTR, "").replace(/\s(fill|stroke|stroke-width)\s*=\s*("[^"]*"|'[^']*')/g, "").trim();
   const stroked = /\sstroke\s*=\s*["'](?!none)/.test(" " + full.attrs + inner);
   const [x, y, l, a] = full.vb, m = Math.max(l, a), k = 24 / m;
   const paint = stroked && !fill ? `fill="none" stroke="${line}" stroke-width="${+(2.3 / k).toFixed(2)}"` : `fill="${line}" stroke="none"`;
