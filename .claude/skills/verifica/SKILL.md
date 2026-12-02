@@ -19,7 +19,7 @@ In app-forge: `npm test`. In un'app più vecchia usa i suoi comandi (vedi il suo
 Apri l'app (`npm run serve`) a 390 px e 1280 px:
 - **R12** un'azione principale per schermata, testi brevi, si capisce senza spiegazioni;
 - **R01–R02** la mascotte respira, sbatte le ciglia, segue il dito, al tocco salta e incoraggia;
-- **R13** il wizard parte al primo avvio, mette a fuoco le parti giuste, si riapre con «?»;
+- **R13** il wizard parte al primo avvio, il riquadro sta esattamente sull'elemento a ogni passo (anche a 360×640 e dopo lo scorrimento), la scheda non lo copre, si riapre con «?» (`npm run ui` lo controlla nelle app dal modello);
 - **R14** il consenso si vede al primo avvio e lo scarico di responsabilità è evidenziato;
 - **R05–R06** si installa; dopo un nuovo deploy l'app si aggiorna da sola;
 - **R18** esporta/importa funzionano (e si annullano); **R16–R17** se scelte: musica con interruttore, Worker per i lavori lunghi.

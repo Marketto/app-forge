@@ -55,6 +55,27 @@ const layout = () => {
   return out;
 };
 
+// Eseguito nella pagina durante un passo del wizard.
+const wizardCheck = () => {
+  const out = [], hole = document.querySelector(".tour-hole"), card = document.querySelector(".tour-card");
+  if (!hole || getComputedStyle(hole).display === "none") return out;
+  const h = hole.getBoundingClientRect(), c = card.getBoundingClientRect();
+  // l'elemento evidenziato è quello sotto il centro del riquadro, ignorando la guida
+  const el = document.elementsFromPoint(h.left + h.width / 2, h.top + h.height / 2).find(e => !e.closest(".tour"));
+  if (!el) return ["riquadro: nessun elemento sotto il riquadro"];
+  const tgt = [...document.querySelectorAll("*")].filter(e => !e.closest(".tour") && e.contains(el)).reverse()
+    .find(e => { const r = e.getBoundingClientRect(); return r.left >= h.left - 2 && r.right <= h.right + 2 && r.top >= h.top - 2 && r.bottom <= h.bottom + 2 && r.width * r.height > 0.5 * h.width * h.height; });
+  if (!tgt) out.push("riquadro sfalsato: non racchiude un elemento");
+  else {
+    const r = tgt.getBoundingClientRect(), d = Math.max(Math.abs(r.left - 8 - h.left), Math.abs(r.top - 8 - h.top), Math.abs(r.right + 8 - h.right), Math.abs(r.bottom + 8 - h.bottom));
+    if (d > 3 && h.top > 0 && h.bottom < innerHeight && h.left > 6 && h.right < innerWidth - 6) out.push(`riquadro sfalsato di ${Math.round(d)}px`);
+    const ov = Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top);
+    if (ov > 4 && Math.min(c.right, r.right) - Math.max(c.left, r.left) > 4) out.push(`scheda sopra l'elemento (${Math.round(ov)}px)`);
+  }
+  if (c.top < 0 || c.bottom > innerHeight + 1) out.push("scheda fuori schermo");
+  return out;
+};
+
 async function audit(page, where) {
   for (const p of await page.evaluate(layout)) add(`${where}: ${p}`.replace(/@\d+px/, ""), `${where} · ${p}`);
   await page.addScriptTag({ content: AXE });
@@ -85,9 +106,14 @@ for (const run of RUNS) {
       await page.check("#gateOk"); await page.check("#gateDisc"); await page.click("#gateGo"); await page.waitForTimeout(400);
     }
     if (await page.locator(".tour").count()) {
-      await page.click('.tour [data-t="next"]'); await page.waitForTimeout(300);
-      await audit(page, `wizard ${theme}@${w}`);
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/wizard-${theme}-${w}.png` });
+      // R13: ogni passo del wizard — riquadro allineato all'elemento, scheda che non lo copre, niente fuori schermo.
+      for (let k = 0; k < 12 && await page.locator(".tour").count(); k++) {
+        await page.waitForTimeout(700); // fine dello scorrimento
+        const wiz = await page.evaluate(wizardCheck);
+        for (const p of wiz) add(`wizard ${theme} ${p.split(":")[0]}`, `wizard ${theme}@${w} · passo ${k + 1}: ${p}`);
+        if (k === 1) { await audit(page, `wizard ${theme}@${w}`); if (SHOTS) await page.screenshot({ path: `${SHOTS}/wizard-${theme}-${w}.png` }); }
+        await page.click('.tour [data-t="next"]');
+      }
     }
   }
   while (await page.locator("dialog#gate[open]").count()) { await page.check("#gateOk"); await page.check("#gateDisc"); await page.click("#gateGo"); await page.waitForTimeout(300); }

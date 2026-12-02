@@ -18,7 +18,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | R10 Temi | `css/style.css`, `js/theme.js` (auto, chiaro, scuro, contrasto, daltonici) | — (nuovo) |
 | R11 Responsive | `tools/ui-audit.mjs` (320–1920 px) | Turnotto |
 | R12 Semplice | una scheda, un'azione principale | Hari Hari Puzzle |
-| R13 Wizard | `js/tour.js` (focus + mascotte, novità per versione) | Kapibo `js/tour.js`, Lunibù `src/data/tour.js` |
+| R13 Wizard | `js/tour.js` (focus che segue l'elemento a ogni fotogramma, barre fisse, scheda che non copre; novità per versione; controllo in `npm run ui`) | Kapibo `js/tour.js`, Lunibù `src/data/tour.js` |
 | R14 Privacy e condizioni | `js/legal.js`, `locales/legal/`, `tools/legal-check.mjs` | Kapibo `js/legal.js` |
 | R15 Statistiche anonime | `js/usage.js` (GoatCounter con consenso) | Hari Hari Puzzle `src/core/usage.js` |
 | R16 Musica | `js/music.js` (WebAudio, interruttore) | Hari Hari Puzzle `src/core/fx.js`, Lunibù `src/lib/audio/` |

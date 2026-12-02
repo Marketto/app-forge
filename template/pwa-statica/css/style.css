@@ -129,7 +129,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .tour { position: fixed; inset: 0; z-index: 80; }
 .tour::before { content: ""; position: absolute; inset: 0; background: var(--veil); }
 .tour.spot::before { display: none; }
-.tour-hole { position: fixed; border-radius: var(--radius-s); box-shadow: 0 0 0 200vmax var(--veil); outline: 3px solid var(--accent); transition: all .3s ease; pointer-events: none; }
+.tour-hole { position: fixed; border-radius: var(--radius-s); box-shadow: 0 0 0 200vmax var(--veil); outline: 3px solid var(--accent); pointer-events: none; } /* niente transizione: segue l'elemento a ogni fotogramma */
 .tour-card { position: fixed; left: 50%; transform: translateX(-50%); top: 50%; width: min(380px, calc(100vw - 2 * var(--s4)));
   background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
   padding: var(--s4); display: grid; grid-template-columns: 64px 1fr; gap: var(--s2) var(--s3); }

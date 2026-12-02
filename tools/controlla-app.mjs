@@ -125,6 +125,8 @@ export function controlla(dir) {
   const tour = has(/tour|wizard|onboard|coach/i).filter(f => !/\.claude|\.md$|test/.test(f));
   add(tour.length > 0, 13, "Wizard con focus sugli elementi", tour[0] || "");
   add(tour.some(f => /seen|version|\bv:/.test(text(f))), 13, "Wizard una volta e solo novità dopo aggiornamento", "");
+  const spot = tour.filter(f => /getBoundingClientRect/.test(text(f)));
+  if (spot.length) add(spot.some(f => /requestAnimationFrame|ResizeObserver/.test(text(f))), 13, "Riquadro del wizard che segue l'elemento", spot.some(f => /requestAnimationFrame|ResizeObserver/.test(text(f))) ? "" : `${spot[0]}: posizione calcolata una volta, può sfalsarsi → porta place/topBars/track da js/tour.js del modello`);
   const legal = has(/legal|privacy|terms|condizioni/i).filter(f => !/\.claude|privacy[-_]?check|test/.test(f));
   add(legal.length > 0, 14, "Privacy e condizioni d'uso", legal[0] || "");
   add(legal.some(f => /disclaimer|responsabilit|liability|garanzi/i.test(text(f))), 14, "Scarico di responsabilità", "");

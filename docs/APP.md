@@ -18,6 +18,7 @@ Quando serve una soluzione già fatta, prendila da qui invece di riscriverla. Mo
 | Export Excel | Turnotto | sezione `EXCEL` di `app/app.js` |
 | Agente AI dentro l'app (Claude API) | Printopus | `src/agent/`, `src/agent/config.ts` |
 | Contenuti con fonti verificate | Lunibù | `content/`, agente `evidence-verifier` |
+| Wizard con focus che non si sfalsa | modello di app-forge | `js/tour.js`: `place()`, `topBars()`, `track()` |
 | Lavoro con app nascosta o schermo spento | Schiaccia PDF (già nel modello: `js/background.js`) | `sfondo.js`, `bgAsk`/`bgBegin`/`bgEnd` in `index.html` |
 | Musica e suoni WebAudio | Hari Hari Puzzle, Lunibù | `src/core/fx.js`, `src/lib/audio/` |
 | Build Android (TWA/APK) | Hari Hari Puzzle | skill `android-release` |
