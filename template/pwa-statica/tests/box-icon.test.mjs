@@ -1,30 +1,53 @@
+// Si porta insieme a tools/box-icon.mjs: nessun'altra dipendenza.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boxIconSVG, SIZES } from "../tools/box-icon.mjs";
-import { mascotSVG } from "../js/mascot.js";
+import { boxIconSVG, symbol24, prefixIds, SIZES } from "../tools/box-icon.mjs";
 
-const base = { mascot: mascotSVG({ size: 120, uid: "t" }), box: "#c2416b", bg: "#3d6fb6", ink: "#4a3550", paw: "#ffd6a5", symbol: '<path d="M5 12h14"/>' };
+const MASCOT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bx-l"/></defs><circle cx="60" cy="60" r="40" fill="url(#bx-l)"/></svg>';
+const base = { mascot: MASCOT, box: "#c2416b", bg: "#3d6fb6", ink: "#4a3550", paw: "#ffd6a5", symbol: '<path d="M5 12h14"/>' };
+const count = (s, re) => (s.match(re) || []).length;
 
-test("cubo isometrico con mascotte, simbolo e colori dell'app", () => {
+test("cubo isometrico con mascotte, adesivo e colori dell'app", () => {
   const s = boxIconSVG(base);
   assert.match(s, /^<svg[^>]*viewBox="0 0 512 512"/);
   assert.match(s, /stop-color="#c2416b"/);                  // fianco destro nel colore dell'app
-  const sticker = s.indexOf('clip-path="url(#bx-rf)"'), flap = s.lastIndexOf('url(#bx-ff)');
+  const sticker = s.indexOf('clip-path="url(#bx-rf)"'), flap = s.lastIndexOf("url(#bx-ffr)");
   assert.ok(sticker > 0 && sticker < flap);                 // adesivo sul fianco, sotto l'aletta anteriore
-  assert.match(s, /M5 12h14/);                              // simbolo sull'etichetta
+  assert.match(s, /M5 12h14/);
   assert.match(s, /scale\(2\.5000\)/);                      // mascotte 120 → 300 px
-  assert.equal((s.match(/<svg/g) || []).length, 1);         // mascotte incorporata, non annidata
+  assert.equal(count(s, /<svg/g), 1);                       // mascotte incorporata, non annidata
   assert.doesNotMatch(s, /dropbox|google/i);                // niente loghi altrui
 });
 
-test("app senza mascotte: solo scatola e simbolo", () => {
-  const s = boxIconSVG({ ...base, mascot: "" });
-  assert.doesNotMatch(s, /scale\(2\.5000\)/);
-  assert.doesNotMatch(s, /bx-paw\)" stroke/);
+test("gli id della mascotte non si scontrano con quelli della scatola", () => {
+  const s = boxIconSVG(base);
+  assert.equal(count(s, /id="bx-l"/g), 1);
+  assert.match(s, /id="m-bx-l"/);
+  assert.match(s, /url\(#m-bx-l\)/);
+  assert.equal(prefixIds(`<g id='a'><use href="#a"/></g>`, "p-"), `<g id='p-a'><use href="#p-a"/></g>`);
 });
 
-test("errori chiari su colori e simbolo", () => {
+test("mascotte con viewBox non standard e attributi sulla radice", () => {
+  const s = boxIconSVG({ ...base, mascot: `<svg viewBox='-10,-10 240 240' fill="#123456"><path d="M0 0"/></svg>` });
+  assert.match(s, /scale\(1\.2500\) translate\(10 10\)" fill="#123456"/);
+});
+
+test("simbolo: pieni senza attributi doppi, SVG completo scalato a 24, loghi pieni", () => {
+  assert.equal(symbol24(`<path class='f' fill="red" stroke="blue" d="M1"/>`, "#111111"), `<path d="M1" fill="#111111" stroke="none"/>`);
+  assert.match(symbol24('<svg viewBox="0 -960 960 960" fill="currentColor"><path d="M1"/></svg>', "#111111"),
+    /^<g transform="scale\(0\.025\) translate\(0 960\)" fill="#111111">/);
+  assert.throws(() => symbol24("<svg><path/></svg>", "#111111"), /viewBox/);
+  assert.match(boxIconSVG({ ...base, symbolFill: true }), /fill="#\w{6}" stroke="none"><path d="M5 12h14"/);
+});
+
+test("app senza mascotte: solo scatola e adesivo", () => {
+  const s = boxIconSVG({ ...base, mascot: "" });
+  assert.doesNotMatch(s, /scale\(2\.5000\)|bx-paw|m-bx-l/);
+});
+
+test("errori chiari", () => {
   assert.throws(() => boxIconSVG({ ...base, box: "rosa" }), /box/);
+  assert.throws(() => boxIconSVG({ ...base, paw: "#abc" }), /paw/);
   assert.throws(() => boxIconSVG({ ...base, symbol: " " }), /symbol/);
   assert.throws(() => boxIconSVG({ ...base, mascot: "<svg></svg>" }), /viewBox/);
 });

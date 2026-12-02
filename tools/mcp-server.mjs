@@ -8,7 +8,8 @@ import readline from "node:readline";
 import { spawnSync } from "node:child_process";
 import { controlla } from "./controlla-app.mjs";
 import { attivaPlugin } from "./attiva-plugin.mjs";
-import { creaPagina, stiliApp } from "./proposte.mjs";
+import { creaPagina, stiliApp, incorporaImmagini } from "./proposte.mjs";
+import { iconaCloud } from "./icona-cloud.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -87,11 +88,12 @@ TOOLS.push(
       spec: { type: "object", description: "spec delle proposte: {id, titolo, app, contesto, gruppi?, proposte:[{id, titolo, descrizione, prima?, dopo|varianti, gruppo?, facoltativa?}]}" },
       dest: { type: "string", description: "file HTML da scrivere (percorso assoluto)" },
       app: { type: "string", description: "cartella dell'app (facoltativa): incorpora i suoi stili e il font di icone" },
+      base: { type: "string", description: "cartella da cui leggere le immagini locali di img e src (default: quella di dest)" },
     } },
     run: a => {
       const dest = path.resolve(a.dest);
       const noStyle = a.app && !fs.existsSync(path.join(a.app, "css/style.css"));
-      const html = creaPagina(a.spec, { appCss: noStyle ? "" : stiliApp(a.app) });
+      const html = creaPagina(incorporaImmagini(a.spec, path.resolve(a.base || path.dirname(dest))), { appCss: noStyle ? "" : stiliApp(a.app) });
       fs.writeFileSync(dest, html);
       return `Pagina scritta in ${dest} (${Math.round(html.length / 1024)} KB).${noStyle ? ` Attenzione: ${a.app} non ha css/style.css, la pagina usa gli stili predefiniti.` : ""} Aprila o pubblicala e aspetta il prompt di risposta.`;
     },
@@ -101,6 +103,21 @@ TOOLS.push(
     description: "Controllo veloce di un'app rispetto alle regole R00–R20. Per ogni controllo ok: true (fatto), false (manca), null (da verificare a mano), \"na\" (non serve per quest'app).",
     inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" } } },
     run: a => JSON.stringify(controlla(a.cartella), null, 2),
+  },
+  {
+    name: "icona_cloud",
+    description: "R18, skill icona-dropbox: icona per registrare l'app su Dropbox (64 e 256 px) e Google (120 px). Scatola isometrica nei colori dell'app, adesivo con il simbolo dell'app sotto l'aletta, mascotte che esce. Prima proponi le varianti con lo strumento «proposte» (R00).",
+    inputSchema: { type: "object", required: ["scatola", "sfondo", "simbolo", "dest"], properties: {
+      scatola: { type: "string", description: "colore principale dell'app #rrggbb" },
+      sfondo: { type: "string", description: "sfondo dell'icona dell'app #rrggbb (R04)" },
+      simbolo: { type: "string", description: "nome di un'icona del font di app-forge o percorso assoluto di un .svg" },
+      pieno: { type: "boolean", description: "simbolo pieno (loghi) invece che a tratto" },
+      mascotte: { type: "string", description: "percorso assoluto dell'SVG della mascotte (vuoto = senza)" },
+      inchiostro: { type: "string", description: "contorno della mascotte #rrggbb (bordo delle zampette)" },
+      zampe: { type: "string", description: "colore del corpo della mascotte #rrggbb (zampette sul bordo)" },
+      dest: { type: "string", description: "cartella di uscita, percorso assoluto (di solito <app>/branding)" },
+    } },
+    run: a => iconaCloud(a),
   },
   {
     name: "attiva_plugin",

@@ -51,7 +51,7 @@ Scrivi la spec in `docs/proposte/<AAAA-MM-GG>-<tema>.json`:
 }
 ```
 Facoltativi: `"gruppo"` su una proposta (alternative), `"colori": {"chiaro": {"--accent": "#…"}, "scuro": {…}}` per dare alla pagina i colori dell'app (variabili `--bg --card --ink --muted --line --accent --on --soft`).
-«prima»/«dopo» accettano `html` (+ `css`, `altezza`), `img` (URL o `data:`) con `alt`, oppure `testo`.
+«prima»/«dopo» accettano `html` (+ `css`, `altezza`), `img` (URL, `data:` o file locale) con `alt`, oppure `testo`. Le immagini locali (`img` e `src="…"` dentro `html`, percorsi relativi alla spec) vengono incorporate da sole: non scrivere base64 a mano.
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/tools/proposte.mjs docs/proposte/<file>.json --app . -o docs/proposte/<file>.html
 ```

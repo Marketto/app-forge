@@ -9,6 +9,33 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
+/**
+ * Immagini locali → data: (la pagina resta un file unico). Vale per `img` e per `src="…"` dentro `html`,
+ * con percorsi relativi a `base` (la cartella della spec). Così la spec non porta base64 a mano.
+ */
+export function incorporaImmagini(spec, base) {
+  const local = src => !/^(data:|https?:|blob:|#)/i.test(src);
+  const uri = src => {
+    const f = path.resolve(base, src), ext = path.extname(f).slice(1).toLowerCase();
+    if (!MIME[ext]) throw new Error(`Immagine non supportata: ${src}`);
+    if (!fs.existsSync(f)) throw new Error(`Immagine non trovata: ${src} (relativa a ${base})`);
+    return `data:${MIME[ext]};base64,${fs.readFileSync(f).toString("base64")}`;
+  };
+  const walk = v => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (!v || typeof v !== "object") return v;
+    const o = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (k === "img" && typeof x === "string" && local(x)) o[k] = uri(x);
+      else if (k === "html" && typeof x === "string") o[k] = x.replace(/(\ssrc\s*=\s*)(["'])([^"']+)\2/g, (m, a, q, src) => local(src) ? `${a}${q}${uri(src)}${q}` : m);
+      else o[k] = walk(x);
+    }
+    return o;
+  };
+  return walk(spec);
+}
+
 export function validaSpec(spec) {
   const err = [];
   if (!spec || typeof spec !== "object") return ["spec non è un oggetto"];
@@ -395,7 +422,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let spec;
   try { spec = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { console.error(`Non riesco a leggere ${file}: ${e.message}`); process.exit(1); }
   try {
-    const html = creaPagina(spec, { appCss: stiliApp(val("--app")) });
+    const html = creaPagina(incorporaImmagini(spec, path.dirname(path.resolve(file))), { appCss: stiliApp(val("--app")) });
     const out = val("-o") || path.join(path.dirname(file), "proposte.html");
     fs.writeFileSync(out, html);
     console.log(`Proposte: ${spec.proposte.length} → ${out} (${Math.round(html.length / 1024)} KB)`);

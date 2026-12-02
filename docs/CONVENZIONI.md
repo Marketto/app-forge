@@ -23,7 +23,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | R15 Statistiche anonime | `js/usage.js` (GoatCounter con consenso) | Hari Hari Puzzle `src/core/usage.js` |
 | R16 Musica | `js/music.js` (WebAudio, interruttore) | Hari Hari Puzzle `src/core/fx.js`, Lunibù `src/lib/audio/` |
 | R17 Background | `js/work.js` (Worker) + `js/background.js` (app nascosta/schermo spento: tono muto, riquadro del lettore, notifiche) | Schiaccia PDF `sfondo.js` (R-APP-05…08, 23); Kapibo lo richiama da `/pdf-tiny-tools/sfondo.js` |
-| R18 Dati e cloud | esporta/importa: `js/logic/backup.js`; cloud da portare; icona di registrazione: `tools/box-icon.mjs`, `npm run icona-cloud` | Kapibo `js/sync/` (Dropbox, Google Drive), Mochi Spesa `js/dropbox.js` e `branding/app-icon-iso.svg`, Tako Maker `backup-icon.svg` |
+| R18 Dati e cloud | esporta/importa: `js/logic/backup.js`; cloud da portare; icona di registrazione: `tools/box-icon.mjs`, `npm run icona-cloud` (altre app: `npx github:Marketto/app-forge icona-cloud`) | Kapibo `js/sync/` (Dropbox, Google Drive), Mochi Spesa `js/dropbox.js` e `branding/app-icon-iso.svg`, Tako Maker `backup-icon.svg` |
 | R19 Codice | `js/logic/` + `tests/` | Hari `*-logic.js`, Printopus `src/core` |
 | R20 Repo e consegna | `tools/privacy-check.mjs`, `pages.yml` | tutte |
 

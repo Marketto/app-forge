@@ -64,3 +64,17 @@ test("nuova-app crea un'app che passa i suoi test", () => {
   assert.equal(legal.status, 0, legal.stdout);
   fs.rmSync(dest, { recursive: true, force: true });
 });
+
+test("icona-cloud per app non fatte dal modello: SVG e PNG, errori chiari", async () => {
+  const { iconaCloud } = await import("../tools/icona-cloud.mjs");
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-ico-"));
+  const m = path.join(dir, "m.svg");
+  fs.writeFileSync(m, '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd6a5"/></svg>');
+  const msg = await iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "share", mascotte: m, zampe: "#ffd6a5", dest: dir });
+  assert.match(msg, /cloud-icon/);
+  assert.match(fs.readFileSync(path.join(dir, "cloud-icon.svg"), "utf8"), /^<svg[^>]*512/);
+  await assert.rejects(() => iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "toString", dest: dir }), /sconosciuto/);
+  await assert.rejects(() => iconaCloud({ simbolo: "share" }), /scatola/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -51,7 +51,7 @@ export function controlla(dir) {
   const known = catalogo().find(a => a.id.toLowerCase() === path.basename(dir).toLowerCase())?.mascotte?.nome;
   const knownRe = known && known !== "—" ? "|(^|/)" + reEsc(known.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()) + "[^/]*\\.(js|ts|tsx|mjs|svg|py)$" : "";
   const mascot = has(new RegExp(`mascot|mascotte${knownRe}`, "i")).filter(f => !/\.claude|\.md$/.test(f));
-  const noMascot = any(has(/config\.(js|ts|json)$/), /mascot:\s*false/);
+  const noMascot = any(has(/config\.(js|ts|json)$/), /["']?mascot["']?\s*:\s*false/);
   if (noMascot) add(NA, 1, "Mascotte", "scelta: senza mascotte");
   else {
     add(mascot.length > 0, 1, "Mascotte da una fonte unica", mascot.slice(0, 2).join(", ") || "nessun file mascot*");
@@ -147,11 +147,13 @@ export function controlla(dir) {
     add(alive, 17, "Continua con app nascosta o schermo spento (tono muto + riquadro del lettore)", alive ? "" : "porta js/background.js dal modello (tecnica di Schiaccia PDF)");
   }
   else add(NA, 17, "Lavoro in background", "nessuna elaborazione pesante trovata");
-  const sync = any(code, /dropbox|googleapis|drive\.google|webdav|remoteStorage/i);
+  // Solo chiamate vere ai servizi cloud (non i commenti, non Google Fonts).
+  const CLOUD = /dropboxapi\.com|dropbox\.com\/oauth2|\bnew Dropbox\(|googleapis\.com\/(drive|upload\/drive)|accounts\.google\.com|apis\.google\.com\/js|gsi\/client|drive\.google\.com/i;
+  const sync = any(code, CLOUD) || any(code, /PROPFIND|new RemoteStorage|remoteStorage\.(access|connect)/);
   add(sync ? true : null, 18, "Salvataggio/condivisione dati", sync ? "cloud presente" : "solo locale: chiedi se serve Dropbox, Google Drive o WebDAV");
-  if (any(code, /dropbox|googleapis|drive\.google/i)) {
-    const ico = has(/(^|\/)(cloud-icon|backup-icon|app-icon-iso)[^/]*\.(svg|png)$/).length > 0;
-    add(ico || null, 18, "Icona per la registrazione su Dropbox/Google (scatola isometrica)", ico ? "" : "skill icona-dropbox: npm run icona-cloud");
+  if (any(code, CLOUD)) {
+    const ico = has(/(^|\/)(cloud-icon|backup-icon|app-icon-iso)[^/]*\.(svg|png)$/).filter(f => !/^docs\//.test(f)).length > 0; // non le anteprime delle proposte
+    add(ico || null, 18, "Icona per la registrazione su Dropbox/Google (scatola isometrica)", ico ? "" : "skill icona-dropbox");
   }
   add(any(code, /export|esporta/i) && any(code, /import\b(?!\s*[{*\w"'])|importa|readAsText|showOpenFilePicker/i), 18, "Esporta e importa da file", "");
 

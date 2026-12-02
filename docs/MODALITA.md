@@ -95,6 +95,7 @@ npx github:Marketto/app-forge controlla  # cosa manca all'app nella cartella cor
 npx github:Marketto/app-forge attiva-plugin  # attiva il plugin nel repo corrente
 npx github:Marketto/app-forge revisione  # revisione in 2 giri con Claude Code (opus)
 npx github:Marketto/app-forge proposte spec.json --app .  # pagina delle proposte da scegliere
+npx github:Marketto/app-forge icona-cloud --scatola "#c2416b" --sfondo "#cfe3ff" --simbolo share --mascotte mascotte.svg  # icona per Dropbox/Google (solo SVG senza sharp)
 ```
 L'app viene creata in `./<id>` (o dove dice `--dest`). Dentro app-forge: `npm run nuova-app -- …` (aggiunge anche al catalogo), `npm run catalogo`, `npm run schermate`.
 
@@ -115,7 +116,7 @@ Skill e agenti sono file Markdown in `.claude/`: gli altri agenti li leggono e l
 Per gli strumenti (nuova app, mascotte usate) collegali al server MCP (modalità 7).
 
 ## 7. Server MCP
-Strumenti: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`, `proposte`. Prompt: `crea_app` (idea → piano → scheletro), `migliora_app` (controllo → proposte → modifiche).
+Strumenti: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`, `proposte`, `icona_cloud`. Prompt: `crea_app` (idea → piano → scheletro), `migliora_app` (controllo → proposte → modifiche).
 Comando del server: `npx -y github:Marketto/app-forge mcp`.
 
 **Claude Code**

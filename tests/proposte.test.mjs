@@ -60,3 +60,15 @@ test("pagina: alternative in una sola domanda, gruppi validati", () => {
   const html = creaPagina(spec);
   assert.match(html, /groupCard/); assert.match(html, /Nessuna di queste/); assert.match(html, /prompt pronto/);
 });
+
+test("immagini locali incorporate da sole (img e src dentro html)", async () => {
+  const { incorporaImmagini } = await import("../tools/proposte.mjs");
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-img-"));
+  fs.writeFileSync(path.join(dir, "a.png"), Buffer.from([137, 80, 78, 71]));
+  const s = incorporaImmagini({ proposte: [{ dopo: { img: "a.png", html: `<img src="a.png"><img src="https://x/y.png">` } }] }, dir);
+  assert.match(s.proposte[0].dopo.img, /^data:image\/png;base64,iVBORw==$/);
+  assert.match(s.proposte[0].dopo.html, /src="data:image\/png;base64,iVBORw=="><img src="https:\/\/x\/y\.png">/);
+  assert.throws(() => incorporaImmagini({ img: "manca.png" }, dir), /non trovata/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

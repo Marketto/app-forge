@@ -10,43 +10,83 @@ const tint = (hex, k) => {
   return "#" + [16, 8, 0].map(b => Math.round(((n >> b) & 255) + (to - ((n >> b) & 255)) * a).toString(16).padStart(2, "0")).join("");
 };
 
+const VIEWBOX = /viewBox\s*=\s*["']\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/;
+const ROOT_SKIP = /^(xmlns(:\w+)?|viewBox|width|height|id|class|version|x|y|preserveAspectRatio)$/;
+
+/** Separa un SVG completo in { vb: [x, y, l, a], attrs (attributi grafici della radice), inner }. */
+export function splitSVG(svg) {
+  const root = /<svg\b([^>]*)>/i.exec(svg);
+  if (!root) return null;
+  const vb = VIEWBOX.exec(root[1])?.slice(1).map(Number) ?? null;
+  const attrs = [...root[1].matchAll(/([\w:-]+)\s*=\s*("[^"]*"|'[^']*')/g)].filter(m => !ROOT_SKIP.test(m[1])).map(m => `${m[1]}=${m[2]}`).join(" ");
+  const inner = svg.slice(root.index + root[0].length).replace(/<\/svg>\s*$/i, "");
+  return { vb, attrs, inner };
+}
+
+/** Rinomina gli id (e i loro riferimenti) con un prefisso: così non si scontrano con quelli della scatola. */
+export const prefixIds = (svg, p) => {
+  const ids = [...svg.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(m => m[1]);
+  return ids.reduce((t, id) => {
+    const e = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return t.replace(new RegExp(`(\\bid\\s*=\\s*["'])${e}(["'])`, "g"), `$1${p}${id}$2`)
+      .replace(new RegExp(`(url\\(\\s*["']?#)${e}(["']?\\s*\\))`, "g"), `$1${p}${id}$2`)
+      .replace(new RegExp(`(href\\s*=\\s*["']#)${e}(["'])`, "g"), `$1${p}${id}$2`);
+  }, svg);
+};
+
+/**
+ * Simbolo dell'app → contenuto 24×24. Accetta il contenuto di un'icona del font (class="f" = pieno)
+ * oppure un SVG completo con qualsiasi viewBox (es. Material 0 -960 960 960), che viene scalato a 24.
+ */
+export function symbol24(symbol, line) {
+  const full = /<svg\b/i.test(symbol) ? splitSVG(symbol) : null;
+  let inner = (full ? full.inner : symbol).replace(/currentColor/g, line);
+  inner = inner.replace(/<([a-z]+)\b([^>]*?)\bclass\s*=\s*["']f["']([^>]*?)(\/?)>/gi,
+    (_, tag, a, b, end) => `<${tag}${(a + b).replace(/\s(fill|stroke)\s*=\s*("[^"]*"|'[^']*')/g, "").replace(/\s+/g, " ").trimEnd()} fill="${line}" stroke="none"${end}>`);
+  if (!full) return inner;
+  if (!full.vb) throw new Error("symbol: l'SVG del simbolo non ha un viewBox");
+  const [x, y, l, a] = full.vb, k = 24 / Math.max(l, a);
+  return `<g transform="scale(${+k.toFixed(5)}) translate(${-x - (l - Math.max(l, a)) / 2} ${-y - (a - Math.max(l, a)) / 2})" ${full.attrs.replace(/currentColor/g, line)}>${inner}</g>`;
+}
+
 /**
  * @param {object} o
  * @param {string} o.mascot   SVG completo della mascotte (con viewBox); "" = app senza mascotte (R01)
  * @param {string} o.box      colore principale dell'app (scatola)
  * @param {string} o.bg       colore di sfondo (di solito lo sfondo dell'icona dell'app, R04)
- * @param {string} o.ink      contorno (di solito l'inchiostro della mascotte)
- * @param {string} o.symbol   simbolo 24×24 dell'app (tratti come in tools/icons/icons.mjs; class="f" = pieno)
+ * @param {string} o.ink      bordo delle zampette (l'inchiostro della mascotte); i contorni della scatola sono una tinta scura di box
+ * @param {string} o.symbol   simbolo dell'app: contenuto 24×24 come in tools/icons/icons.mjs (class="f" = pieno) o SVG completo
+ * @param {boolean} [o.symbolFill] simbolo pieno (loghi) invece che a tratto
  * @param {string} [o.paw]    colore delle zampette sul bordo (corpo della mascotte); vuoto = niente zampette
  * @param {number} [o.size]   larghezza della mascotte su 512 (default 300)
  * @param {number} [o.lift]   quanto esce: 0 = tutta dentro, 1 = tutta fuori (default .72)
  */
-export function boxIconSVG({ mascot, box, bg, ink, symbol, paw = "", size = 300, lift = 0.72 }) {
+export function boxIconSVG({ mascot, box, bg, ink, symbol, symbolFill = false, paw = "", size = 300, lift = 0.72 }) {
   for (const [k, v] of Object.entries({ box, bg, ink })) if (!HEX.test(v)) throw new Error(`${k}: serve un colore #rrggbb (non ${v})`);
   if (paw && !HEX.test(paw)) throw new Error(`paw: serve un colore #rrggbb (non ${paw})`);
-  const vb = mascot ? /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(mascot) : ["", "1", "1"];
-  if (!vb) throw new Error("mascot: serve un SVG con viewBox=\"0 0 L A\" (vuoto = app senza mascotte)");
+  const m = mascot ? splitSVG(prefixIds(mascot, "m-")) : { vb: [0, 0, 1, 1], attrs: "", inner: "" };
+  if (!m?.vb) throw new Error("mascot: serve un SVG con viewBox (vuoto = app senza mascotte)");
   if (!symbol || !symbol.trim()) throw new Error("symbol: serve il simbolo dell'app (SVG 24×24)");
-
-  const inner = mascot.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "");
+  const [vx, vy, vl, va] = m.vb;
   // Cubo isometrico (pendenza 1/2): spigolo orizzontale ≈ altezza, così la scatola sembra quadrata.
   const C = 256, W = 104, T = 222, D = 124, s = W / 120;
   const P = (x, y) => [x, y], add = (p, dx, dy) => [p[0] + dx * s, p[1] + dy * s];
   const L = P(C - W, T + W / 2), B = P(C, T), R = P(C + W, T + W / 2), F = P(C, T + W);
   const Ld = P(L[0], L[1] + D), Rd = P(R[0], R[1] + D), Fd = P(F[0], F[1] + D);
   const d = (...pts) => "M" + pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L") + "Z";
-  const k = size / Number(vb[1]), mx = C - size / 2, my = F[1] - lift * Number(vb[2]) * k;
+  const k = size / vl, mx = C - size / 2, my = F[1] - lift * va * k;
   const line = tint(box, -0.55), sw = 'stroke-width="6" stroke-linejoin="round"';
   const face = (path, fill) => `<path d="${path}" fill="${fill}" stroke="${line}" ${sw}/>`;
   const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const leftFace = d(L, F, Fd, Ld), rightFace = d(R, F, Fd, Rd);
   // Adesivo sul fianco destro (stesso piano: pendenza -1/2), sotto l'aletta anteriore che lo copre in parte.
-  const sym = symbol.replace(/class="f"/g, `fill="${line}" stroke="none"`);
+  const sym = symbol24(symbol, line);
+  const symStyle = symbolFill ? `fill="${line}" stroke="none"` : `fill="none" stroke="${line}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"`;
   const sx = C + W / 2 + 6, sy = (F[1] + R[1]) / 2 + D * 0.5 + 12;
   const sticker = `<g clip-path="url(#bx-rf)"><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) matrix(1 -.5 0 1 0 0) rotate(-4)">
 <rect x="-35" y="-33" width="74" height="70" rx="13" fill="${tint(box, -0.5)}" opacity=".28"/>
 <rect x="-38" y="-37" width="74" height="70" rx="13" fill="url(#bx-st)"/>
-<g transform="translate(0 5) scale(2.1) translate(-12 -12)" fill="none" stroke="${line}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${sym}</g>
+<g transform="translate(0 5) scale(2.1) translate(-12 -12)" ${symStyle}>${sym}</g>
 <path d="M-30 -30h26l-34 34v-22a12 12 0 0 1 8-12z" fill="#fff" opacity=".55"/></g></g>`;
   const pawAt = dx => { const x = C + dx * s, y = F[1] - Math.abs(dx) * s / 2 - 3; return `<ellipse cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" rx="19" ry="8" fill="${line}" opacity=".3"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="20" ry="13" fill="url(#bx-paw)" stroke="${ink}" stroke-width="5"/><ellipse cx="${(x - 6).toFixed(1)}" cy="${(y - 5).toFixed(1)}" rx="6" ry="3" fill="#fff" opacity=".7"/>`; };
   const paws = paw && mascot ? pawAt(-46) + pawAt(46) : "";
@@ -75,8 +115,8 @@ ${paws ? `<radialGradient id="bx-paw" cx=".35" cy=".3" r=".8"><stop offset="0" s
 ${face(flapBL, "url(#bx-fb)")}
 ${face(flapBR, "url(#bx-fb)")}
 <path d="${d(L, B, add(B, 0, 30), add(L, 0, 30))}" fill="${tint(box, -0.6)}" opacity=".35"/>
-<ellipse cx="${C}" cy="${(L[1] + F[1]) / 2 + 2}" rx="${W * 0.72}" ry="${W * 0.26}" fill="${tint(box, -0.7)}" opacity=".45"/>
-${mascot ? `<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${k.toFixed(4)})">${inner}</g>` : ""}
+${mascot ? `<ellipse cx="${C}" cy="${(L[1] + F[1]) / 2 + 2}" rx="${W * 0.72}" ry="${W * 0.26}" fill="${tint(box, -0.7)}" opacity=".45"/>
+<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-vx} ${-vy})" ${m.attrs}>${m.inner}</g>` : ""}
 ${face(leftFace, "url(#bx-l)")}
 ${face(rightFace, "url(#bx-r)")}
 ${sticker}

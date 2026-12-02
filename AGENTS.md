@@ -50,7 +50,8 @@ tools/nuova-app.mjs      crea una nuova app dal modello in template/pwa-statica
 tools/privacy-check.mjs  blocca dati sensibili
 tools/controlla-app.mjs  controllo veloce di un'app rispetto a R00–R20
 tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
-tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta)
+tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
+tools/icona-cloud.mjs    icona per Dropbox/Google di un'app qualsiasi (usa template/pwa-statica/tools/box-icon.mjs)
 tools/cli.mjs            riga di comando (npx github:Marketto/app-forge …)
 tools/mcp-server.mjs     server MCP (strumenti per qualsiasi client)
 template/pwa-statica/    modello di app che rispetta R00–R20 (temi, wizard, legale, statistiche, font di icone, audit UI)
