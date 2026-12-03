@@ -71,7 +71,7 @@ copy(path.join(ROOT, "template/pwa-statica"), dest);
 fs.writeFileSync(path.join(dest, "js/config.js"), `// Scelte fatte alla creazione dell'app (tools/nuova-app.mjs). Cambiale qui, non sparse nel codice.
 export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__ }, null, 2)};
 `);
-if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta la sync da Kapibo (\`js/sync/\`) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Icona per registrare l'app su Dropbox/Google: skill icona-dropbox." : ""}\n`);
+if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta la sync da Kapibo (\`js/sync/\`) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Icona per registrare l'app su Dropbox/Google: skill icona-cloud." : ""}\n`);
 if (noMascot) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Senza mascotte: disegna in `js/mascot.js` il simbolo dell'app (usato per le icone) e togli i passi del wizard sulla mascotte.\n");
 
 // Agenti e skill comuni (non quelli che servono solo ad app-forge).
@@ -86,7 +86,7 @@ const local = t => t
   .replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/?/g, "https://github.com/Marketto/app-forge/blob/main/");
 for (const f of fs.readdirSync(path.join(claudeSrc, "agents")).filter(f => f !== "revisore.md")) // il revisore arriva dal plugin
   fs.writeFileSync(path.join(dest, ".claude/agents", f), local(fs.readFileSync(path.join(claudeSrc, "agents", f), "utf8")));
-for (const s of ["regole-app", "proposte", "mascotte-e-icone", "icona-dropbox", "traduzioni", "verifica", "rilascio"]) {
+for (const s of ["regole-app", "proposte", "mascotte-e-icone", "icona-cloud", "traduzioni", "verifica", "rilascio"]) {
   fs.mkdirSync(path.join(dest, ".claude/skills", s), { recursive: true });
   fs.writeFileSync(path.join(dest, ".claude/skills", s, "SKILL.md"), local(fs.readFileSync(path.join(claudeSrc, "skills", s, "SKILL.md"), "utf8")));
 }

@@ -153,7 +153,7 @@ export function controlla(dir) {
   add(sync ? true : null, 18, "Salvataggio/condivisione dati", sync ? "cloud presente" : "solo locale: chiedi se serve Dropbox, Google Drive o WebDAV");
   if (any(code, CLOUD)) {
     const ico = has(/(^|\/)(cloud-icon|backup-icon|app-icon-iso)[^/]*\.(svg|png)$/).filter(f => !/^docs\//.test(f)).length > 0; // non le anteprime delle proposte
-    add(ico || null, 18, "Icona per la registrazione su Dropbox/Google (scatola isometrica)", ico ? "" : "skill icona-dropbox");
+    add(ico || null, 18, "Icona per la registrazione su Dropbox/Google (scatola isometrica)", ico ? "" : "skill icona-cloud");
   }
   add(any(code, /export|esporta/i) && any(code, /import\b(?!\s*[{*\w"'])|importa|readAsText|showOpenFilePicker/i), 18, "Esporta e importa da file", "");
 

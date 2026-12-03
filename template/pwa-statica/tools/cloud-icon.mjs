@@ -1,4 +1,4 @@
-// Icona per registrare l'app su Dropbox (Branding: 64 e 256 px) e Google (consenso: 120 px). Regola R18, skill icona-dropbox.
+// Icona per registrare l'app su Dropbox (Branding: 64 e 256 px) e Google (consenso: 120 px). Regola R18, skill icona-cloud.
 //   npm run icona-cloud -- --simbolo <nome in tools/icons/icons.mjs | file.svg> [--pieno] [--scatola "#rrggbb"] [--sfondo "#rrggbb"] [--dest cartella]
 // Default: scatola = --accent del tema chiaro, sfondo = sfondo dell'icona dell'app (R04), file in branding/.
 import fs from "node:fs";

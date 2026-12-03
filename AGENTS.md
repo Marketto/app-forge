@@ -16,7 +16,7 @@ In breve:
 - **R00 Scelte grafiche in pagina**: palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo.
 - **Aspetto**: mascotte kawaii anni '90/2000 animata e interattiva con frasi motivazionali (R01–R02), icone in font con simboli standard (R03), icona app su sfondo che esalta la mascotte (R04).
 - **Sempre**: installabile (R05), offline con aggiornamenti automatici (R06), versione e Condividi visibili (R07), 42 lingue (R08), WCAG AA (R09), temi chiaro/scuro/alto contrasto/daltonici (R10), responsive e allineata (R11), semplice (R12), wizard con focus (R13), privacy e condizioni con scarico di responsabilità (R14), statistiche anonime con consenso (R15).
-- **Se serve**: lavoro in background (R17); con Dropbox/Google l'icona per registrare l'app: scatola isometrica + mascotte che esce (skill `icona-dropbox`).
+- **Se serve**: lavoro in background (R17); con Dropbox/Google l'icona per registrare l'app: scatola isometrica + mascotte che esce (skill `icona-cloud`).
 - **Codice e lavoro**: moduli piccoli e testati, riuso delle funzioni di altre app (R19); niente server né dati personali nel repo, consegna con push (R20).
 
 ## Router — da richiesta a skill/agente
@@ -28,7 +28,7 @@ In breve:
 | portare una funzione da un'app a un'altra | `porta-funzione` | — | sonnet · medium |
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` (pagina prima/dopo da scegliere) | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
-| icona per registrare l'app su Dropbox/Google (sync R18) | `icona-dropbox` | `ui-kawaii` | sonnet · medium |
+| icona per registrare l'app su Dropbox/Google (sync R18) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
 | testi, traduzioni, nuova lingua | `traduzioni` | `traduttore` | sonnet · low |
 | test, «funziona?», controllo prima del push | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione, deploy | `rilascio` | `rilascio` | haiku · low |

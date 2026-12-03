@@ -61,7 +61,7 @@ Solo in Claude Code sul computer (terminale, app desktop, editor): nell'app sul 
 /plugin marketplace add Marketto/app-forge
 /plugin install app-forge@app-forge
 ```
-Ottieni, con il prefisso `app-forge:`, le skill `regole-app`, `nuova-app`, `migliora-app`, `porta-funzione`, `proposte`, `revisione`, `mascotte-e-icone`, `icona-dropbox`, `traduzioni`, `verifica`, `rilascio`, `catalogo`,
+Ottieni, con il prefisso `app-forge:`, le skill `regole-app`, `nuova-app`, `migliora-app`, `porta-funzione`, `proposte`, `revisione`, `mascotte-e-icone`, `icona-cloud`, `traduzioni`, `verifica`, `rilascio`, `catalogo`,
 gli agenti `architetto`, `revisore`, `ui-kawaii`, `traduttore`, `collaudatore`, `rilascio`, `router` e gli strumenti MCP (modalità 7).
 Esempi: «usa app-forge:nuova-app per un'app che…», «applica app-forge:regole-app a questo repo».
 Aggiornare: `/plugin marketplace update app-forge`.

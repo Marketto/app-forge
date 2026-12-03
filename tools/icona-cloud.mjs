@@ -1,4 +1,4 @@
-// Icona per registrare un'app QUALSIASI su Dropbox (64 e 256 px) e Google (120 px): skill icona-dropbox, R18.
+// Icona per registrare un'app QUALSIASI su Dropbox (64 e 256 px) e Google (120 px): skill icona-cloud, R18.
 // Usa la stessa funzione del modello (template/pwa-statica/tools/box-icon.mjs, R19). Le app fatte dal modello
 // hanno già `npm run icona-cloud`; questo serve alle altre (es. Kapibo).
 //   node tools/icona-cloud.mjs --scatola "#rrggbb" --sfondo "#rrggbb" --simbolo <icona|file.svg> [--mascotte file.svg]

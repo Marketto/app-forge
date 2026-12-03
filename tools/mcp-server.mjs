@@ -107,7 +107,7 @@ TOOLS.push(
   },
   {
     name: "icona_cloud",
-    description: "R18, skill icona-dropbox: icona per registrare l'app su Dropbox (64 e 256 px) e Google (120 px). Scatola isometrica nei colori dell'app, adesivo con il simbolo dell'app sotto l'aletta, mascotte che esce. Prima proponi le varianti con lo strumento «proposte» (R00).",
+    description: "R18, skill icona-cloud: icona per registrare l'app su Dropbox (64 e 256 px) e Google (120 px). Scatola isometrica nei colori dell'app, adesivo con il simbolo dell'app sotto l'aletta, mascotte che esce. Prima proponi le varianti con lo strumento «proposte» (R00).",
     inputSchema: { type: "object", required: ["scatola", "sfondo", "simbolo", "dest"], properties: {
       scatola: { type: "string", description: "colore principale dell'app #rrggbb" },
       sfondo: { type: "string", description: "sfondo dell'icona dell'app #rrggbb (R04)" },

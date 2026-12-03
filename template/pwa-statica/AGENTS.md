@@ -19,7 +19,7 @@ Specifiche di quest'app:
 | dati, architettura, sicurezza, funzione complessa | — | `architetto` | opus · high |
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
-| icona per registrare l'app su Dropbox/Google (R18) | `icona-dropbox` | `ui-kawaii` | sonnet · medium |
+| icona per registrare l'app su Dropbox/Google (R18) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
 | testi, lingue | `traduzioni` | `traduttore` | sonnet · low |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |

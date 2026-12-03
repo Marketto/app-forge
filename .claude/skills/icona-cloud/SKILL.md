@@ -1,10 +1,10 @@
 ---
-name: icona-dropbox
-description: Icona per registrare l'app su Dropbox (Branding 64 e 256 px) e Google (consenso 120 px) - scatola isometrica nei colori dell'app con l'adesivo del simbolo dell'app e la mascotte che esce. Usala quando l'app ha o avrà la sync Dropbox/Google Drive (R18).
+name: icona-cloud
+description: Icona per registrare l'app presso un servizio cloud (Dropbox 64 e 256 px, Google 120 px) - scatola isometrica nei colori dell'app con l'adesivo del simbolo dell'app e la mascotte che esce. Usala quando l'app ha o avrà la sync Dropbox/Google Drive (R18).
 ---
-# Icona per Dropbox e Google
+# Icona cloud (registrazione dell'app presso i servizi cloud)
 
-Quando: l'app usa Dropbox o Google Drive (R18), alla creazione o quando si aggiunge la sync. Si propone, non si impone.
+Quando: l'app usa un servizio cloud che chiede l'icona dell'app, oggi Dropbox e Google Drive (R18), alla creazione o quando si aggiunge la sync. Si propone, non si impone.
 
 ## Regola
 - **Scatola cubica aperta in isometrico**: spigoli orizzontali lunghi quanto l'altezza (deve sembrare quadrata); alette posteriori aperte in alto, anteriori ripiegate in basso.
@@ -12,7 +12,7 @@ Quando: l'app usa Dropbox o Google Drive (R18), alla creazione o quando si aggiu
 - **Simbolino dell'app su un adesivo** bianco incollato al fianco destro (stessa inclinazione, dentro i bordi), **in parte coperto dall'aletta anteriore**: mai sopra le alette, rovinerebbe la profondità. È il logo dell'app o l'icona del font che la ricorda (martello, carrello, nota…).
 - **Luce come la mascotte** (dall'alto a sinistra): fianchi sfumati, sinistro più chiaro; alette che fanno ombra sui fianchi; interno scuro con l'ombra della mascotte; riflessi su fianco sinistro, spigolo anteriore, adesivo e zampette; ombra a terra sfumata verso destra.
 - **Colori dell'app**: scatola = colore principale, sfondo = sfondo dell'icona dell'app (R04), contorni = tinta scura della scatola. Scatola e sfondo devono staccarsi (lo strumento avvisa se no).
-- **Mai loghi di Dropbox o Google** (le loro regole lo vietano). Leggibile a 64 px.
+- **Mai loghi o nomi di servizi o marchi altrui** (le loro regole lo vietano): nemmeno nei nomi di file e skill. Leggibile a 64 px.
 - Prima di questa regola: Mochi Spesa (`branding/app-icon-iso.svg`) e Tako Maker (`tools/mascot/branding/backup-icon.svg`).
 
 ## Strumenti
@@ -32,7 +32,7 @@ I colori vanno tra virgolette: nella shell `#` apre un commento.
 ## Passi
 1. **Simbolo e colori**: 2–3 candidati che ricordano l'app.
 2. **Anteprime**, una cartella per variante, senza toccare `branding/`: stesso comando con `--dest docs/proposte/<data>-icona/A` (poi `B`, `C`).
-3. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e le varianti. Nella spec metti i percorsi delle anteprime (`<img src="<data>-icona/A/cloud-icon-256.png">` e la 64 px su chiaro e su scuro): la pagina le incorpora da sola. «Prima» = l'icona attuale dell'app. Modello leggero da copiare: [`docs/proposte/2026-12-02-icona-dropbox.json`](https://github.com/Marketto/app-forge/blob/main/docs/proposte/2026-12-02-icona-dropbox.json) di app-forge. **Fermati** finché non arriva il prompt di risposta.
+3. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e le varianti. Nella spec metti i percorsi delle anteprime (`<img src="<data>-icona/A/cloud-icon-256.png">` e la 64 px su chiaro e su scuro): la pagina le incorpora da sola. «Prima» = l'icona attuale dell'app. Modello leggero da copiare: [`docs/proposte/2026-12-02-icona-cloud.json`](https://github.com/Marketto/app-forge/blob/main/docs/proposte/2026-12-02-icona-cloud.json) di app-forge. **Fermati** finché non arriva il prompt di risposta.
 4. **Genera** la variante scelta senza `--dest` e guardala a 256 e 64 px: mascotte riconoscibile, simbolo leggibile, adesivo sotto l'aletta.
 5. **Carica** (lo fa il proprietario) e annotalo in `docs/CLOUD.md` (crealo se manca: app registrate, dove, quali icone):
    - Dropbox: App Console → app → *Settings → Branding* → icone 64 e 256 px.

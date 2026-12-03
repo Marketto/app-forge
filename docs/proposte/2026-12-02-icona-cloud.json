@@ -1,0 +1,56 @@
+{
+ "id": "app-forge-2026-12-02-icona-cloud-v2",
+ "titolo": "Icona cloud di app-forge (prova della regola)",
+ "app": "app-forge",
+ "contesto": "Obiettivo: verificare la nuova regola per l'icona di registrazione su Dropbox (skill icona-cloud) con un'icona ipotetica di app-forge.\nRegola (v2, dopo le tue correzioni): scatola cubica isometrica aperta nei colori dell'app, simbolino dell'app su un adesivo incollato al fianco e coperto in parte dall'aletta (qui il martellino di Forgino), la mascotte che esce con le zampette sul bordo, sfondo nei colori dell'app. Ombre e riflessi con la luce da sinistra in alto, come la mascotte. Niente loghi di Dropbox.\nGenerata da tools/box-icon.mjs (stessa funzione del modello, npm run icona-cloud). Era una simulazione: serve a mostrare la regola, non si usa. «Prima» = le icone che hai già fatto per Mochi Spesa e Tako Maker.\nCambia solo il colore: lo sfondo e la scatola usano i colori di app-forge (blu dell'icona, arancio del leone, rosa del catalogo).",
+ "proposte": [
+  {
+   "id": "P1",
+   "titolo": "Colori dell'icona",
+   "descrizione": "Stessa composizione, tre abbinamenti di sfondo e scatola. Ogni variante mostra 256 px e 64 px (anche su scuro).",
+   "regole": [
+    "R00",
+    "R04",
+    "R18"
+   ],
+   "lavoro": "piccolo",
+   "pro": [
+    "Si legge anche a 64 px",
+    "Ricorda subito app-forge (leone + martello)"
+   ],
+   "contro": [
+    "Il simbolo a 64 px è piccolo: conta più la mascotte"
+   ],
+   "prima": {
+    "html": "<div style=\"display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-cloud/prima-mochi.png\" width=\"150\" height=\"150\" alt=\"Icona di Mochi Spesa\"><img src=\"2026-12-02-icona-cloud/prima-tako.png\" width=\"150\" height=\"150\" alt=\"Icona di Tako Maker\"></div>",
+    "altezza": 190
+   },
+   "varianti": [
+    {
+     "id": "A",
+     "titolo": "Sfondo blu, scatola arancio",
+     "dopo": {
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-cloud/A/cloud-icon-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-cloud/A/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-cloud/A/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
+      "altezza": 540
+     }
+    },
+    {
+     "id": "B",
+     "titolo": "Rosa del catalogo",
+     "dopo": {
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-cloud/B/cloud-icon-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-cloud/B/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-cloud/B/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
+      "altezza": 540
+     }
+    },
+    {
+     "id": "C",
+     "titolo": "Scatola blu (vicina a Dropbox)",
+     "dopo": {
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:center;padding:16px;background:#fff\"><img src=\"2026-12-02-icona-cloud/C/cloud-icon-256.png\" width=\"256\" height=\"256\" style=\"max-width:100%;height:auto\" alt=\"Icona 256 px\"><img src=\"2026-12-02-icona-cloud/C/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px\"></div><div style=\"display:flex;justify-content:center;padding:16px;background:#1d1a2b\"><img src=\"2026-12-02-icona-cloud/C/cloud-icon-64.png\" width=\"64\" height=\"64\" alt=\"Icona 64 px su sfondo scuro\"></div>",
+      "altezza": 540
+     }
+    }
+   ]
+  }
+ ]
+}
