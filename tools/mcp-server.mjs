@@ -107,19 +107,20 @@ TOOLS.push(
   },
   {
     name: "icona_cloud",
-    description: "R18, skill icona-cloud: icona per registrare l'app su Dropbox (64 e 256 px) e Google (120 px). Scatola isometrica nei colori dell'app, adesivo con il simbolo dell'app sotto l'aletta, mascotte che esce. Prima proponi le varianti con lo strumento «proposte» (R00).",
-    inputSchema: { type: "object", required: ["scatola", "sfondo", "simbolo", "dest"], properties: {
-      scatola: { type: "string", description: "colore principale dell'app #rrggbb" },
-      sfondo: { type: "string", description: "sfondo dell'icona dell'app #rrggbb (R04)" },
-      simbolo: { type: "string", description: "nome di un'icona del font di app-forge o percorso assoluto di un .svg" },
+    description: "R18, skill icona-cloud: icona per registrare l'app presso un servizio cloud (Dropbox 64 e 256 px, Google 120 px). Solo se l'app ha la condivisione cloud e il proprietario la chiede. Prima varianti=true (colori proposti dai colori dell'app e della mascotte) → pagina «proposte» (R00) → poi scatola e sfondo scelti.",
+    inputSchema: { type: "object", required: ["simbolo", "dest"], properties: {
+      app: { type: "string", description: "percorso assoluto dell'app: mascotte e colori letti da soli (app fatte dal modello)" },
+      mascotte: { type: "string", description: "percorso assoluto dell'SVG della mascotte (app non fatte dal modello)" },
+      colori: { type: "string", description: "colori dell'app, es. \"#c2416b,#3d6fb6\" (app non fatte dal modello)" },
+      simbolo: { type: "string", description: "nome di un'icona del font di app-forge o percorso assoluto di un .svg che ricorda l'app" },
       pieno: { type: "boolean", description: "simbolo pieno (loghi) invece che a tratto" },
-      mascotte: { type: "string", description: "percorso assoluto dell'SVG della mascotte (vuoto = senza)" },
-      inchiostro: { type: "string", description: "contorno della mascotte #rrggbb (bordo delle zampette)" },
-      zampe: { type: "string", description: "colore del corpo della mascotte #rrggbb (zampette sul bordo)" },
-      dest: { type: "string", description: "cartella di uscita, percorso assoluto (di solito <app>/branding)" },
+      varianti: { type: "boolean", description: "scrive le anteprime A, B, C in dest per la pagina di proposte" },
+      scatola: { type: "string", description: "colore della scatola scelto #rrggbb (senza varianti)" },
+      sfondo: { type: "string", description: "colore dello sfondo scelto #rrggbb (senza varianti)" },
+      dest: { type: "string", description: "cartella di uscita, percorso assoluto (anteprime: <app>/docs/proposte/<data>-icona; scelta: <app>/branding)" },
     } },
     run: a => {
-      for (const k of ["dest", "mascotte", "simbolo"]) if (a[k] && (k !== "simbolo" || /[\\/.]/.test(a[k])) && !path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
+      for (const k of ["app", "dest", "mascotte", "simbolo"]) if (a[k] && (k !== "simbolo" || /[\\/.]/.test(a[k])) && !path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
       return iconaCloud(a);
     },
   },

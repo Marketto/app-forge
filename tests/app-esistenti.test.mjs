@@ -35,7 +35,7 @@ test("controlla-app: con Dropbox chiede l'icona per registrare l'app (R18)", () 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-dbx-"));
   fs.mkdirSync(path.join(dir, "js"));
   fs.writeFileSync(path.join(dir, "js/sync.js"), "fetch('https://api.dropboxapi.com/2/files/upload')");
-  const icona = () => controlla(dir).controlli.find(c => /Dropbox\/Google/.test(c.cosa));
+  const icona = () => controlla(dir).controlli.find(c => /servizio cloud/.test(c.cosa));
   assert.equal(icona().ok, null);
   fs.mkdirSync(path.join(dir, "docs/proposte/A"), { recursive: true });           // le anteprime non contano
   fs.writeFileSync(path.join(dir, "docs/proposte/A/cloud-icon.svg"), "<svg/>");

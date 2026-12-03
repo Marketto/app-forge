@@ -35,7 +35,7 @@ Il modello ha già: icone in font (R03), installazione (R05), offline e aggiorna
 ## 5. Prima dei contenuti
 - Requisiti del piano in `docs/REQUISITI.md` (ogni cambio futuro parte da lì).
 - Mascotte vera in `js/mascot.js` e icone (skill `mascotte-e-icone`, R01, R04).
-- Con Dropbox o Google Drive: icona per registrare l'app (skill `icona-cloud`, varianti nella pagina di proposte).
+- Con Dropbox o Google Drive: **chiedi** se vuole l'icona per registrare l'app presso il servizio; solo se sì, skill `icona-cloud`. Senza servizio cloud non se ne parla.
 - Privacy e condizioni adattate a quello che fa l'app in `locales/legal/` (R14): dati trattati, servizi esterni, cloud scelto. Togli le parti tra [parentesi].
 
 ## 6. Funzioni

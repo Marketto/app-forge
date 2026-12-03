@@ -19,7 +19,7 @@ Specifiche di quest'app:
 | dati, architettura, sicurezza, funzione complessa | — | `architetto` | opus · high |
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
-| icona per registrare l'app su Dropbox/Google (R18) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
+| icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
 | testi, lingue | `traduzioni` | `traduttore` | sonnet · low |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |
@@ -48,7 +48,7 @@ js/store.js            salvataggio locale                    js/version.js  vers
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
-tools/                 i18n-check, legal-check, privacy-check, ui-audit, icons, build-font, colors, box-icon + cloud-icon (icona per Dropbox/Google)
+tools/                 i18n-check, legal-check, privacy-check, ui-audit, icons, build-font, colors
 tests/                 node --test
 ```
 
@@ -58,5 +58,4 @@ npm test          # logica, lingue, legali, privacy
 npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe)
 npm run serve     # http://localhost:8000
 npm run icons     # icone dalla mascotte          npm run font   # font di icone
-npm run icona-cloud -- --simbolo <icona>   # icona per registrare l'app su Dropbox/Google (R18)
 ```

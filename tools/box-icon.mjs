@@ -1,7 +1,7 @@
 // Icona per la registrazione dell'app su Dropbox (e Google): scatola isometrica nei colori dell'app,
 // un simbolino dell'app sul fianco e la mascotte che esce. Funzione pura, testata (tests/box-icon.test.mjs).
 // Niente loghi di Dropbox o Google: le loro regole lo vietano.
-// Senza import: si copia così com'è in qualsiasi app (skill porta-funzione).
+// Senza import: la usano tools/icona-cloud.mjs (CLI e MCP) per tutte le app (R19).
 
 const HEX = /^#[0-9a-f]{6}$/i;
 /** Schiarisce (k > 0) o scurisce (k < 0) un colore #rrggbb. */
@@ -71,9 +71,53 @@ export function boxWarning(box, bg) {
   return (x + 0.05) / (y + 0.05) < 1.5 && dist < 110 ? `Scatola ${box} e sfondo ${bg} si distinguono poco: prova un'altra scatola o un altro sfondo.` : "";
 }
 
+const rgb = h => [16, 8, 0].map(b => (parseInt(h.slice(1), 16) >> b) & 255);
+const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+const grey = h => { const c = rgb(h); return Math.max(...c) - Math.min(...c) < 24; };
+
+/** Colori usati in un SVG (fill, stroke, stop-color, style), il più frequente per primo; niente grigi né bianco/nero. */
+export function svgColors(svg) {
+  const n = new Map();
+  for (const [, h] of (svg || "").matchAll(/(?:fill|stroke|stop-color)\s*[=:]\s*["']?(#[0-9a-f]{6})\b/gi)) {
+    const c = h.toLowerCase();
+    if (!grey(c)) n.set(c, (n.get(c) || 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+}
+
+/** Colore del corpo della mascotte: il più usato che non sia l'inchiostro dei contorni. */
+export const mascotBody = colors => colors.find(c => lum(c) > 0.15) || "";
+
+/**
+ * Propone fino a 3 abbinamenti scatola/sfondo dai colori dell'app e della mascotte (R00: poi si sceglie nella pagina).
+ * Scatola: colori dell'app, poi della mascotte (non il corpo, se no la mascotte sparisce), poi il corpo più scuro.
+ * Sfondo: sfondo dell'icona dell'app, poi tinte chiare e scure dei colori. Ogni coppia si stacca (boxWarning)
+ * e lascia risaltare la mascotte; le scatole proposte sono diverse tra loro.
+ * @returns {{ id: string, box: string, bg: string }[]}
+ */
+export function boxPalettes({ app = [], mascot = [], body = "", iconBg = "" }) {
+  const ok = c => HEX.test(c || "");
+  const uniq = a => [...new Set(a.filter(ok).map(c => c.toLowerCase()))];
+  const far = (c, from, min) => !ok(from) || dist(c, from) >= min;
+  // I colori principali della mascotte (corpo e i due più usati) non vanno sulla scatola: la mascotte sparirebbe.
+  const main = uniq([body, ...mascot.filter(c => lum(c) > 0.15).slice(0, 3)]);
+  const free = c => main.every(m => dist(c, m) >= 55);
+  const boxes = uniq([...app, ...mascot, ok(body) ? tint(body, -0.4) : "", ...app.map(c => tint(c, -0.3)), ...app.map(c => tint(c, 0.3))])
+    .filter(c => !grey(c) && lum(c) > 0.06 && free(c));
+  const bgs = uniq([iconBg, ...[...app, ...mascot].map(c => tint(c, 0.6)), ...app.map(c => tint(c, -0.45))]).filter(c => c === iconBg || !grey(c));
+  const out = [];
+  for (const box of boxes) {
+    if (out.length === 3) break;
+    if (out.some(p => dist(p.box, box) < 60)) continue;
+    const bg = bgs.find(b => b !== box && !boxWarning(box, b) && far(b, body, 50) && !out.some(p => p.bg === b));
+    if (bg) out.push({ id: "ABC"[out.length], box, bg });
+  }
+  return out;
+}
+
 /**
  * @param {object} o
- * @param {string} o.mascot   SVG completo della mascotte (con viewBox); "" = app senza mascotte (R01)
+ * @param {string} o.mascot   SVG completo della mascotte (con viewBox); "" = app senza mascotte (R01): esce il simbolo
  * @param {string} o.box      colore principale dell'app (scatola)
  * @param {string} o.bg       colore di sfondo (di solito lo sfondo dell'icona dell'app, R04)
  * @param {string} o.ink      bordo delle zampette (l'inchiostro della mascotte); i contorni della scatola sono una tinta scura di box
@@ -105,11 +149,17 @@ export function boxIconSVG({ mascot, box, bg, ink, symbol, symbolFill = false, p
   const sym = symbol24(symbol, line, symbolFill);
   const symStyle = symbolFill ? `fill="${line}" stroke="none"` : `fill="none" stroke="${line}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"`;
   const sx = C + W / 2 + 6, sy = (F[1] + R[1]) / 2 + D * 0.5 + 12;
-  const sticker = `<g clip-path="url(#bx-rf)"><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) matrix(1 -.5 0 1 0 0) rotate(-4)">
+  // Senza mascotte (R01) il simbolo esce lui dalla scatola, su una tessera bianca: niente adesivo.
+  const token = `<g transform="translate(${C} ${(F[1] - 66).toFixed(1)}) rotate(-7)">
+<rect x="-76" y="-80" width="160" height="160" rx="34" fill="${tint(box, -0.6)}" opacity=".3"/>
+<rect x="-80" y="-84" width="160" height="160" rx="34" fill="url(#bx-st)" stroke="${line}" stroke-width="6"/>
+<g transform="translate(0 -4) scale(4.6) translate(-12 -12)" ${symStyle.replace('stroke-width="2.3"', 'stroke-width="2"')}>${sym}</g>
+<path d="M-64 -70h58l-72 72v-50a22 22 0 0 1 14-22z" fill="#fff" opacity=".6"/></g>`;
+  const sticker = mascot ? `<g clip-path="url(#bx-rf)"><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) matrix(1 -.5 0 1 0 0) rotate(-4)">
 <rect x="-35" y="-33" width="74" height="70" rx="13" fill="${tint(box, -0.5)}" opacity=".28"/>
 <rect x="-38" y="-37" width="74" height="70" rx="13" fill="url(#bx-st)"/>
 <g transform="translate(0 5) scale(2.1) translate(-12 -12)" ${symStyle}>${sym}</g>
-<path d="M-30 -30h26l-34 34v-22a12 12 0 0 1 8-12z" fill="#fff" opacity=".55"/></g></g>`;
+<path d="M-30 -30h26l-34 34v-22a12 12 0 0 1 8-12z" fill="#fff" opacity=".55"/></g></g>` : "";
   const pawAt = dx => { const x = C + dx * s, y = F[1] - Math.abs(dx) * s / 2 - 3; return `<ellipse cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" rx="19" ry="8" fill="${line}" opacity=".3"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="20" ry="13" fill="url(#bx-paw)" stroke="${ink}" stroke-width="5"/><ellipse cx="${(x - 6).toFixed(1)}" cy="${(y - 5).toFixed(1)}" rx="6" ry="3" fill="#fff" opacity=".7"/>`; };
   const paws = paw && mascot ? pawAt(-46) + pawAt(46) : "";
   // Alette: posteriori aperte verso l'alto e l'esterno, anteriori ripiegate in basso (coprono il bordo dei fianchi).
@@ -138,7 +188,8 @@ ${face(flapBL, "url(#bx-fb)")}
 ${face(flapBR, "url(#bx-fb)")}
 <path d="${d(L, B, add(B, 0, 30), add(L, 0, 30))}" fill="${tint(box, -0.6)}" opacity=".35"/>
 ${mascot ? `<ellipse cx="${C}" cy="${(L[1] + F[1]) / 2 + 2}" rx="${W * 0.72}" ry="${W * 0.26}" fill="${tint(box, -0.7)}" opacity=".45"/>
-<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-vx} ${-vy})" ${m.attrs}>${m.inner}</g>` : ""}
+<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-vx} ${-vy})" ${m.attrs}>${m.inner}</g>` : `<ellipse cx="${C}" cy="${(L[1] + F[1]) / 2 + 4}" rx="${W * 0.6}" ry="${W * 0.22}" fill="${tint(box, -0.7)}" opacity=".45"/>
+${token}`}
 ${face(leftFace, "url(#bx-l)")}
 ${face(rightFace, "url(#bx-r)")}
 ${sticker}

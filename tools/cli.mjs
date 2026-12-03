@@ -6,7 +6,7 @@
 //   regole                                                           regole comuni R00–R20 (skill regole-app)
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
-//   icona-cloud --scatola … --sfondo … --simbolo … [--mascotte f.svg]  icona per registrare l'app su Dropbox/Google
+//   icona-cloud --app <cartella> --simbolo … --varianti | --scatola … --sfondo …   icona per registrare l'app presso un servizio cloud
 //   attiva-plugin [cartella]                                         attiva il plugin in un repo esistente
 //   revisione                                                        revisione in 2 giri con Claude Code (modello opus)
 //   mcp                                                              avvia il server MCP (stdio)

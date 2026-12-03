@@ -9,8 +9,7 @@
     "ui": "node tools/ui-audit.mjs",
     "icons": "node tools/icons.mjs",
     "font": "node tools/build-font.mjs",
-    "serve": "python3 -m http.server 8000",
-    "icona-cloud": "node tools/cloud-icon.mjs"
+    "serve": "python3 -m http.server 8000"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

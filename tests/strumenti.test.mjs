@@ -65,19 +65,22 @@ test("nuova-app crea un'app che passa i suoi test", () => {
   fs.rmSync(dest, { recursive: true, force: true });
 });
 
-test("icona-cloud per app non fatte dal modello: SVG e PNG, errori chiari", async () => {
+test("icona-cloud: varianti dai colori dell'app e della mascotte, poi l'icona scelta", async () => {
   const { iconaCloud } = await import("../tools/icona-cloud.mjs");
   const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-ico-"));
   const m = path.join(dir, "m.svg");
-  fs.writeFileSync(m, '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd6a5"/></svg>');
-  const msg = await iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "share", mascotte: m, zampe: "#ffd6a5", dest: dir });
+  fs.writeFileSync(m, '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd6a5" stroke="#4a3550"/><circle cx="30" cy="60" r="6" fill="#ff9fb8"/></svg>');
+  const v = await iconaCloud({ mascotte: m, colori: "#c2416b,#3d6fb6", simbolo: "share", varianti: true, dest: path.join(dir, "v") });
+  assert.match(v, /A: --scatola "#[0-9a-f]{6}" --sfondo "#[0-9a-f]{6}"/);
+  assert.doesNotMatch(v, /--scatola "#ffd6a5"/);                       // mai il colore della mascotte
+  assert.ok(fs.existsSync(path.join(dir, "v/A/cloud-icon.svg")));
+  const msg = await iconaCloud({ mascotte: m, scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "share", dest: dir });
   assert.match(msg, /cloud-icon/);
   let sharpOk = true; try { await import("sharp"); } catch { sharpOk = false; }
   for (const s of [64, 120, 256]) assert.equal(fs.existsSync(path.join(dir, `cloud-icon-${s}.png`)), sharpOk);
   assert.match(await iconaCloud({ scatola: "#c2416b", sfondo: "#c84a70", simbolo: "share", dest: dir }), /distinguono poco/);
-  assert.match(fs.readFileSync(path.join(dir, "cloud-icon.svg"), "utf8"), /^<svg[^>]*512/);
   await assert.rejects(() => iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "toString", dest: dir }), /sconosciuto/);
-  await assert.rejects(() => iconaCloud({ simbolo: "share" }), /scatola/);
+  await assert.rejects(() => iconaCloud({ simbolo: "share", dest: dir }), /varianti/);
   fs.rmSync(dir, { recursive: true, force: true });
 });

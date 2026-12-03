@@ -1,7 +1,7 @@
 // Si porta insieme a tools/box-icon.mjs: nessun'altra dipendenza.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boxIconSVG, symbol24, prefixIds, splitSVG, boxWarning, SIZES } from "../tools/box-icon.mjs";
+import { boxIconSVG, symbol24, prefixIds, splitSVG, boxWarning, boxPalettes, svgColors, mascotBody, SIZES } from "../tools/box-icon.mjs";
 
 const MASCOT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bx-l"/></defs><circle cx="60" cy="60" r="40" fill="url(#bx-l)"/></svg>';
 const base = { mascot: MASCOT, box: "#c2416b", bg: "#3d6fb6", ink: "#4a3550", paw: "#ffd6a5", symbol: '<path d="M5 12h14"/>' };
@@ -52,9 +52,28 @@ test("simbolo: pieni senza attributi doppi, SVG completo scalato a 24, loghi pie
   assert.match(boxIconSVG({ ...base, symbolFill: true }), /fill="#\w{6}" stroke="none"><path d="M5 12h14"/);
 });
 
-test("app senza mascotte: solo scatola e adesivo", () => {
+test("app senza mascotte: il simbolo esce dalla scatola, niente adesivo", () => {
   const s = boxIconSVG({ ...base, mascot: "" });
-  assert.doesNotMatch(s, /scale\(2\.5000\)|bx-paw|m-bx-l/);
+  assert.doesNotMatch(s, /scale\(2\.5000\)|bx-paw|m-bx-l|clip-path="url\(#bx-rf\)"><g transform/);
+  assert.match(s, /scale\(4\.6\)[^>]*><path d="M5 12h14"/);
+  assert.ok(s.indexOf("scale(4.6)") < s.indexOf("url(#bx-l)\""));   // dietro i fianchi: esce dalla scatola
+});
+
+test("colori proposti dai colori dell'app e della mascotte", () => {
+  const colors = svgColors('<svg><path fill="#4a3550"/><path fill="#ffd6a5"/><path fill="#ffd6a5" stroke="#ffffff"/><stop stop-color="#ff9fb8"/></svg>');
+  assert.deepEqual(colors, ["#ffd6a5", "#4a3550", "#ff9fb8"]);         // più usato per primo, niente bianco
+  assert.equal(mascotBody(colors), "#ffd6a5");                          // non l'inchiostro
+  const p = boxPalettes({ app: ["#c2416b", "#3d6fb6"], mascot: colors, body: "#ffd6a5", iconBg: "#3d6fb6" });
+  assert.equal(p.length, 3);
+  assert.deepEqual(p.map(x => x.id), ["A", "B", "C"]);
+  assert.equal(p[0].box, "#c2416b");                                    // prima il colore dell'app…
+  assert.equal(p[0].bg, "#3d6fb6");                                     // …sullo sfondo della sua icona
+  for (const x of p) {
+    assert.equal(boxWarning(x.box, x.bg), "");
+    assert.notEqual(x.box, "#ffd6a5");                                  // la mascotte deve risaltare
+  }
+  assert.equal(new Set(p.map(x => x.box)).size, 3);
+  assert.deepEqual(boxPalettes({}), []);
 });
 
 test("errori chiari", () => {

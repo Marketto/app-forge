@@ -1,40 +1,42 @@
 ---
 name: icona-cloud
-description: Icona per registrare l'app presso un servizio cloud (Dropbox 64 e 256 px, Google 120 px) - scatola isometrica nei colori dell'app con l'adesivo del simbolo dell'app e la mascotte che esce. Usala quando l'app ha o avrà la sync Dropbox/Google Drive (R18).
+description: Icona per registrare l'app presso un servizio cloud (Dropbox 64 e 256 px, Google 120 px) - scatola isometrica nei colori dell'app e della mascotte, con la mascotte (o il simbolo dell'app) che esce. Solo se l'app ha la condivisione su un servizio cloud e il proprietario la chiede (R18).
 ---
 # Icona cloud (registrazione dell'app presso i servizi cloud)
 
-Quando: l'app usa un servizio cloud che chiede l'icona dell'app, oggi Dropbox e Google Drive (R18), alla creazione o quando si aggiunge la sync. Si propone, non si impone.
+**Quando**: solo se l'app ha (o avrà) la condivisione su un servizio cloud che chiede l'icona dell'app (oggi Dropbox e Google Drive) **e** il proprietario risponde sì alla domanda «Vuoi l'icona per registrare l'app?». Altrimenti non si fa niente: niente file, niente token. Nelle app non si copia codice: tutto sta in app-forge.
 
 ## Regola
 - **Scatola cubica aperta in isometrico**: spigoli orizzontali lunghi quanto l'altezza (deve sembrare quadrata); alette posteriori aperte in alto, anteriori ripiegate in basso.
-- **Mascotte che esce** dalla scatola, zampette sul bordo. Senza mascotte (R01): solo scatola e adesivo.
-- **Simbolino dell'app su un adesivo** bianco incollato al fianco destro (stessa inclinazione, dentro i bordi), **in parte coperto dall'aletta anteriore**: mai sopra le alette, rovinerebbe la profondità. È il logo dell'app o l'icona del font che la ricorda (martello, carrello, nota…).
-- **Luce come la mascotte** (dall'alto a sinistra): fianchi sfumati, sinistro più chiaro; alette che fanno ombra sui fianchi; interno scuro con l'ombra della mascotte; riflessi su fianco sinistro, spigolo anteriore, adesivo e zampette; ombra a terra sfumata verso destra.
-- **Colori dell'app**: scatola = colore principale, sfondo = sfondo dell'icona dell'app (R04), contorni = tinta scura della scatola. Scatola e sfondo devono staccarsi (lo strumento avvisa se no).
+- **Con mascotte**: la mascotte esce dalla scatola, zampette sul bordo; il simbolino dell'app è un **adesivo** bianco incollato al fianco destro (stessa inclinazione, dentro i bordi), **in parte coperto dall'aletta anteriore**, mai sopra le alette.
+- **Senza mascotte** (R01): esce dalla scatola il **simbolo dell'app**, grande, su una tessera bianca; niente adesivo.
+- Il simbolo è il logo dell'app o l'icona del font che la ricorda (martello, carrello, nota…).
+- **Luce come la mascotte** (dall'alto a sinistra): fianchi sfumati, sinistro più chiaro; alette che fanno ombra sui fianchi; interno scuro con ombra; riflessi su fianco sinistro, spigolo anteriore, adesivo e zampette; ombra a terra sfumata verso destra.
+- **Colori proposti dai colori dell'app e della mascotte**: scatola = un colore dell'app o un colore secondario della mascotte, mai i suoi colori principali (sparirebbe); sfondo = lo sfondo dell'icona dell'app (R04) o tinte dei colori dell'app. Scatola e sfondo devono staccarsi. Si sceglie sempre nella pagina di proposte (R00).
 - **Mai loghi o nomi di servizi o marchi altrui** (le loro regole lo vietano): nemmeno nei nomi di file e skill. Leggibile a 64 px.
 - Prima di questa regola: Mochi Spesa (`branding/app-icon-iso.svg`) e Tako Maker (`tools/mascot/branding/backup-icon.svg`).
 
-## Strumenti
-| App | Comando |
+## Strumento (uno solo, in app-forge)
+`npx -y github:Marketto/app-forge icona-cloud …` (da app-forge: `node tools/icona-cloud.mjs …`; MCP: `icona_cloud`, percorsi assoluti).
+
+| Fase | Opzioni |
 |---|---|
-| fatta dal modello | `npm run icona-cloud -- --simbolo <icona\|file.svg> [--pieno] [--scatola "#rrggbb"] [--sfondo "#rrggbb"] [--dest cartella]` |
-| qualsiasi altra (es. Kapibo) | `npx -y github:Marketto/app-forge icona-cloud --scatola "#…" --sfondo "#…" --simbolo … [--mascotte m.svg --inchiostro "#…" --zampe "#…"] [--pieno] [--dest cartella]` (MCP: `icona_cloud`, percorsi assoluti) |
+| varianti | `--app <cartella dell'app> --simbolo <icona\|file.svg> [--pieno] --varianti [--dest docs/proposte/<data>-icona]` |
+| icona scelta | `--app <cartella> --simbolo … --scatola "#rrggbb" --sfondo "#rrggbb"` → `branding/cloud-icon.svg` e `cloud-icon-64.png`, `-120.png`, `-256.png` |
 
-I colori vanno tra virgolette: nella shell `#` apre un commento.
-
-- Uscita: `branding/cloud-icon.svg` e `cloud-icon-64.png`, `-120.png`, `-256.png`.
-- `--simbolo`: un'icona di `tools/icons/icons.mjs` oppure un file `.svg` con qualsiasi viewBox (es. Material Symbols): viene scalato e preso nel colore del tratto, pieno se non ha tratti; `--pieno` lo forza pieno.
-- `--mascotte`: un SVG con viewBox. Se l'app la disegna in JS, salvala prima, es. `node -e "import('./js/mascot.js').then(m => process.stdout.write(m.mascotSVG({ size: 120 })))" > /tmp/m.svg`.
+- `--app` legge da solo mascotte (`js/mascot.js`), colori dell'app (`css/style.css`, tema chiaro) e sfondo dell'icona nelle app fatte dal modello. Per le altre: `--mascotte m.svg` (SVG con viewBox; da JS: `node -e "import('./js/mascot.js').then(m => process.stdout.write(m.mascotSVG({ size: 120 })))" > /tmp/m.svg`) e `--colori "#a,#b"`.
+- `--simbolo`: un'icona di `tools/icons/icons.mjs` oppure un `.svg` con qualsiasi viewBox (es. Material Symbols): scalato e nel colore del tratto, pieno se non ha tratti; `--pieno` lo forza.
+- I colori vanno tra virgolette: nella shell `#` apre un commento.
 - Senza `sharp` (es. con `npx`) esce solo l'SVG: i PNG si fanno dal repo di app-forge dopo `npm install`.
-- Funzione unica: `tools/box-icon.mjs` del modello ([in app-forge](https://github.com/Marketto/app-forge/blob/main/template/pwa-statica/tools/box-icon.mjs): `boxIconSVG`, pura, senza import, testata). Non copiarla a mano: usa i comandi sopra (R19).
+- Codice: `tools/icona-cloud.mjs` (lettura dell'app, file) e `tools/box-icon.mjs` (`boxIconSVG`, `boxPalettes`, pure e testate).
 
 ## Passi
-1. **Simbolo e colori**: 2–3 candidati che ricordano l'app.
-2. **Anteprime**, una cartella per variante, senza toccare `branding/`: stesso comando con `--dest docs/proposte/<data>-icona/A` (poi `B`, `C`).
-3. **Proposte (R00)**: pagina della skill `proposte` con una sola scelta e le varianti. Nella spec metti i percorsi delle anteprime (`<img src="<data>-icona/A/cloud-icon-256.png">` e la 64 px su chiaro e su scuro): la pagina le incorpora da sola. «Prima» = l'icona attuale dell'app. Modello leggero da copiare: [`docs/proposte/2026-12-02-icona-cloud.json`](https://github.com/Marketto/app-forge/blob/main/docs/proposte/2026-12-02-icona-cloud.json) di app-forge. **Fermati** finché non arriva il prompt di risposta.
-4. **Genera** la variante scelta senza `--dest` e guardala a 256 e 64 px: mascotte riconoscibile, simbolo leggibile, adesivo sotto l'aletta.
-5. **Carica** (lo fa il proprietario) e annotalo in `docs/CLOUD.md` (crealo se manca: app registrate, dove, quali icone):
+1. **Chiedi** se vuole l'icona (domanda a scelta). No → fine.
+2. **Simbolo**: scegli quello che ricorda l'app (se dubbio, 2 simboli diventano 2 varianti in più).
+3. **Varianti**: comando con `--varianti`. Scrive A, B, C con i colori proposti e stampa `--scatola`/`--sfondo` di ognuna.
+4. **Proposte (R00)**: pagina della skill `proposte`, una scelta, le varianti con `<img src="<data>-icona/A/cloud-icon-256.png">` e la 64 px su chiaro e su scuro (la pagina incorpora le immagini da sola); «prima» = l'icona attuale dell'app. Modello: [`docs/proposte/2026-12-02-icona-cloud.json`](https://github.com/Marketto/app-forge/blob/main/docs/proposte/2026-12-02-icona-cloud.json). **Fermati** finché non arriva il prompt di risposta.
+5. **Genera** la scelta con i suoi `--scatola`/`--sfondo` e guardala a 256 e 64 px.
+6. **Carica** (lo fa il proprietario) e annotalo in `docs/CLOUD.md` (crealo se manca: app registrate, dove, quali icone):
    - Dropbox: App Console → app → *Settings → Branding* → icone 64 e 256 px.
-   - Google: Cloud Console → *Google Auth Platform → Branding* → logo 120 px (max 1 MB). Con app esterna in produzione il logo compare solo dopo la **verifica del brand** (domini verificati, privacy policy sul dominio): mettilo in conto.
-6. Commit di `branding/` (file pubblici: niente chiavi né dati) e di `docs/CLOUD.md`.
+   - Google: Cloud Console → *Google Auth Platform → Branding* → logo 120 px (max 1 MB). Con app esterna in produzione il logo compare solo dopo la **verifica del brand** (domini verificati, privacy policy sul dominio).
+7. Commit di `branding/` e `docs/CLOUD.md` (file pubblici: niente chiavi né dati). Le anteprime in `docs/proposte/` restano con la pagina.
