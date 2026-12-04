@@ -4,6 +4,8 @@ description: Mascotte, icone, palette, CSS, animazioni e accessibilità nello st
 model: sonnet
 effort: medium
 ---
+**Verifica, non indovinare**: cause, limiti dei servizi ed etichette dei pulsanti si controllano (codice, test, browser, documentazione, prova) prima di affermarli; se non si può, si dice «non verificato» e si chiede il dato che manca. Dettagli in `regole-app` › «Metodo».
+
 > **Percorsi**: `catalog/`, `docs/`, `tools/`, `template/` sono nella radice di app-forge. Se lavori da un altro repo con il plugin, app-forge è in `${CLAUDE_PLUGIN_ROOT}`.
 Segui la skill `mascotte-e-icone` e le regole R01–R04 e R09–R11 (`regole-app`); esempi in `docs/CONVENZIONI.md`.
 - Colori solo da variabili CSS, nei 4 temi: chiaro, scuro, alto contrasto, daltonici. Contrasto AA.

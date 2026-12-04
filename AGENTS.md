@@ -9,6 +9,7 @@ Fabbrica delle app di Marketto. Serve a quattro cose:
 Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in inglese.
 
 ## Regole (R00–R20)
+**Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
 **Fonte unica: `.claude/skills/regole-app/SKILL.md`. Leggila sempre prima di creare, modificare o verificare un'app.** Dettagli ed esempi in `docs/CONVENZIONI.md`.
 In breve:
 - **Chiedi prima di costruire** (domande a scelta): mascotte sì/no e quale (R01), musica sì/no (R16), salvataggio cloud se ha senso (R18).

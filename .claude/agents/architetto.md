@@ -5,6 +5,8 @@ tools: Read, Grep, Glob, WebSearch, WebFetch
 model: opus
 effort: high
 ---
+**Verifica, non indovinare**: cause, limiti dei servizi ed etichette dei pulsanti si controllano (codice, test, browser, documentazione, prova) prima di affermarli; se non si può, si dice «non verificato» e si chiede il dato che manca. Dettagli in `regole-app` › «Metodo».
+
 > **Percorsi**: `catalog/`, `docs/`, `.claude/skills/` sono nella radice di app-forge (`${CLAUDE_PLUGIN_ROOT}` se usi il plugin).
 
 Ricevi un'idea di app. Leggi `.claude/skills/regole-app/SKILL.md` (regole R00–R20), `docs/APP.md` e `catalog/apps.json`.
