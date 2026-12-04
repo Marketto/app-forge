@@ -35,6 +35,21 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 - **Richiamare una funzione da un'altra app** (R19): stesso dominio `marketto.github.io`, quindi un modulo pubblicato si può importare senza CORS (Kapibo usa il motore di Schiaccia PDF). Solo per moduli autonomi e stabili; altrimenti `porta-funzione`.
 - **Scelte estetiche e funzioni nuove**: prima la pagina di proposte (skill `proposte`: prima/dopo, varianti, sì/no con indicazioni, prompt di risposta), poi si implementa solo ciò che è scelto. Le spec restano in `docs/proposte/` come storia delle decisioni.
 
+## Servizi esterni: link pronti (R20)
+Quando l'app ha bisogno di qualcosa creato su un servizio esterno, il proprietario deve solo **aprire un link, premere un pulsante e incollare in un posto**. Regole:
+- **Link già compilati** al posto delle istruzioni «vai su… scegli… togli…». Si costruiscono nel codice (`encodeURIComponent(JSON.stringify(…))`) e si scrivono nella guida dell'app (`docs/<SERVIZIO>.md`).
+- **Permessi minimi** e nessuna scelta da fare: i modelli generici (es. «Edit Cloudflare Workers») includono regole di Zona che senza un dominio bloccano il modulo.
+- **Un solo secret**: tutto quello che si può ricavare dal token (ID account, sottodominio, indirizzo) lo trova il workflow; a fine pubblicazione il workflow ripubblica il sito (`gh workflow run pages.yml`, permesso `actions: write`), che inserisce da solo l'indirizzo.
+- Un passo alla volta, con il nome esatto dei pulsanti. Mai segreti in chat, e si avvisa di non mandare screenshot dove il token si legge (se succede: rigenerarlo).
+
+| Cosa | Link / come |
+|---|---|
+| Token Cloudflare per pubblicare un Worker (`workers.dev`, senza dominio) | `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=<id-app>` → *Continua al riepilogo* → *Crea token*. Account Settings Read serve a ricavare l'ID account. Chiavi dei permessi: [API token template URLs](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/) |
+| Account e indirizzo del Worker dal solo token | Sumi Note `tools/cf-worker.mjs` (`/accounts` → `/accounts/<id>/workers/subdomain` → `https://<nome>.<sottodominio>.workers.dev`), usato da `worker.yml` e `pages.yml` |
+| Secret / variabile del repo | `https://github.com/Marketto/<repo>/settings/secrets/actions/new` · `https://github.com/Marketto/<repo>/settings/variables/actions/new` |
+| Dropbox (app key) | `https://www.dropbox.com/developers/apps/create` (poi *Permissions* e *Redirect URI*: indicare i valori esatti da copiare) |
+| Google (client OAuth, chiave API) | `https://console.cloud.google.com/apis/credentials/oauthclient?project=<progetto>` · `https://console.cloud.google.com/apis/credentials?project=<progetto>` · abilitare un'API: `https://console.cloud.google.com/apis/library/<api>.googleapis.com?project=<progetto>` |
+
 ## Lavoro con gli agenti
 - `AGENTS.md` (letto da tutti gli agenti; `CLAUDE.md` lo importa con `@AGENTS.md`): breve, con router richiesta → skill → agente → modello/effort.
 - Modelli economici per i lavori ripetitivi (haiku: test, rilascio), opus solo per architettura, revisione e logica difficile.
