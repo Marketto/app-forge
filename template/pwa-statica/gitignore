@@ -18,3 +18,5 @@ config.local.js
 *.p12
 *.pem
 key.properties
+*.key
+*.pfx

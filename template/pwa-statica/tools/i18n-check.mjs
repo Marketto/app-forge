@@ -1,7 +1,8 @@
 // R08: ogni lingua in locales/ ha le stesse chiavi e gli stessi segnaposto {…} di en.json.
 //   node tools/i18n-check.mjs          struttura delle lingue presenti
 //   node tools/i18n-check.mjs --tutte  in più: devono esserci tutte le lingue di LINGUE (js/i18n.js)
-//   node tools/i18n-check.mjs --todo   stampa ciò che manca (chiavi nuove, lingue intere) come patch per tools/i18n-merge.mjs,
+//   node tools/i18n-check.mjs --todo   stampa ciò che manca come patch per tools/i18n-merge.mjs; le lingue assenti sono in
+//                                      "_tutte" (codici) con il testo inglese una volta in "_en": tradotte, vanno come { "de": {…} },
 //                                      con il testo inglese da tradurre; i testi inglesi CAMBIATI si trovano con git diff locales/en.json
 import fs from "node:fs";
 import { LINGUE } from "../js/i18n.js";
@@ -32,7 +33,9 @@ if (process.argv.includes("--todo")) {
     for (const k of Object.keys(ref)) if (!(k in d) || ph(d[k]) !== ph(ref[k])) (todo[code] ||= {})[k] = ref[k];
   }
   // Le lingue che mancano del tutto: tutte le chiavi in inglese (tools/i18n-merge.mjs crea i file).
-  for (const c of Object.keys(LINGUE).filter(c => !present.includes(c))) todo[c] = { ...ref };
+  // Lingue assenti: l'inglese una volta sola in "_en" e "_tutte" con i codici (niente 40 copie uguali, meno token).
+  const absent = Object.keys(LINGUE).filter(c => !present.includes(c));
+  if (absent.length) Object.assign(todo, { _tutte: absent, _en: ref });
   process.stdout.write(JSON.stringify(todo, null, 1) + "\n", () => process.exit(0)); // exit dopo lo svuotamento: l'output è grande
 } else {
 const missing = Object.keys(LINGUE).filter(c => !present.includes(c));

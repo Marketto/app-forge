@@ -3,6 +3,7 @@
 // Se qualcosa non va, il comando non parte (exit 2). Prudente: con git add nello stesso comando controlla tutti i file
 // (anche non aggiunti); push controlla l'albero di lavoro. Messaggi da -F -, --amend --no-edit e simili non si vedono qui:
 // li controlla l'hook git commit-msg (.githooks/, attivo dopo npm install), che resta la garanzia piena.
+// Non coperti qui: comandi dentro sh -c "…", eval, alias e script; anche per questi vale l'hook git.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -27,7 +28,7 @@ export function words(cmd, env = process.env) {
     cur += c;
   }
   push();
-  return out;
+  return out.map(w => w.replace(/^[({]+/, "")); // (cd x && git …) e { git …; }
 }
 
 /** Le chiamate a git del comando: { cwd, sub, args } con il sottocomando vero (non una parola qualsiasi). */

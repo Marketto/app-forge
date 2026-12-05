@@ -23,7 +23,7 @@ Specifiche di quest'app:
 | dati, architettura, sicurezza, funzione complessa | — | `architetto` | opus · high |
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
-| icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
+| icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` (plugin app-forge, o copiata nell'app con il cloud) | `ui-kawaii` | sonnet · medium |
 | testi, lingue | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
 | bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
 | «quel pulsante lì», indicare un punto | `segna-punto` | — | sonnet · low |

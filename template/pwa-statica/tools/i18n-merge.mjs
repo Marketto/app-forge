@@ -29,7 +29,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const en = mergeLang(read("en") || {}, patch.en || {}, {});
     write("en", en);
     let n = 0;
-    for (const [code, add] of Object.entries(patch)) if (code !== "en") { write(code, mergeLang(read(code) || {}, add, en)); n++; }
+    for (const [code, add] of Object.entries(patch)) if (code !== "en" && !code.startsWith("_") && add && typeof add === "object") { write(code, mergeLang(read(code) || {}, add, en)); n++; }
     console.log(`Patch applicata: en + ${n} lingue. Controllo: node tools/i18n-check.mjs`);
   } else { console.log("Uso: node tools/i18n-merge.mjs patch.json | --remove chiave…"); process.exit(1); }
 }

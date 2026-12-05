@@ -89,6 +89,9 @@ test("nuova-app: firme, sostegno, hook, comandi e mappa", async () => {
   const s = JSON.parse(fs.readFileSync(path.join(dest, ".claude/settings.json"), "utf8"));
   assert.ok(s.hooks.PreToolUse && s.hooks.PostToolUse);
   assert.ok(fs.existsSync(path.join(dest, ".claude/commands/funzione.md")));
+  assert.match(fs.readFileSync(path.join(dest, ".gitignore"), "utf8"), /node_modules/); // npm scarta i .gitignore: nel modello è «gitignore»
+  assert.ok(!fs.existsSync(path.join(dest, "gitignore")));
+  assert.ok(s.hooks.SessionStart);
   assert.ok(!fs.existsSync(path.join(dest, ".claude/agents/revisore-correttezza.md")));
   assert.equal(execFileSync("node", ["tools/mappa.mjs", "--check"], { cwd: dest, encoding: "utf8" }).trim(), "Mappa OK");
   assert.throws(() => execFileSync("node", ["tools/nuova-app.mjs", "--id", "y", "--nome", "Y", "--mascotte", "M", "--animale", "tapiro", "--colore", "#ffd6a5", "--firma", "boh", "--prova", "--dest", path.join(dir, "y")], { stdio: "pipe" }));
@@ -106,6 +109,7 @@ test("hook prima del commit: parole, sottocomando vero, cartella, messaggio e au
   assert.match(info.message, /^Fix\n\nCo-Authored-By/);
   assert.equal(info.author, "t@users.noreply.github.com");
   assert.deepEqual(gitCalls("git stash push && git log --grep commit", "/r").map(x => x.sub), ["stash", "log"]); // non sono commit né push
+  assert.equal(gitCalls("(cd sub && git commit -m x)", "/r")[0].cwd, "/r/sub");
 });
 
 test("privacy --staged: nomi con accenti e simboli letti, mai eseguiti", () => {
@@ -131,7 +135,7 @@ test("lingue --todo: lo stdout è una patch valida anche quando mancano chiavi",
   fs.writeFileSync(path.join(dir, "locales/it.json"), JSON.stringify(it));
   const todo = JSON.parse(execFileSync("node", ["tools/i18n-check.mjs", "--todo"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
   assert.equal(Object.keys(todo.it).join(), "ui.close");
-  assert.ok(todo.de && Object.keys(todo.de).length > 10, "lingue assenti con tutte le chiavi");
+  assert.ok(todo._tutte.includes("de") && Object.keys(todo._en).length > 10 && !todo.de, "lingue assenti: inglese una volta sola");
   fs.writeFileSync(path.join(dir, "p.json"), JSON.stringify({ it: { "ui.close": "Chiudi" } }));
   execFileSync("node", ["tools/i18n-merge.mjs", "p.json"], { cwd: dir, stdio: "pipe" });
   assert.equal(execFileSync("node", ["tools/i18n-check.mjs"], { cwd: dir, encoding: "utf8" }).trim(), "Traduzioni OK (2/42 lingue)");

@@ -70,7 +70,9 @@ function copy(src, dst) {
   }
 }
 fs.mkdirSync(dest, { recursive: true });
+// npm scarta i .gitignore quando impacchetta (npx github:…): nel modello si chiama «gitignore» e qui diventa .gitignore.
 copy(path.join(ROOT, "template/pwa-statica"), dest);
+if (fs.existsSync(path.join(dest, "gitignore"))) fs.renameSync(path.join(dest, "gitignore"), path.join(dest, ".gitignore"));
 
 // Scelte → js/config.js
 fs.writeFileSync(path.join(dest, "js/config.js"), `// Scelte fatte alla creazione dell'app (tools/nuova-app.mjs). Cambiale qui, non sparse nel codice.
@@ -112,6 +114,8 @@ fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
   },
   // Controlli automatici: dopo ogni modifica (lingue, legali, documenti, mappa) e prima di commit/push (dati sensibili, firme).
   hooks: {
+    // Gli hook git (.githooks/) valgono anche nelle sessioni senza npm install (es. cloud).
+    SessionStart: [{ matcher: "startup", hooks: [{ type: "command", command: "git config core.hooksPath .githooks 2>/dev/null || true" }] }],
     PostToolUse: [{ matcher: "Edit|Write", hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR/tools/hooks/after-edit.mjs"' }] }],
     PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR/tools/hooks/before-commit.mjs"' }] }],
   },
@@ -134,6 +138,7 @@ if (!opt.prova) {
 
 console.log(`Creata in ${dest}${opt.prova ? "" : " e aggiunta al catalogo (stato: in sviluppo)"}.
 Prossimi passi:
-  cd ${path.relative(process.cwd(), dest) || "."} && git init -b main && npm install && npm run icons && npm test   (npm install attiva anche i controlli git in .githooks/)
+  cd ${path.relative(process.cwd(), dest) || "."} && git init -b main && npm install && npm run icons && npm test   (npm install attiva anche i controlli git in .githooks/)${opt.firma ? `
+  git config user.name ${cat.autore} && git config user.email ${cat.autore}@users.noreply.github.com   (regola sulle firme: autore e committer noreply)` : ""}
   git remote add origin https://github.com/${cat.autore}/${opt.id}.git && git add -A && git commit -m "Prima versione" && git push -u origin main
   Su GitHub: Settings → Pages → Source: GitHub Actions.`);

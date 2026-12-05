@@ -16,7 +16,7 @@ export function checkCommit({ email = "", committer = "", message = "" }, policy
   if (!policy) return [];
   const out = [];
   if (policy.autore === "noreply" && !NOREPLY.test(email.trim())) out.push(`Autore ${email || "(nessuna email)"} non ammesso: usa l'indirizzo …@users.noreply.github.com (git config user.email).`);
-  if (policy.autore === "noreply" && committer && !NOREPLY.test(committer.trim())) out.push(`Committer ${committer} non ammesso: anche lui finisce nel repo pubblico; usa …@users.noreply.github.com.`);
+  if (policy.autore === "noreply" && committer && !NOREPLY.test(committer.trim())) out.push(`Committer ${committer} non ammesso: anche lui finisce nel repo pubblico; usa git config user.email <utente>@users.noreply.github.com (e user.name).`);
   const co = /^co-authored-by\s*:/im.test(message), ab = /^assisted-by\s*:/im.test(message);
   if (policy.firme === "nessuna" && (co || ab)) out.push("Righe Co-Authored-By / Assisted-by non ammesse in questo repo: toglile dal messaggio.");
   if (policy.firme === "assisted-by" && co) out.push("Riga Co-Authored-By non ammessa: qui si usa solo Assisted-by.");
