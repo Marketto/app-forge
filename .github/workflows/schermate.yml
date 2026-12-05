@@ -1,6 +1,9 @@
 name: Aggiorna icone e schermate
 on:
-  schedule: [{ cron: "17 5 * * 1" }]   # ogni lunedì
+  schedule: [{ cron: "17 5 * * 1" }]   # ogni lunedì: tutte le app
+  push:                                  # app aggiunta al catalogo: solo quelle senza icona o schermata
+    branches: [main]
+    paths: [catalog/apps.json]
   workflow_dispatch:
     inputs:
       app: { description: "id dell'app (vuoto = tutte)", required: false }
@@ -14,8 +17,9 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci || npm install
       - run: npx playwright install --with-deps chromium
-      - run: node tools/screenshots.mjs $APP
-        env: { APP: "${{ inputs.app }}" }
+      - run: |
+          if [ "$EVENT" = push ]; then node tools/screenshots.mjs --mancanti; else node tools/screenshots.mjs $APP; fi
+        env: { APP: "${{ inputs.app }}", EVENT: "${{ github.event_name }}" }
       - name: Commit se cambiate e ripubblica il catalogo
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }

@@ -16,6 +16,6 @@ Facoltativi: `iconaManuale: true` (icona messa a mano in `site/icons/`, es. app 
 2. `npm run schermate -- <id>` → `site/icons/<id>.png` (dal manifest dell'app) e `site/screenshots/<id>.jpg` (1280×800).
    Guarda la schermata: se c'è ancora un dialogo, aggiungi i `passi` e ripeti.
 3. `npm test`, poi commit e push: `pages.yml` pubblica il catalogo.
-Le schermate si aggiornano anche da sole ogni lunedì (`schermate.yml`).
+Si aggiornano anche da sole (`schermate.yml`): quando cambia `catalog/apps.json` solo le app senza icona o schermata (`--mancanti`), ogni lunedì tutte. Se non puoi lanciare il passo 2 (niente browser o rete), basta il push: ci pensa il workflow in pochi minuti.
 
 La pagina ha la mascotte di app-forge, **Forgino il leone** (fonte unica `site/mascot.mjs`: pagina e favicon), la versione presa da `.claude-plugin/plugin.json`, Condividi e la striscia «Cos'è app-forge» con le modalità d'uso (array `MODI` in `tools/build-catalog.mjs`). Cambi visibili: prima la skill `proposte`.

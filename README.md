@@ -7,7 +7,7 @@ Fabbrica agentica delle app di Marketto: crea app nuove, migliora quelle esisten
 ## Cosa c'è
 - **Agenti e skill** (`AGENTS.md`, `.claude/`): anche come plugin di Claude Code, server MCP e riga di comando per creare nuove app con le regole delle app già fatte: regole R00–R20: mascotte kawaii animata, icone in font, installabile, 42 lingue, temi chiaro/scuro/alto contrasto/daltonici, wizard, privacy con scarico di responsabilità, statistiche anonime.
 - **Modello di app** (`template/pwa-statica`): PWA senza build che rispetta già le regole; `pages.yml` non pubblica senza 42 lingue e testi legali adattati.
-- **Catalogo** (`catalog/apps.json` → `_site/`): generato a ogni push; icone e schermate si aggiornano da sole ogni lunedì.
+- **Catalogo** (`catalog/apps.json` → `_site/`): generato a ogni push; icone e schermate si generano da sole per le app nuove e si aggiornano tutte ogni lunedì.
 
 ## Modi d'uso
 Guida completa: [`docs/MODALITA.md`](docs/MODALITA.md).

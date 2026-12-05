@@ -16,6 +16,9 @@ const args = process.argv.slice(2);
 const only = args.filter(a => !a.startsWith("--"));
 const doIcons = !args.includes("--solo-schermate");
 const doShots = !args.includes("--solo-icone");
+// --mancanti: solo le app senza icona o schermata (appena aggiunte al catalogo).
+const missing = a => !fs.existsSync(path.join(ROOT, "site/icons", `${a.id}.png`)) || !fs.existsSync(path.join(ROOT, "site/screenshots", `${a.id}.jpg`));
+const pick = a => (!only.length || only.includes(a.id)) && (!args.includes("--mancanti") || missing(a));
 
 // Pulsanti dei benvenuti/consensi più comuni nelle app (se un'app non ha "passi" propri).
 const GENERIC = /^\s*(Accetto.*|Iniziamo.*|Inizia.*|Salta.*|Cominciamo|Avanti.*|Chiudi|Fine|Ho capito.*|Più tardi|Non ora|No,? grazie|Rifiuta.*)\s*$/i;
@@ -84,7 +87,7 @@ async function shot(browser, app) {
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 let bad = 0;
-for (const app of apps.filter(a => !only.length || only.includes(a.id))) {
+for (const app of apps.filter(pick)) {
   if (app.stato === "nascosta") continue;
   const out = [];
   try { if (doIcons && !app.iconaManuale) out.push(await icon(browser, app)); } catch (e) { bad++; out.push("icona KO: " + e.message.split("\n")[0]); }

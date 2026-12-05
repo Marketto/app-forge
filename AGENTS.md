@@ -58,7 +58,7 @@ tools/cli.mjs            riga di comando (npx github:Marketto/app-forge …)
 tools/mcp-server.mjs     server MCP (strumenti per qualsiasi client)
 template/pwa-statica/    modello di app che rispetta R00–R20 (temi, wizard, legale, statistiche, font di icone, audit UI)
 docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MODALITA (tutti i modi d'uso)
-.github/workflows/       pages.yml (catalogo), schermate.yml (ogni lunedì)
+.github/workflows/       pages.yml (catalogo), schermate.yml (app nuove subito, tutte ogni lunedì)
 .claude-plugin/          plugin e marketplace di Claude Code
 ```
 
@@ -67,7 +67,7 @@ docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MOD
 npm test                                   # test degli strumenti + build catalogo + privacy
 npm run catalogo                           # rigenera _site/
 npm run serve                              # catalogo su http://localhost:8080
-npm run schermate [-- <id>]                # icone e schermate dalle app online
+npm run schermate [-- <id> | --mancanti]   # icone e schermate dalle app online
 node tools/controlla-app.mjs ../<app>      # cosa manca a un'app esistente
 node tools/attiva-plugin.mjs ../<app>      # attiva il plugin in quel repo
 node tools/proposte.mjs <spec.json> --app ../<app>   # pagina delle proposte da scegliere (R00)
