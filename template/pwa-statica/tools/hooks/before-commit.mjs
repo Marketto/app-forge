@@ -74,7 +74,9 @@ const run = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8", st
 const ident = (v, cwd, conf, vars = {}) => {
   const k = v.replace("_IDENT", "_EMAIL");
   if (vars[k] || process.env[k]) return vars[k] || process.env[k];
-  try { return /<([^>]*)>/.exec(execFileSync("git", [...conf.flatMap(c => ["-c", c]), "var", v], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, ...vars } }))?.[1] || ""; } catch { return ""; }
+  const g = args => execFileSync("git", [...conf.flatMap(c => ["-c", c]), ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, ...vars } });
+  try { return /<([^>]*)>/.exec(g(["var", v]))?.[1] || ""; }
+  catch { try { return g(["config", "user.email"]).trim(); } catch { return ""; } } // git var fallisce se manca user.name
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

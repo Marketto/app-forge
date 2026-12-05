@@ -31,7 +31,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf("--message");
   const message = i > 0 ? fs.readFileSync(process.argv[i + 1], "utf8") : "";
   // Identità come le vede git in questo commit (--author, -c user.email, variabili GIT_*).
-  const ident = v => { try { return /<([^>]*)>/.exec(execFileSync("git", ["var", v], { encoding: "utf8" }))?.[1] || ""; } catch { return ""; } };
+  const ident = v => {
+    try { return /<([^>]*)>/.exec(execFileSync("git", ["var", v], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))?.[1] || ""; }
+    catch { try { return execFileSync("git", ["config", "user.email"], { encoding: "utf8" }).trim(); } catch { return ""; } }
+  };
   const email = process.env.GIT_AUTHOR_EMAIL || ident("GIT_AUTHOR_IDENT");
   const committer = process.env.GIT_COMMITTER_EMAIL || ident("GIT_COMMITTER_IDENT");
   const bad = checkCommit({ email, committer, message }, readPolicy());

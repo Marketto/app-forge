@@ -150,6 +150,7 @@ test("hook prima del commit, come lo lancia Claude Code: segreto in stage, coman
   fs.writeFileSync(path.join(dir, "tools/commit-policy.json"), JSON.stringify({ autore: "noreply", firme: "nessuna" }));
   execFileSync("git", ["init", "-q"], { cwd: dir });
   execFileSync("git", ["config", "user.email", "M@users.noreply.github.com"], { cwd: dir });
+  execFileSync("git", ["config", "user.name", "M"], { cwd: dir });
   const call = (command, cwd = dir, env = {}) => { try { execFileSync("node", [hook], { input: JSON.stringify({ cwd, tool_input: { command } }), stdio: "pipe", env: { ...process.env, ...env } }); return 0; } catch (e) { return e.status; } };
   assert.equal(call("git add -A && git commit -m ok"), 0);
   fs.writeFileSync(path.join(dir, "leak.txt"), "k=" + "sk-ant-" + "a".repeat(30));
