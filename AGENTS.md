@@ -10,6 +10,8 @@ Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in 
 
 ## Regole (R00–R20)
 **Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
+**Solo lettura**: se la richiesta dice «solo lettura», «solo elenco», «non modificare», niente scritture nel repo (nemmeno documenti); il risultato va solo nel messaggio.
+**Prima di rifare una scelta o indagare un problema**: `docs/decisioni/` e `docs/CASISTICA.md`.
 **Fonte unica: `.claude/skills/regole-app/SKILL.md`. Leggila sempre prima di creare, modificare o verificare un'app.** Dettagli ed esempi in `docs/CONVENZIONI.md`.
 In breve:
 - **Chiedi prima di costruire** (domande a scelta): mascotte sì/no e quale (R01), musica sì/no (R16), salvataggio cloud se ha senso (R18).
@@ -30,14 +32,20 @@ In breve:
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` (pagina prima/dopo da scegliere) | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
 | icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
-| testi, traduzioni, nuova lingua | `traduzioni` | `traduttore` | sonnet · low |
+| testi, traduzioni, nuova lingua | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
+| bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
+| schermata con un problema («guarda qui») | `dottore-app` | `ui-kawaii` se è grafica | sonnet · medium |
+| «quel pulsante lì», indicare un punto sull'immagine | `segna-punto` | — | sonnet · low |
+| privacy, condizioni o testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` | opus · high |
+| app su Android / Play Store (solo se chiesto) | `android` | `rilascio` | sonnet · medium |
+| lavoro lungo con molte attività | `avanzamento` | — | — |
 | test, «funziona?», controllo prima del push | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione, deploy | `rilascio` | `rilascio` | haiku · low |
 | aggiungere/aggiornare un'app nel catalogo, schermate | `catalogo` | — | haiku · low |
-| revisione del progetto, «controlla che sia tutto coerente» | `revisione` | `revisore` (2 giri) | opus · high |
+| revisione del progetto, «controlla che sia tutto coerente» | `revisione` | `revisore` + `revisore-correttezza` in parallelo (2 giri) | opus · high |
 | richiesta ambigua o su più aree | — | `router` | haiku · low |
 
-Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`.
+Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`, comandi rapidi (`/funzione`, `/traduci`, `/verifica`, `/bug`) in `.claude/commands/`.
 **Agenti diversi da Claude Code**: le skill e gli agenti sono normali file Markdown. Quando la tabella indica una skill, leggi quel file e seguilo; quando indica un agente, segui le istruzioni del suo file (ignora i campi `model`/`effort`).
 Una riga di modifica o un controllo noto: fallo direttamente, senza agenti.
 
@@ -52,12 +60,16 @@ tools/privacy-check.mjs  blocca dati sensibili
 tools/controlla-app.mjs  controllo veloce di un'app rispetto a R00–R20
 tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
 tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
+tools/segna.mjs          pagina per indicare un punto disegnando su un'immagine (skill segna-punto)
+tools/docs-check.mjs     percorsi sbagliati nei documenti per gli agenti (in npm test; eccezioni in tools/docs-check.ignore)
 tools/icona-cloud.mjs    icona per registrare un'app presso un servizio cloud (varianti di colore, poi quella scelta)
 tools/box-icon.mjs       disegno dell'icona cloud e colori proposti (funzioni pure)
 tools/cli.mjs            riga di comando (npx github:Marketto/app-forge …)
 tools/mcp-server.mjs     server MCP (strumenti per qualsiasi client)
-template/pwa-statica/    modello di app che rispetta R00–R20 (temi, wizard, legale, statistiche, font di icone, audit UI)
-docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MODALITA (tutti i modi d'uso)
+template/pwa-statica/    modello di app che rispetta R00–R20 (temi, wizard, legale, statistiche, font di icone, audit UI,
+                         hook automatici, mappa del codice, audio misurato, tag automatici)
+docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MODALITA (tutti i modi d'uso),
+                         CASISTICA (problemi già risolti), COMPLETATE (fatto e perché), decisioni/ (scelte durature)
 .github/workflows/       pages.yml (catalogo), schermate.yml (app nuove subito, tutte ogni lunedì)
 .claude-plugin/          plugin e marketplace di Claude Code
 ```

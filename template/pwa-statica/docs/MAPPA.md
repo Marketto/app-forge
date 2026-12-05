@@ -1,0 +1,56 @@
+# Mappa del codice
+
+Generata da `node tools/mappa.mjs`: non modificarla a mano. Per risparmiare token: parti da qui,
+poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`, `icons/`,
+`fonts/`, `css/icons.css` né le lingue diverse da `it.json` ed `en.json`.
+
+| File | Cosa fa | Esporta |
+|---|---|---|
+| `index.html` |  |  |
+| `sw.js` | R06: cache offline. VERSION viene sostituita da pages.yml con APP_VERSION: nuova versione = nuova cache. |  |
+| `manifest.webmanifest` |  |  |
+| `js/app.js` | Avvio dell'app: lingue, tema, mascotte, consenso, wizard, strumenti. La logica vive in js/logic/. |  |
+| `js/background.js` | R17: lavoro in secondo piano (tecnica di Schiaccia PDF, `sfondo.js`, R-APP-05…08 e 23). | `ios`, `humWav`, `enabled`, `state`, `ask`, `begin`, `update`, `end`, `active` |
+| `js/config.js` | Scelte fatte alla creazione dell'app (tools/nuova-app.mjs le riscrive). Cambiale qui, non sparse nel codice. | `CONFIG` |
+| `js/i18n.js` | R08: ogni testo visibile passa da t("chiave"). Testi in locales/<sigla>.json, riserva: en. | `LINGUE`, `lang`, `setLang`, `chooseLang`, `t`, `apply`, `preferred` |
+| `js/install.js` | R05: pulsante «Installa» quando il browser lo permette; su iPhone/iPad spiega come aggiungere alla Home. | `setupInstall` |
+| `js/legal.js` | R14: privacy e condizioni d'uso da accettare al primo avvio e a ogni nuova versione del testo (POLICY_VERSION). | `POLICY_VERSION`, `accepted`, `gate`, `showLegal` |
+| `js/logic/backup.js` | R18: esporta e importa i dati da file (copia di sicurezza, passaggio a un altro dispositivo). Logica pura. | `makeBackup`, `readBackup` |
+| `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
+| `js/mascot-live.js` | R01–R02: mascotte viva e interattiva. Respira e galleggia, sbatte le ciglia, muove le parti secondarie (CSS, classe m-sway), | `mountMascot` |
+| `js/mascot.js` | R01: __MASCOTTE__ (__ANIMALE__). UNICA fonte della mascotte: la usano la pagina (js/mascot-live.js) e tools/icons.mjs. | `COLORS`, `tint`, `mascotSVG` |
+| `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `setMusic` |
+| `js/share.js` | R07: pulsante Condividi con icona standard. Condivisione di sistema, altrimenti copia il link. | `share` |
+| `js/store.js` | Dati solo sul dispositivo. Per molti dati passa a IndexedDB (vedi Ottoteca). | `load`, `save` |
+| `js/theme.js` | R10: temi auto (segue il sistema), chiaro, scuro, alto contrasto, daltonici. | `THEMES`, `systemTheme`, `getTheme`, `setTheme` |
+| `js/tour.js` | R13: wizard. Al primo avvio tutti i passi, dopo un aggiornamento solo quelli nuovi (v = versione di arrivo). | `STEPS`, `cmp`, `pick`, `place`, `topBars`, `seen`, `markSeen`, `runTour` |
+| `js/ui.js` | Piccoli aiuti di interfaccia condivisi. | `toast`, `esc`, `reducedMotion` |
+| `js/update.js` | R06: aggiornamenti automatici. Controlla al rientro nell'app e ogni ora; la nuova versione si attiva da sola | `setupUpdates` |
+| `js/usage.js` | R15: statistiche d'uso anonime con GoatCounter (senza cookie, nessun identificativo). | `available`, `consent`, `enabled`, `setConsent`, `track` |
+| `js/version.js` | Unica fonte della versione. pages.yml la copia nel nome della cache del service worker. | `APP_VERSION` |
+| `js/work.js` | R17: lavoro in background. Le elaborazioni pesanti girano in un Web Worker (l'interfaccia non si blocca) e, | `runInWorker`, `busy` |
+| `tools/audio-check.mjs` | R16: volume di musica ed effetti misurato (LUFS) e uniforme tra le app. Serve Chrome (Playwright). |  |
+| `tools/build-font.mjs` | Font di icone "app-icons" da tools/icons/icons.mjs (metodo di Kapibo: tratti → contorni pieni con potrace). |  |
+| `tools/colors.mjs` | Colori: contrasto WCAG e sfondo dell'icona che esalta la mascotte (R04). Funzioni pure, testate. | `hex2rgb`, `contrast`, `iconBackground` |
+| `tools/commit-policy.mjs` | R20, regola sulle firme dei commit (scelta alla creazione: tools/commit-policy.json; senza file nessun controllo). | `NOREPLY`, `checkCommit`, `readPolicy` |
+| `tools/docs-check.mjs` | I percorsi scritti tra apici inversi nei documenti per gli agenti devono esistere (file spostati o rinominati). | `candidates`, `checkDocs` |
+| `tools/hooks/after-edit.mjs` | Hook di Claude Code (PostToolUse su Edit/Write): dopo una modifica parte il controllo giusto, nella cartella |  |
+| `tools/hooks/before-commit.mjs` | Hook di Claude Code (PreToolUse su Bash): prima di git commit o git push controlla dati sensibili |  |
+| `tools/i18n-check.mjs` | R08: ogni lingua in locales/ ha le stesse chiavi e gli stessi segnaposto {…} di en.json. |  |
+| `tools/i18n-merge.mjs` | R08: testi in tutte le lingue con UNA patch, senza aprire 42 file. | `mergeLang` |
+| `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js) su uno sfondo pieno che ne esalta i colori. |  |
+| `tools/icons/icons.mjs` | Icone dell'interfaccia: SVG 24×24 a tratti tondi (stile morbido, kawaii). Simboli standard e riconoscibili. | `ICONS` |
+| `tools/legal-check.mjs` | R14: ogni lingua dell'app ha privacy e condizioni con la stessa struttura dell'inglese, lo scarico di |  |
+| `tools/loudness.mjs` | Volume percepito (LUFS integrato, ITU-R BS.1770-4: filtro K e soglie) e picco di un segnale. Funzioni pure, testate. | `lufs`, `peakDb`, `TARGET` |
+| `tools/mappa.mjs` | docs/MAPPA.md: file → cosa fa → funzioni esportate. Serve agli agenti per leggere solo ciò che serve | `describe`, `buildMap` |
+| `tools/privacy-check.mjs` | Blocca commit e pubblicazione se nei file finiscono dati sensibili (R20). Identico in app-forge e nel modello. | `MAX_BYTES`, `RULES`, `norm`, `hash`, `scanText` |
+| `tools/ui-audit.mjs` | R09–R11: controllo dell'interfaccia con Playwright + axe-core (WCAG 2.2 AA). |  |
+| `tests/background.test.mjs` |  |  |
+| `tests/backup.test.mjs` |  |  |
+| `tests/colors.test.mjs` |  |  |
+| `tests/i18n.test.mjs` |  |  |
+| `tests/items.test.mjs` |  |  |
+| `tests/loudness.test.mjs` |  |  |
+| `tests/sw.test.mjs` | R06: la cache offline elenca solo file che esistono (altrimenti l'installazione del service worker fallisce |  |
+| `tests/tour.test.mjs` | Al primo avvio della versione attuale compaiono tutti i passi veri. |  |
+| `tests/version.test.mjs` | La versione è scritta in più posti: devono coincidere, altrimenti i telefoni non ricevono l'aggiornamento (R06). |  |

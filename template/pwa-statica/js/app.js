@@ -52,6 +52,8 @@ function setupSettings() {
   $("#stats").checked = usage.consent() === true;
   $("#stats").onchange = e => usage.setConsent(e.target.checked);
   $("#settingsBtn").onclick = () => dlg.showModal();
+  // Link «sostieni il progetto» (scelto alla creazione, CONFIG.support): niente pubblicità, nessun dato inviato.
+  if (/^https:\/\//.test(CONFIG.support?.url || "")) Object.assign($("#supportLink"), { href: CONFIG.support.url, hidden: false });
   $("#tourAgain").onclick = () => { dlg.close(); tour(STEPS); };
   // R18: esporta/importa da file
   $("#exportBtn").onclick = () => {

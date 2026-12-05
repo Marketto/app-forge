@@ -19,6 +19,9 @@ Usa AskUserQuestion (o una lista numerata se non c'è). Non andare avanti senza 
 4. **Lavori lunghi (R17)**, solo se l'app elabora file o calcoli lunghi: «Continua anche con app nascosta o schermo spento (Android)» / «No».
 5. **Salvataggio dati (R18)**, solo se ha senso per l'app: «Solo sul dispositivo» / «+ Dropbox» / «+ Google Drive» / «+ provider personale (WebDAV)» (scelta multipla).
 6. **Statistiche anonime (R15)**: codice GoatCounter, oppure «dopo» (restano spente finché non c'è).
+7. **Firme dei commit (R20)**: «Vuoi una regola sulle firme dei commit?» → «Nessuna regola» / «Autore noreply, niente righe di co-autore» (`--firma noreply`) / «Autore noreply, solo Assisted-by» (`noreply-assisted`, es. progetti GPL) / «Autore noreply, Co-Authored-By ammessa» (`noreply-coautore`). Gli hook la fanno rispettare.
+8. **Sostegno**: «Niente» / «Link "Sostieni il progetto" (donazione)» (`--sostegno https://…`, chiedi l'indirizzo) / «Pubblicità» (non nel modello: diventa una voce in `docs/TODO.md` con consenso dedicato e privacy da aggiornare, R14–R15).
+Android/Play Store non si chiede: si fa solo se il proprietario lo chiede (skill `android`).
 
 ## 3. Repo
 Il proprietario crea su GitHub un repo **vuoto e pubblico** con l'id scelto (minuscole e trattini) e abilita Pages con «GitHub Actions» (Settings → Pages).
@@ -27,10 +30,11 @@ Il proprietario crea su GitHub un repo **vuoto e pubblico** con l'id scelto (min
 ```bash
 npm run nuova-app -- --id <id> --nome "<Nome>" --mascotte <Nome> --animale <animale> --colore "#rrggbb" \
   --categoria <Categoria> --descrizione "<una riga>" --dest ../<id> \
-  [--senza-mascotte] [--musica] [--background] [--sync dropbox,gdrive,webdav] [--goatcounter <codice>]
+  [--senza-mascotte] [--musica] [--background] [--sync dropbox,gdrive,webdav] [--goatcounter <codice>] \
+  [--firma noreply|noreply-assisted|noreply-coautore] [--sostegno https://…]
 ```
 Da un altro repo (plugin): `node ${CLAUDE_PLUGIN_ROOT}/tools/nuova-app.mjs … --dest .` (non tocca il catalogo: aggiornalo poi da app-forge con la skill `catalogo`).
-Il modello ha già: icone in font (R03), installazione (R05), offline e aggiornamenti (R06), versione e Condividi (R07), temi chiaro/scuro/alto contrasto/daltonici (R10), wizard (R13), consenso con scarico di responsabilità (R14), statistiche con consenso (R15), musica facoltativa (R16), Worker (R17), audit dell'interfaccia (R09–R11). Le scelte vanno in `js/config.js`.
+Il modello ha già: icone in font (R03), installazione (R05), offline e aggiornamenti (R06), versione e Condividi (R07), temi chiaro/scuro/alto contrasto/daltonici (R10), wizard (R13), consenso con scarico di responsabilità (R14), statistiche con consenso (R15), musica facoltativa con volume misurato (R16), Worker (R17), audit dell'interfaccia (R09–R11), hook automatici e controlli git (R20), mappa del codice, decisioni, casistica, licenze, comandi rapidi, tag automatici. Le scelte vanno in `js/config.js`.
 
 ## 5. Prima dei contenuti
 - Requisiti del piano in `docs/REQUISITI.md` (ogni cambio futuro parte da lì).

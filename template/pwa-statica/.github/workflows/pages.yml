@@ -32,3 +32,16 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v4
+  # Tag e release automatici: quando cambia la versione in js/version.js nasce vX.Y.Z con le novità del CHANGELOG.
+  tag:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(grep -oP 'APP_VERSION = "\K[^"]+' js/version.js)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then echo "v$V esiste già"; exit 0; fi
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          gh release create "v$V" --target "$GITHUB_SHA" --title "v$V" --notes-file notes.md

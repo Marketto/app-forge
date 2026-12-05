@@ -19,13 +19,14 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | R11 Responsive | `tools/ui-audit.mjs` (320–1920 px) | Turnotto |
 | R12 Semplice | una scheda, un'azione principale | Hari Hari Puzzle |
 | R13 Wizard | `js/tour.js` (focus che segue l'elemento a ogni fotogramma, barre fisse, scheda che non copre; novità per versione; controllo in `npm run ui`) | Kapibo `js/tour.js`, Lunibù `src/data/tour.js` |
-| R14 Privacy e condizioni | `js/legal.js`, `locales/legal/`, `tools/legal-check.mjs` | Kapibo `js/legal.js` |
+| R14 Privacy e condizioni | `js/legal.js`, `locales/legal/`, `tools/legal-check.mjs`; testi verificati con la skill `verifica-testi`; licenze di terzi in `docs/LICENZE.md` | Kapibo `js/legal.js`, Lunibù (verificatore indipendente), Tako Maker (licenze) |
 | R15 Statistiche anonime | `js/usage.js` (GoatCounter con consenso) | Hari Hari Puzzle `src/core/usage.js` |
-| R16 Musica | `js/music.js` (WebAudio, interruttore) | Hari Hari Puzzle `src/core/fx.js`, Lunibù `src/lib/audio/` |
+| R16 Musica | `js/music.js` (WebAudio, interruttore); volume: `tools/audio-check.mjs` + `tools/loudness.mjs` (`npm run audio`) | Hari Hari Puzzle `src/core/fx.js`, Lunibù `src/lib/audio/` (skill audio-loudness) |
 | R17 Background | `js/work.js` (Worker) + `js/background.js` (app nascosta/schermo spento: tono muto, riquadro del lettore, notifiche) | Schiaccia PDF `sfondo.js` (R-APP-05…08, 23); Kapibo lo richiama da `/pdf-tiny-tools/sfondo.js` |
 | R18 Dati e cloud | esporta/importa: `js/logic/backup.js`; cloud da portare; icona di registrazione, solo se richiesta: `npx github:Marketto/app-forge icona-cloud` (`tools/icona-cloud.mjs` + `tools/box-icon.mjs`; nelle app non si copia niente) | Kapibo `js/sync/` (Dropbox, Google Drive), Mochi Spesa `js/dropbox.js` e `branding/app-icon-iso.svg`, Tako Maker `backup-icon.svg` |
-| R19 Codice | `js/logic/` + `tests/` | Hari `*-logic.js`, Printopus `src/core` |
-| R20 Repo e consegna | `tools/privacy-check.mjs`, `pages.yml` | tutte |
+| R19 Codice | `js/logic/` + `tests/`, oracolo nei test della logica | Hari `*-logic.js` (oracolo indipendente), Printopus `src/core` |
+| R20 Repo e consegna | `tools/privacy-check.mjs` (anche `--staged`, termini protetti), `tools/hooks/`, `.githooks/`, `tools/commit-policy.mjs`, `tests/version.test.mjs`, `pages.yml` (tag automatici) | tutte; Lunibù (hook), graphic-adventure-remasterer (guardia), Hari (versioni), Schiaccia PDF (tag) |
+| Documenti di lavoro | `docs/MAPPA.md` (`tools/mappa.mjs`), `docs/decisioni/`, `docs/CASISTICA.md`, `docs/COMPLETATE.md`, `tools/docs-check.mjs`, `tools/i18n-merge.mjs` | Kapibo (mappa), Hoppy (decisioni, documenti verificati), AvocadoBook (casistica), Tako Maker (completate), Turnotto (patch delle lingue) |
 
 ## Note pratiche
 - **Percorsi relativi**: l'app vive sotto `/<repo>/` su GitHub Pages.

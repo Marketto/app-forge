@@ -1,0 +1,17 @@
+# Casistica dei problemi già risolti
+
+Si legge **prima** di indagare (skill `indaga-bug`, `dottore-app`); si aggiorna **dopo** ogni correzione che può ripetersi.
+Formato: sintomo → causa → rimedio → dove.
+
+| Sintomo | Causa | Rimedio | Dove |
+|---|---|---|---|
+| Riquadro del wizard sfalsato rispetto all'elemento | posizione calcolata una volta sola, durante lo scorrimento o prima che comparisse un elemento sopra | il riquadro segue l'elemento a ogni fotogramma finché il passo è aperto; niente transizioni sulla posizione | `template/pwa-statica/js/tour.js` (`place`, `topBars`), controllo `wizardCheck` in `ui-audit` |
+| Elemento del wizard tagliato sotto una barra fissa | le barre fisse in alto non erano considerate | `topBars()` misura le barre fisse e ignora quella che contiene l'elemento | `template/pwa-statica/js/tour.js` |
+| Icona di un'app tagliata nel catalogo | icona presa da una schermata | icona scaricata dal manifest e ridimensionata | `tools/screenshots.mjs` |
+| App nel catalogo con il leone al posto della sua icona | app aggiunta senza generare icona e schermata | `npm run schermate -- <id>`; il workflow lo fa da solo per le app nuove (`--mancanti`) | `.github/workflows/schermate.yml` |
+| Due app sullo stesso dominio si cancellano la cache a vicenda | nome della cache uguale | nome cache `<id>@versione` (la «@» non può stare in un id) | `template/pwa-statica/sw.js` |
+| L'app si ricarica da sola al primo avvio | il service worker nuovo prendeva il controllo e scattava il ricaricamento anche alla prima installazione | ricaricare solo se c'era già un service worker | `template/pwa-statica/js/update.js` |
+| Il consenso si poteva saltare | il dialogo si chiudeva con Esc | dialogo di consenso che non si chiude senza scelta | `template/pwa-statica/js/legal.js` |
+| Telefoni che non ricevono l'aggiornamento | versione diversa tra file | versione unica in `js/version.js`, test che confronta tutti i posti | `template/pwa-statica/tests/version.test.mjs` |
+| Agente che si perde dopo una rinomina | percorsi vecchi nei documenti | `tools/docs-check.mjs` in `npm test` | `tools/docs-check.mjs` |
+| Simbolo grigio chiaro invisibile sull'adesivo | SVG scaricato con `fill` sulla radice | colori del simbolo portati al colore del tratto | `tools/box-icon.mjs` (`symbol24`) |

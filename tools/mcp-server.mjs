@@ -10,6 +10,8 @@ import { controlla } from "./controlla-app.mjs";
 import { attivaPlugin } from "./attiva-plugin.mjs";
 import { creaPagina, stiliApp, incorporaImmagini } from "./proposte.mjs";
 import { iconaCloud } from "./icona-cloud.mjs";
+import { creaSegna } from "./segna.mjs";
+import { checkDocs } from "./docs-check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -104,6 +106,28 @@ TOOLS.push(
     description: "Controllo veloce di un'app rispetto alle regole R00–R20. Per ogni controllo ok: true (fatto), false (manca), null (da verificare a mano), \"na\" (non serve per quest'app).",
     inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" } } },
     run: a => JSON.stringify(controlla(a.cartella), null, 2),
+  },
+  {
+    name: "segna",
+    description: "Skill segna-punto: pagina HTML per far indicare al proprietario un punto disegnando su un'immagine (telefono o PC). Genera da sola un prompt con le zone in % da incollare.",
+    inputSchema: { type: "object", required: ["immagine", "dest"], properties: {
+      immagine: { type: "string", description: "percorso assoluto dell'immagine (png, jpg, webp)" },
+      dest: { type: "string", description: "percorso assoluto della pagina da scrivere (.html)" },
+      domanda: { type: "string", description: "cosa chiedere di indicare (facoltativo)" },
+    } },
+    run: a => {
+      for (const k of ["immagine", "dest"]) if (!path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
+      const ext = path.extname(a.immagine).slice(1).toLowerCase(), mime = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" }[ext];
+      if (!mime || !fs.existsSync(a.immagine)) throw new Error("immagine: serve un file png, jpg o webp esistente");
+      fs.writeFileSync(a.dest, creaSegna({ img: `data:${mime};base64,${fs.readFileSync(a.immagine).toString("base64")}`, name: path.basename(a.immagine), domanda: a.domanda || "" }));
+      return `Pagina scritta: ${a.dest}. Pubblicala o aprila: i segni diventano un prompt da incollare.`;
+    },
+  },
+  {
+    name: "controlla_documenti",
+    description: "Percorsi scritti tra apici inversi nei documenti per gli agenti (AGENTS.md, CLAUDE.md, docs/) che non esistono più.",
+    inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo" } } },
+    run: a => { const b = checkDocs(a.cartella); return b.length ? b.join("\n") : "Documenti OK"; },
   },
   {
     name: "icona_cloud",

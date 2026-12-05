@@ -1,0 +1,17 @@
+# Percorsi di altre app citati come esempio (docs/APP.md, docs/CONVENZIONI.md, skill)
+tools/check-i18n.mjs
+tools/build-icons.py
+tools/mascot/takotta.py
+tools/mascot/branding/
+tools/mascot/branding/backup-icon.svg
+tools/cf-worker.mjs
+# File che l'app crea quando serve
+docs/CLOUD.md
+tools/mascot.mjs
+js/sync/
+js/dropbox.js
+# Generato da npm run icons nelle app
+icons/icon.svg
+docs/ANDROID.md
+tools/commit-policy.json
+docs/decisioni/NNNN-titolo.md

@@ -3,9 +3,11 @@
 //   --colore "#ffd6a5" --categoria Casa --descrizione "Note veloci offline." [--dest ../volpe-note] [--prova]
 // --prova: crea i file ma non tocca catalog/apps.json (automatico fuori dal repo app-forge).
 // Scelte (R01, R16, R17, R18, R15): --senza-mascotte  --musica  --background  --sync dropbox,gdrive,webdav  --goatcounter <codice>
+// Facoltative, da chiedere: --firma noreply|noreply-assisted|noreply-coautore (regola sulle firme dei commit, R20)
+//                           --sostegno https://… (link «Sostieni il progetto»)
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -18,7 +20,7 @@ for (let i = 0; i < argv.length; i++) {
 
 const noMascot = !!opt["senza-mascotte"];
 if (noMascot) { opt.mascotte ||= opt.nome; opt.animale ||= "—"; }
-for (const k of ["sync", "goatcounter", "nome", "mascotte", "animale", "colore", "descrizione", "categoria", "dest", "id"]) {
+for (const k of ["sync", "goatcounter", "firma", "sostegno", "nome", "mascotte", "animale", "colore", "descrizione", "categoria", "dest", "id"]) {
   if (opt[k] === true) { console.error(`--${k}: manca il valore`); process.exit(1); }
 }
 // I testi finiscono in JSON, HTML e nelle frasi di t() (dove «|» separa le varianti): niente caratteri che li rompono.
@@ -45,6 +47,9 @@ if (!inForge && !opt.catalogo) opt.prova = true; // copia del plugin o di npx: i
 const sync = typeof opt.sync === "string" ? opt.sync.split(",").map(x => x.trim()).filter(Boolean) : [];
 const bad = sync.filter(x => !["dropbox", "gdrive", "webdav"].includes(x));
 if (bad.length) { console.error(`--sync: valori ammessi dropbox, gdrive, webdav (non ${bad.join(", ")})`); process.exit(1); }
+const FIRME = { noreply: "nessuna", "noreply-assisted": "assisted-by", "noreply-coautore": "co-autore" };
+if (opt.firma !== undefined && !FIRME[opt.firma]) { console.error(`--firma: ${Object.keys(FIRME).join(", ")}`); process.exit(1); }
+if (opt.sostegno !== undefined && !/^https:\/\/\S+$/.test(String(opt.sostegno))) { console.error("--sostegno: un indirizzo https://…"); process.exit(1); }
 if (opt.goatcounter !== undefined && !/^[a-z0-9-]+$/.test(String(opt.goatcounter))) { console.error("--goatcounter: solo minuscole, numeri e trattini (il codice del sito GoatCounter)"); process.exit(1); }
 const dest = path.resolve(opt.dest || (inForge ? path.join(ROOT, "..", opt.id) : opt.id));
 if (fs.existsSync(dest) && fs.readdirSync(dest).filter(f => f !== ".git").length) { console.error(`${dest} non è vuota.`); process.exit(1); }
@@ -61,7 +66,7 @@ function copy(src, dst) {
     const s = path.join(src, e.name), d = path.join(dst, e.name);
     if (e.isDirectory()) { fs.mkdirSync(d, { recursive: true }); copy(s, d); }
     else if (/\.(png|jpe?g|webp|woff2?|ico)$/i.test(e.name)) fs.copyFileSync(s, d);
-    else fs.writeFileSync(d, fill(fs.readFileSync(s, "utf8")));
+    else fs.writeFileSync(d, fill(fs.readFileSync(s, "utf8")), { mode: fs.statSync(s).mode }); // i hook git restano eseguibili
   }
 }
 fs.mkdirSync(dest, { recursive: true });
@@ -69,7 +74,7 @@ copy(path.join(ROOT, "template/pwa-statica"), dest);
 
 // Scelte → js/config.js
 fs.writeFileSync(path.join(dest, "js/config.js"), `// Scelte fatte alla creazione dell'app (tools/nuova-app.mjs). Cambiale qui, non sparse nel codice.
-export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__ }, null, 2)};
+export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__, support: opt.sostegno ? { type: "donazione", url: opt.sostegno } : null }, null, 2)};
 `);
 if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta la sync da Kapibo (\`js/sync/\`) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Chiedi al proprietario se vuole l'icona per registrare l'app presso il servizio (skill icona-cloud): si fa solo se la vuole." : ""}\n`);
 if (noMascot) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Senza mascotte: disegna in `js/mascot.js` il simbolo dell'app (usato per le icone) e togli i passi del wizard sulla mascotte.\n");
@@ -84,13 +89,18 @@ const local = t => t
   .replace(/^> \*\*Percorsi\*\*.*$/gm, "> Fa parte delle regole comuni di [app-forge](https://github.com/Marketto/app-forge): `catalog/`, `docs/APP.md` e `docs/CONVENZIONI.md` sono in quel repo; `docs/REQUISITI.md` e `docs/proposte/` sono di quest'app.")
   .replace(/ \(`?\$\{CLAUDE_PLUGIN_ROOT\}`? se usi il plugin\)/g, " di [app-forge](https://github.com/Marketto/app-forge)")
   .replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/?/g, "https://github.com/Marketto/app-forge/blob/main/");
-for (const f of fs.readdirSync(path.join(claudeSrc, "agents")).filter(f => f !== "revisore.md")) // il revisore arriva dal plugin
+const PLUGIN_ONLY = ["revisore.md", "revisore-correttezza.md"]; // i revisori arrivano dal plugin
+for (const f of fs.readdirSync(path.join(claudeSrc, "agents")).filter(f => !PLUGIN_ONLY.includes(f)))
   fs.writeFileSync(path.join(dest, ".claude/agents", f), local(fs.readFileSync(path.join(claudeSrc, "agents", f), "utf8")));
 const cloud = sync.some(s => s !== "webdav"); // servizi che chiedono l'icona dell'app (Dropbox, Google Drive)
-for (const s of ["regole-app", "proposte", "mascotte-e-icone", ...(cloud ? ["icona-cloud"] : []), "traduzioni", "verifica", "rilascio"]) {
+for (const s of ["regole-app", "proposte", "mascotte-e-icone", ...(cloud ? ["icona-cloud"] : []), "traduzioni", "verifica", "rilascio", "indaga-bug", "dottore-app", "verifica-testi"]) {
   fs.mkdirSync(path.join(dest, ".claude/skills", s), { recursive: true });
   fs.writeFileSync(path.join(dest, ".claude/skills", s, "SKILL.md"), local(fs.readFileSync(path.join(claudeSrc, "skills", s, "SKILL.md"), "utf8")));
 }
+// Comandi rapidi (/funzione, /traduci, /verifica, /bug) e regola sulle firme dei commit, se scelta.
+fs.mkdirSync(path.join(dest, ".claude/commands"), { recursive: true });
+for (const f of fs.readdirSync(path.join(claudeSrc, "commands"))) fs.writeFileSync(path.join(dest, ".claude/commands", f), local(fs.readFileSync(path.join(claudeSrc, "commands", f), "utf8")));
+if (opt.firma) fs.writeFileSync(path.join(dest, "tools/commit-policy.json"), JSON.stringify({ autore: "noreply", firme: FIRME[opt.firma] }, null, 2) + "\n");
 fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
   model: "sonnet",
   // Il plugin app-forge viene proposto a chi apre il repo (anche nelle sessioni cloud).
@@ -98,9 +108,19 @@ fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
   enabledPlugins: { "app-forge@app-forge": true },
   permissions: {
     allow: ["Bash(node --test:*)", "Bash(node tools/:*)", "Bash(npm test:*)", "Bash(git status:*)", "Bash(git diff:*)"],
-    deny: ["Read(vendor/**)", "Read(./.env*)", "Read(./config.local.js)"],
+    deny: ["Read(vendor/**)", "Read(./.env*)", "Read(./config.local.js)", "Bash(git push --force*)"],
+  },
+  // Controlli automatici: dopo ogni modifica (lingue, legali, documenti, mappa) e prima di commit/push (dati sensibili, firme).
+  hooks: {
+    PostToolUse: [{ matcher: "Edit|Write", hooks: [{ type: "command", command: "node tools/hooks/after-edit.mjs" }] }],
+    PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "node tools/hooks/before-commit.mjs" }] }],
   },
 }, null, 2) + "\n");
+// La mappa del codice segue i file appena scritti (config.js è cambiato).
+{
+  const { buildMap } = await import(pathToFileURL(path.join(dest, "tools/mappa.mjs")).href);
+  fs.writeFileSync(path.join(dest, "docs/MAPPA.md"), buildMap(dest));
+}
 
 if (!opt.prova) {
   cat.apps.push({
@@ -114,6 +134,6 @@ if (!opt.prova) {
 
 console.log(`Creata in ${dest}${opt.prova ? "" : " e aggiunta al catalogo (stato: in sviluppo)"}.
 Prossimi passi:
-  cd ${path.relative(process.cwd(), dest) || "."} && git init -b main && npm install && npm run icons && npm test
+  cd ${path.relative(process.cwd(), dest) || "."} && git init -b main && npm install && npm run icons && npm test   (npm install attiva anche i controlli git in .githooks/)
   git remote add origin https://github.com/${cat.autore}/${opt.id}.git && git add -A && git commit -m "Prima versione" && git push -u origin main
   Su GitHub: Settings → Pages → Source: GitHub Actions.`);

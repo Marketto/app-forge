@@ -169,6 +169,15 @@ export function controlla(dir) {
   const wf = has(/^\.github\/workflows\/.+\.ya?ml$/);
   add(wf.some(f => /deploy-pages|pages/.test(text(f))) || native, 20, "Deploy su GitHub Pages", wf.find(f => /deploy-pages|pages/.test(text(f))) || "");
   add(files.includes("LICENSE") || files.includes("LICENSE.md"), 20, "LICENSE", "");
+  let hooks = false;
+  try { hooks = !!JSON.parse(text(".claude/settings.json")).hooks?.PreToolUse; } catch {}
+  add(files.includes(".githooks/pre-commit") || hooks ? true : null, 20, "Controlli automatici (hook di Claude Code o git)", files.includes(".githooks/pre-commit") || hooks ? "" : "porta tools/hooks/ e .githooks/ dal modello (skill porta-funzione)");
+  // R14: ciò che non è creato per l'app va con la sua licenza
+  const third = has(/^vendor\/|^assets\/.+\.(mp3|ogg|wav|m4a|ttf|otf|woff2?)$|^fonts\/(?!app-icons).+\.(ttf|otf|woff2?)$/);
+  if (third.length) add(files.includes("docs/LICENZE.md"), 14, "Licenze di font, suoni e librerie di terzi (docs/LICENZE.md)", third.slice(0, 3).join(", "));
+  // Documenti di lavoro per gli agenti
+  add(files.includes("docs/MAPPA.md") ? true : null, null, "Mappa del codice per risparmiare token (docs/MAPPA.md)", files.includes("docs/MAPPA.md") ? "" : "tools/mappa.mjs del modello");
+  add(scripts.some(s => /docs-check/.test(s)) ? true : null, null, "Percorsi dei documenti verificati (docs-check)", "");
 
   // R00: le scelte grafiche passano dalla pagina di proposte (archivio in docs/proposte/)
   add(has(/^docs\/proposte\//).length > 0 ? true : null, 0, "Scelte grafiche con la pagina di proposte", has(/^docs\/proposte\//).length ? "" : "nessuna pagina in docs/proposte/: normale se non ci sono ancora state scelte grafiche");

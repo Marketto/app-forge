@@ -85,5 +85,6 @@
   "bg.state.ask": "Te lo chiedo al primo lavoro lungo.",
   "bg.state.no": "Mi fermo finché non torni.",
   "bg.state.yes": "Continuo e ti avviso alla fine.",
-  "bg.state.yes-no-notes": "Continuo, ma le notifiche sono bloccate: non posso avvisarti."
+  "bg.state.yes-no-notes": "Continuo, ma le notifiche sono bloccate: non posso avvisarti.",
+  "support.link": "Sostieni il progetto"
 }

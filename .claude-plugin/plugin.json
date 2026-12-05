@@ -1,7 +1,7 @@
 {
   "name": "app-forge",
   "displayName": "App Forge",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Agenti e skill per creare app kawaii offline con le regole di Marketto",
   "author": {
     "name": "Marketto",
@@ -19,7 +19,9 @@
     "./.claude/agents/collaudatore.md",
     "./.claude/agents/rilascio.md",
     "./.claude/agents/router.md",
-    "./.claude/agents/revisore.md"
+    "./.claude/agents/revisore.md",
+    "./.claude/agents/revisore-correttezza.md",
+    "./.claude/agents/verificatore-testi.md"
   ],
   "mcpServers": {
     "app-forge": {
@@ -28,5 +30,6 @@
         "${CLAUDE_PLUGIN_ROOT}/tools/mcp-server.mjs"
       ]
     }
-  }
+  },
+  "commands": "./.claude/commands/"
 }

@@ -7,4 +7,5 @@ export const CONFIG = {
   sync: [],              // R18: "dropbox", "gdrive", "webdav" (da portare da Kapibo con la skill porta-funzione)
   background: false,     // R17: elaborazioni lunghe che continuano con l'app nascosta o lo schermo spento (Android)
   repo: "Marketto/__ID__",
+  support: null,         // sostegno facoltativo: { type: "donazione", url: "https://…" } mostra «Sostieni il progetto»
 };

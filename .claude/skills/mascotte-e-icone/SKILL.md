@@ -8,6 +8,7 @@ description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/
 
 ## Mascotte (R01–R02)
 - **Chiedi prima**: 3 proposte + «nessuna mascotte» nella pagina di proposte (skill `proposte`), e fai scegliere. Animale mai già usato (`catalog/apps.json`).
+- **Originale**: non deve ricordare personaggi, mascotte di marchi o loghi esistenti (forma, colori e accessori tipici); se una proposta ci somiglia, cambiala prima di mostrarla.
 - **Stile kawaii giapponese anni '90/2000**: testa grande e corpo piccolo, occhioni lucidi con due riflessi, guance rosa, contorno morbido scuro (non nero puro), pastello, un accessorio riconoscibile. Leggibile a 48 px.
 - **Disegno curato, mai da clipart piatta** (riferimento: `js/mascot.js` di [Sumi Note](https://github.com/Marketto/sumi-note)):
   - **volume**: gradiente radiale sul corpo (luce in alto a sinistra → colore → ombra in basso a destra, tinte da `tint()`), parti secondarie con gradiente proprio;

@@ -1,0 +1,59 @@
+// I percorsi scritti tra apici inversi nei documenti per gli agenti devono esistere (file spostati o rinominati).
+// Identico in app-forge e nel modello. Si controlla solo ciò che sembra un percorso di questo repo:
+// il primo pezzo deve esistere nella cartella principale (es. `tools/x.mjs`, `docs/APP.md`).
+// In app-forge vale anche un percorso del modello (template/pwa-statica/…): è un file delle app.
+// Riferimenti voluti ad altri repo o a file creati più tardi: uno per riga in tools/docs-check.ignore.
+//   node tools/docs-check.mjs [cartella]
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Documenti storici o che citano altri repo: non si controllano.
+const SKIP_DOC = /(^|\/)(docs\/(proposte|decisioni)\/|docs\/(TODO|COMPLETATE|CASISTICA)\.md$|CHANGELOG\.md$|node_modules\/)/;
+const EXT = /\.(md|mjs|js|json|ya?ml|css|html|svg|png|jpg|sh|py|webmanifest)$/;
+
+/** Percorsi candidati in un testo markdown (fuori dai blocchi di codice). */
+export function candidates(md) {
+  const out = [];
+  const text = md.replace(/```[\s\S]*?```/g, "");
+  for (const [, raw] of text.matchAll(/`([^`\n]+)`/g)) {
+    let p = raw.trim().replace(/[:#]\d.*$/, "").replace(/#.*$/, "");
+    if (!p || p.startsWith("/") || /\s|[<>{}*$|=?~]|^[a-z]+:|^\.\.?\/?$|^-/.test(p) || /^[./]*\.\./.test(p)) continue;
+    if (!p.includes("/") && !EXT.test(p)) continue;
+    out.push(p.replace(/^\.\//, ""));
+  }
+  return out;
+}
+
+export function checkDocs(root = ".") {
+  const top = new Set(fs.readdirSync(root));
+  const isForge = fs.existsSync(path.join(root, "catalog/apps.json"));
+  const docs = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md", ".github/copilot-instructions.md"]
+    .concat(fs.existsSync(path.join(root, "docs")) ? fs.readdirSync(path.join(root, "docs")).filter(f => f.endsWith(".md")).map(f => "docs/" + f) : []);
+  // Le skill e gli agenti sono di app-forge: nelle app sono copie che citano app-forge, si controllano là.
+  if (isForge) for (const d of [".claude/skills", ".claude/agents", ".claude/commands"]) {
+    const dir = path.join(root, d);
+    if (!fs.existsSync(dir)) continue;
+    for (const e of fs.readdirSync(dir, { recursive: true })) if (String(e).endsWith(".md")) docs.push(`${d}/${e}`);
+  }
+  const ignore = new Set((fs.existsSync(path.join(root, "tools/docs-check.ignore")) ? fs.readFileSync(path.join(root, "tools/docs-check.ignore"), "utf8") : "")
+    .split("\n").map(l => l.replace(/#.*/, "").trim()).filter(Boolean));
+  const app = path.join(root, "template/pwa-statica");
+  const bad = [];
+  for (const doc of docs.filter(d => fs.existsSync(path.join(root, d)) && !SKIP_DOC.test(d))) {
+    for (const p of candidates(fs.readFileSync(path.join(root, doc), "utf8"))) {
+      const first = p.split("/")[0];
+      if (!(top.has(first) || isForge && fs.existsSync(path.join(app, first))) || first === ".claude" && !isForge) continue;
+      if (ignore.has(p) || isForge && fs.existsSync(path.join(app, p))) continue;
+      if (!fs.existsSync(path.join(root, p))) bad.push(`${doc}: \`${p}\` non esiste`);
+    }
+  }
+  return bad;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const bad = checkDocs(process.argv[2] || ".");
+  for (const b of bad) console.log(b);
+  console.log(bad.length ? `Documenti: ${bad.length} percorsi sbagliati` : "Documenti OK");
+  process.exit(bad.length ? 1 : 0);
+}

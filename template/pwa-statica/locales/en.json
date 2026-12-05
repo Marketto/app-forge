@@ -85,5 +85,6 @@
   "bg.state.ask": "I'll ask you at the first long job.",
   "bg.state.no": "I pause until you come back.",
   "bg.state.yes": "I keep going and let you know at the end.",
-  "bg.state.yes-no-notes": "I keep going, but notifications are blocked: I can't let you know."
+  "bg.state.yes-no-notes": "I keep going, but notifications are blocked: I can't let you know.",
+  "support.link": "Support the project"
 }

@@ -8,19 +8,25 @@ const NOTES = [0, 4, 7, 12, 7, 4, 2, 5, 9, 12, 9, 5]; // arpeggio pentatonico, r
 export const wanted = () => { try { return localStorage.getItem(KEY) === "on"; } catch { return false; } };
 export const playing = () => on;
 
+// Livello finale della melodia: misurato con npm run audio (tools/audio-check.mjs), obiettivo −23 LUFS.
+export const GAIN = 0.25;
+/** Una nota della melodia (n = indice) all'istante t: usata dal vivo e da tools/audio-check.mjs. */
+export function note(ctx, dest, n, t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.value = 392 * 2 ** (NOTES[n % NOTES.length] / 12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + 1);
+}
+export const STEP = 0.6; // secondi tra una nota e l'altra
+
 function startSynth() {
   clearInterval(timer);
   ctx ||= new (window.AudioContext || window.webkitAudioContext)();
   ctx.resume();
-  const gain = ctx.createGain(); gain.gain.value = 0.05; gain.connect(ctx.destination);
+  const gain = ctx.createGain(); gain.gain.value = GAIN; gain.connect(ctx.destination);
   let n = 0;
-  const tick = () => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
-    o.type = "triangle"; o.frequency.value = 392 * 2 ** (NOTES[n++ % NOTES.length] / 12);
-    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-    o.connect(g).connect(gain); o.start(now); o.stop(now + 1);
-  };
-  tick(); timer = setInterval(tick, 600);
+  const tick = () => note(ctx, gain, n++, ctx.currentTime);
+  tick(); timer = setInterval(tick, STEP * 1000);
 }
 export function setMusic(v) {
   on = !!v;

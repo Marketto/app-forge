@@ -6,6 +6,8 @@
 //   regole                                                           regole comuni R00–R20 (skill regole-app)
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
+//   segna <immagine> [-o pagina.html]  pagina per indicare un punto disegnando sull'immagine
+//   docs [cartella]           percorsi sbagliati nei documenti per gli agenti
 //   icona-cloud --app <cartella> --simbolo … --varianti | --scatola … --sfondo …   icona per registrare l'app presso un servizio cloud
 //   attiva-plugin [cartella]                                         attiva il plugin in un repo esistente
 //   revisione                                                        revisione in 2 giri con Claude Code (modello opus)
@@ -34,6 +36,8 @@ switch (cmd) {
   }
   case "proposte": node("tools/proposte.mjs", rest); break;
   case "icona-cloud": node("tools/icona-cloud.mjs", rest); break;
+  case "segna": node("tools/segna.mjs", rest); break;
+  case "docs": node("tools/docs-check.mjs", rest.length ? rest : [process.cwd()]); break;
   case "controlla": node("tools/controlla-app.mjs", rest.length ? rest : [process.cwd()]); break;
   case "attiva-plugin": node("tools/attiva-plugin.mjs", rest.length ? rest : [process.cwd()]); break;
   case "app":
@@ -46,7 +50,7 @@ switch (cmd) {
     process.stdout.write(fs.readFileSync(path.join(ROOT, ".claude/skills/regole-app/SKILL.md"), "utf8"));
     break;
   default:
-    console.log(`app-forge — comandi: nuova-app, controlla, proposte, icona-cloud, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
+    console.log(`app-forge — comandi: nuova-app, controlla, proposte, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
 Esempio: npx github:Marketto/app-forge nuova-app --id volpe-note --nome "Volpe Note" --mascotte Kitsu --animale volpe --colore "#ffd6a5"`);
     process.exit(cmd ? 1 : 0);
 }

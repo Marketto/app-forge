@@ -6,13 +6,16 @@ Creata con [app-forge](https://github.com/Marketto/app-forge).
 
 ## Regole
 **Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
+**Solo lettura**: se la richiesta dice «solo lettura», «solo elenco», «non modificare», niente scritture nel repo (nemmeno documenti).
+**Per risparmiare token**: parti da `docs/MAPPA.md`, poi `grep -n`, poi leggi solo le righe utili; mai file interi né `vendor/`, `icons/`, lingue diverse da it/en.
 **Regole comuni R00–R20: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
 Specifiche di quest'app:
 1. Scelte fatte alla creazione (mascotte, musica, cloud, statistiche) in `js/config.js`: cambiale lì.
 2. Prima i requisiti (`docs/REQUISITI.md`), poi il codice. Lavoro in sospeso in `docs/TODO.md`.
    Modifiche dell'interfaccia e funzioni nuove: prima la pagina di proposte da scegliere (skill `proposte`, archivio in `docs/proposte/`).
    **R00**: palette, varianti di interfaccia, mascotte, icone e stili si propongono sempre con quella pagina, mai solo a parole.
-3. Consegna = `npm test` + `npm run check` verdi, commit e push su `main` (skill `rilascio`).
+3. Consegna = `npm test` + `npm run check` verdi, commit e push su `main` (skill `rilascio`). Gli hook controllano da soli lingue, legali, documenti, dati sensibili e firme dei commit (`tools/hooks/`, `.githooks/`).
+4. Memoria del lavoro: scelte durature in `docs/decisioni/`, problemi risolti in `docs/CASISTICA.md` (leggila prima di indagare), fatto e perché in `docs/COMPLETATE.md`, licenze di ciò che viene da altri in `docs/LICENZE.md`.
 
 ## Router
 | Se la richiesta parla di… | Skill | Agente | Modello · effort |
@@ -21,13 +24,16 @@ Specifiche di quest'app:
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
 | icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
-| testi, lingue | `traduzioni` | `traduttore` | sonnet · low |
+| testi, lingue | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
+| bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
+| schermata con un problema | `dottore-app` | `ui-kawaii` se è grafica | sonnet · medium |
+| privacy, condizioni, testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` (plugin app-forge) | opus · high |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |
-| revisione completa | `revisione` (plugin app-forge) | `revisore` ([istruzioni](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md) per gli agenti senza plugin) | opus · high |
+| revisione completa | `revisione` (plugin app-forge) | `revisore` + `revisore-correttezza` in parallelo ([istruzioni](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md) e [correttezza](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore-correttezza.md) per gli agenti senza plugin) | opus · high |
 | richiesta ambigua | — | `router` | haiku · low |
 
-Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`. Agenti diversi da Claude Code: leggi quei file e seguili (ignora `model`/`effort`).
+Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`, comandi rapidi (`/funzione`, `/traduci`, `/verifica`, `/bug`) in `.claude/commands/`. Agenti diversi da Claude Code: leggi quei file e seguili (ignora `model`/`effort`).
 Una riga o un controllo noto: fallo direttamente.
 
 ## Mappa
@@ -49,7 +55,10 @@ js/store.js            salvataggio locale                    js/version.js  vers
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
-tools/                 i18n-check, legal-check, privacy-check, ui-audit, icons, build-font, colors
+tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit, icons, build-font,
+                       colors, audio-check + loudness, commit-policy, hooks/ (hook di Claude Code)
+.githooks/             controlli git prima del commit (attivati da npm install)
+docs/                  REQUISITI, TODO, MAPPA (generata), CASISTICA, COMPLETATE, LICENZE, decisioni/, proposte/
 tests/                 node --test
 ```
 
@@ -59,4 +68,5 @@ npm test          # logica, lingue, legali, privacy
 npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe)
 npm run serve     # http://localhost:8000
 npm run icons     # icone dalla mascotte          npm run font   # font di icone
+npm run mappa     # docs/MAPPA.md                 npm run audio  # volume di musica ed effetti (LUFS)
 ```
