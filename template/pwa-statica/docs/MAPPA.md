@@ -50,6 +50,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tools/privacy-check.mjs` | Blocca commit e pubblicazione se nei file finiscono dati sensibili (R20). Identico in app-forge e nel modello. | `MAX_BYTES`, `RULES`, `norm`, `hash`, `scanText` |
 | `tools/test-reporter.mjs` | Reporter compatto per node --test: costa pochi token agli agenti che leggono l'output di npm test. |  |
 | `tools/ui-audit.mjs` | R09–R11: controllo dell'interfaccia con Playwright + axe-core (WCAG 2.2 AA). |  |
+| `tools/ui-geometria.mjs` | Geometria del controllo del wizard (tools/ui-audit.mjs): funzioni pure, provate in tests/ui-geometria.test.mjs. | `scarto`, `bersaglio` |
 | `tools/verifica.mjs` | Skill verifica: tutti i controlli automatici in fila, senza fermarsi al primo errore, con una riga per controllo. | `STEPS`, `esito` |
 | `tools/versione.mjs` | R06, R13, R14: nuova versione in un colpo solo, senza dimenticare nessun posto (skill rilascio). | `next`, `changelog`, `addStep` |
 | `tests/background.test.mjs` |  |  |
@@ -61,6 +62,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/mascot.test.mjs` |  |  |
 | `tests/sw.test.mjs` | R06: la cache offline elenca solo file che esistono (altrimenti l'installazione del service worker fallisce |  |
 | `tests/tour.test.mjs` | Al primo avvio della versione attuale compaiono tutti i passi veri. |  |
+| `tests/ui-geometria.test.mjs` | Controllo del wizard (tools/ui-audit.mjs): quale elemento circonda il riquadro e di quanto è sfalsato. |  |
 | `tests/verifica.test.mjs` | tools/verifica.mjs (skill verifica): ogni controllo è ok, fallito o non eseguito, mai «ok» per sbaglio. |  |
 | `tests/version.test.mjs` | La versione è scritta in più posti: devono coincidere, altrimenti i telefoni non ricevono l'aggiornamento (R06). |  |
 | `tests/versione.test.mjs` | tools/versione.mjs (skill rilascio) e coerenza del wizard con la versione (R06, R13). |  |

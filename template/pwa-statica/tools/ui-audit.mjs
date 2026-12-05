@@ -3,6 +3,7 @@
 // tema automatico (sistema scuro e «contrasto alto») e arabo da destra a sinistra.
 // Per ogni stato: scorrimento orizzontale, controlli fuori schermo, controlli sovrapposti, bersagli < 44 px, regole axe.
 //   node tools/ui-audit.mjs [--shots cartella] [--quick]     → «UI OK» oppure un problema per riga (uscita 1)
+import { scarto, bersaglio } from "./ui-geometria.mjs";
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
@@ -55,6 +56,9 @@ const layout = () => {
   return out;
 };
 
+// Funzioni pure della geometria del wizard, portate nella pagina così come sono (stesso codice dei test).
+const GEO = `(() => { const scarto = ${scarto}; const bersaglio = ${bersaglio}; window.__geo = { scarto, bersaglio }; })()`;
+
 // Eseguito nella pagina durante un passo del wizard.
 const wizardCheck = () => {
   const out = [], hole = document.querySelector(".tour-hole"), card = document.querySelector(".tour-card");
@@ -63,11 +67,12 @@ const wizardCheck = () => {
   // l'elemento evidenziato è quello sotto il centro del riquadro, ignorando la guida
   const el = document.elementsFromPoint(h.left + h.width / 2, h.top + h.height / 2).find(e => !e.closest(".tour"));
   if (!el) return ["riquadro: nessun elemento sotto il riquadro"];
-  const tgt = [...document.querySelectorAll("*")].filter(e => !e.closest(".tour") && e.contains(el)).reverse()
-    .find(e => { const r = e.getBoundingClientRect(); return r.left >= h.left - 2 && r.right <= h.right + 2 && r.top >= h.top - 2 && r.bottom <= h.bottom + 2 && r.width * r.height > 0.5 * h.width * h.height; });
+  // bersaglio() e scarto() arrivano da tools/ui-geometria.mjs (iniettate nella pagina come window.__geo).
+  const cands = [...document.querySelectorAll("*")].filter(e => !e.closest(".tour") && e.contains(el));
+  const tgt = cands[window.__geo.bersaglio(cands.map(e => e.getBoundingClientRect()), h)];
   if (!tgt) out.push("riquadro sfalsato: non racchiude un elemento");
   else {
-    const r = tgt.getBoundingClientRect(), d = Math.max(Math.abs(r.left - 8 - h.left), Math.abs(r.top - 8 - h.top), Math.abs(r.right + 8 - h.right), Math.abs(r.bottom + 8 - h.bottom));
+    const r = tgt.getBoundingClientRect(), d = window.__geo.scarto(r, h);
     if (d > 3 && h.top > 0 && h.bottom < innerHeight && h.left > 6 && h.right < innerWidth - 6) out.push(`riquadro sfalsato di ${Math.round(d)}px`);
     const ov = Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top);
     if (ov > 4 && Math.min(c.right, r.right) - Math.max(c.left, r.left) > 4) out.push(`scheda sopra l'elemento (${Math.round(ov)}px)`);
@@ -109,6 +114,7 @@ for (const run of RUNS) {
       // R13: ogni passo del wizard — riquadro allineato all'elemento, scheda che non lo copre, niente fuori schermo.
       for (let k = 0; k < 12 && await page.locator(".tour").count(); k++) {
         await page.waitForTimeout(700); // fine dello scorrimento
+        await page.evaluate(GEO);
         const wiz = await page.evaluate(wizardCheck);
         for (const p of wiz) add(`wizard ${theme} ${p.split(":")[0]}`, `wizard ${theme}@${w} · passo ${k + 1}: ${p}`);
         if (k === 1) { await audit(page, `wizard ${theme}@${w}`); if (SHOTS) await page.screenshot({ path: `${SHOTS}/wizard-${theme}-${w}.png` }); }

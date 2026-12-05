@@ -59,7 +59,7 @@ js/store.js            salvataggio locale                    js/version.js  vers
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
-tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit, icons, build-font,
+tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit + ui-geometria, icons, build-font,
                        colors, audio-check + loudness, mascotte-check, mascotte-anteprima, versione, verifica, test-reporter,
                        commit-policy, hooks/
 .githooks/             controlli git prima del commit (attivati da npm install)
