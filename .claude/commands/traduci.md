@@ -1,5 +1,5 @@
 ---
-description: Porta i testi nuovi o cambiati in tutte le lingue con una patch unica
+description: Porta i testi nuovi in tutte le lingue con una patch unica (i testi inglesi cambiati: git diff locales/en.json)
 argument-hint: [chiavi o nota]
 ---
 Testi: $ARGUMENTS

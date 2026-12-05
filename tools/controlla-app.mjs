@@ -180,7 +180,7 @@ export function controlla(dir) {
   add(scripts.some(s => /docs-check/.test(s)) ? true : null, null, "Percorsi dei documenti verificati (docs-check)", "");
 
   // R00: le scelte grafiche passano dalla pagina di proposte (archivio in docs/proposte/)
-  add(has(/^docs\/proposte\//).length > 0 ? true : null, 0, "Scelte grafiche con la pagina di proposte", has(/^docs\/proposte\//).length ? "" : "nessuna pagina in docs/proposte/: normale se non ci sono ancora state scelte grafiche");
+  add(has(/^docs\/proposte\/.+\.(html|json)$/).length > 0 ? true : null, 0, "Scelte grafiche con la pagina di proposte", has(/^docs\/proposte\/.+\.(html|json)$/).length ? "" : "nessuna pagina in docs/proposte/: normale se non ci sono ancora state scelte grafiche");
   // Agenti
   add(files.includes("AGENTS.md") || files.includes("CLAUDE.md"), null, "Guida per agenti (AGENTS.md o CLAUDE.md)", "");
   let plugin = false;

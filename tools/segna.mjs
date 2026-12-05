@@ -17,6 +17,13 @@ export function describeStroke(pts) {
     : `zona x ${pc(x0)}–${pc(x1)}%, y ${pc(y0)}–${pc(y1)}% (centro ${pc((x0 + x1) / 2)}%, ${pc((y0 + y1) / 2)}%)`;
 }
 
+/** Pagina da un file immagine: usata dalla riga di comando e dallo strumento MCP. */
+export function segnaDaFile(file, domanda = "") {
+  const ext = path.extname(file).slice(1).toLowerCase();
+  if (!MIME[ext] || !fs.existsSync(file)) throw new Error("immagine: serve un file png, jpg, webp, gif o svg esistente");
+  return creaSegna({ img: `data:${MIME[ext]};base64,${fs.readFileSync(file).toString("base64")}`, name: path.basename(file), domanda });
+}
+
 export function creaSegna({ img, name, domanda = "" }) {
   return `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -46,7 +53,7 @@ textarea{display:block;width:100%;max-width:900px;margin:8px auto 0;height:74px;
 <textarea id="out" readonly aria-label="Prompt da incollare"></textarea></div>
 <script>
 {
-const NAME = ${JSON.stringify(name)}, cv = document.getElementById("cv"), img = document.getElementById("img"), ctx = cv.getContext("2d");
+const NAME = ${JSON.stringify(name).replace(/</g, "\\u003c")}, cv = document.getElementById("cv"), img = document.getElementById("img"), ctx = cv.getContext("2d");
 const strokes = [], notes = [];
 let cur = null;
 const describe = ${describeStroke.toString()};
@@ -90,9 +97,8 @@ new ResizeObserver(size).observe(cv); img.complete ? size() : img.addEventListen
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), file = a.find(x => !x.startsWith("-") && a[a.indexOf(x) - 1] !== "-o" && a[a.indexOf(x) - 1] !== "--domanda");
   const val = k => (a.indexOf(k) >= 0 ? a[a.indexOf(k) + 1] : "");
-  const ext = path.extname(file || "").slice(1).toLowerCase();
-  if (!file || !fs.existsSync(file) || !MIME[ext]) { console.error("Uso: node tools/segna.mjs <immagine.png|jpg|webp> [-o pagina.html] [--domanda \"…\"]"); process.exit(1); }
+  if (!file) { console.error("Uso: node tools/segna.mjs <immagine.png|jpg|webp> [-o pagina.html] [--domanda \"…\"]"); process.exit(1); }
   const outFile = val("-o") || file.replace(/\.[^.]+$/, "") + "-segna.html";
-  fs.writeFileSync(outFile, creaSegna({ img: `data:${MIME[ext]};base64,${fs.readFileSync(file).toString("base64")}`, name: path.basename(file), domanda: val("--domanda") }));
+  try { fs.writeFileSync(outFile, segnaDaFile(file, val("--domanda"))); } catch (e) { console.error(e.message); process.exit(1); }
   console.log(`Pagina pronta: ${outFile} (aprila dal telefono o dal PC; pubblicala come artifact per vederla in remoto)`);
 }

@@ -15,12 +15,15 @@ const EXT = /\.(md|mjs|js|json|ya?ml|css|html|svg|png|jpg|sh|py|webmanifest)$/;
 /** Percorsi candidati in un testo markdown (fuori dai blocchi di codice). */
 export function candidates(md) {
   const out = [];
-  const text = md.replace(/```[\s\S]*?```/g, "");
+  const text = md.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, "");
   for (const [, raw] of text.matchAll(/`([^`\n]+)`/g)) {
-    let p = raw.trim().replace(/[:#]\d.*$/, "").replace(/#.*$/, "");
-    if (!p || p.startsWith("/") || /\s|[<>{}*$|=?~]|^[a-z]+:|^\.\.?\/?$|^-/.test(p) || /^[./]*\.\./.test(p)) continue;
-    if (!p.includes("/") && !EXT.test(p)) continue;
-    out.push(p.replace(/^\.\//, ""));
+    // In un comando («node tools/x.mjs --check») si controllano le parole che sembrano percorsi.
+    for (let p of raw.trim().split(/\s+/)) {
+      p = p.replace(/[:#]\d.*$/, "").replace(/#.*$/, "").replace(/[),.;:]+$/, "");
+      if (!p || p.startsWith("/") || /[<>{}*$|=?~"']|^[a-z]+:|^\.\.?\/?$|^-/.test(p) || /^[./]*\.\./.test(p)) continue;
+      if (!p.includes("/") && !EXT.test(p)) continue;
+      out.push(p.replace(/^\.\//, ""));
+    }
   }
   return out;
 }

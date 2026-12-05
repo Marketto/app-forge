@@ -15,3 +15,13 @@ test("due canali uguali: +3 LU; silenzio: −Infinity", () => {
   assert.ok(Math.abs(lufs([s, s], 48000) - lufs([s], 48000) - 3.01) < 0.05);
   assert.equal(lufs([new Float32Array(48000)], 48000), -Infinity);
 });
+
+test("soglia relativa: un tratto molto più debole non abbassa il risultato", () => {
+  const rate = 48000, loud = sine(0.1, 997, rate, 4), quiet = sine(0.001, 997, rate, 4);
+  const both = new Float32Array(loud.length + quiet.length); both.set(loud); both.set(quiet, loud.length);
+  assert.ok(Math.abs(lufs([both], rate) - lufs([loud], rate)) < 0.3); // senza la soglia relativa scenderebbe di ~3 LU
+});
+
+test("altre frequenze di campionamento: 44,1 kHz vicino ai 48 kHz", () => {
+  assert.ok(Math.abs(lufs([sine(0.1, 997, 44100, 4)], 44100) - -23) < 0.4);
+});

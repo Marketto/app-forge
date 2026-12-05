@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node template/pwa-statica/tools/hooks/after-edit.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/template/pwa-statica/tools/hooks/after-edit.mjs\""
           }
         ]
       }
@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node template/pwa-statica/tools/hooks/before-commit.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/template/pwa-statica/tools/hooks/before-commit.mjs\""
           }
         ]
       }

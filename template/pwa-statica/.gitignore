@@ -11,3 +11,10 @@ config.local.js
 *.docx
 *.xlsx
 !icons/**
+
+# Chiavi di firma (Android) e certificati: mai nel repo
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties

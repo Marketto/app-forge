@@ -26,8 +26,9 @@ Specifiche di quest'app:
 | icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
 | testi, lingue | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
 | bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
+| «quel pulsante lì», indicare un punto | `segna-punto` | — | sonnet · low |
 | schermata con un problema | `dottore-app` | `ui-kawaii` se è grafica | sonnet · medium |
-| privacy, condizioni, testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` (plugin app-forge) | opus · high |
+| privacy, condizioni, testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` | opus · high |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |
 | revisione completa | `revisione` (plugin app-forge) | `revisore` + `revisore-correttezza` in parallelo ([istruzioni](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md) e [correttezza](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore-correttezza.md) per gli agenti senza plugin) | opus · high |
@@ -64,8 +65,8 @@ tests/                 node --test
 
 ## Comandi
 ```bash
-npm test          # logica, lingue, legali, privacy
-npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe)
+npm test          # logica, versione, lingue, legali, privacy, documenti, mappa aggiornata
+npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe), volume dell'audio
 npm run serve     # http://localhost:8000
 npm run icons     # icone dalla mascotte          npm run font   # font di icone
 npm run mappa     # docs/MAPPA.md                 npm run audio  # volume di musica ed effetti (LUFS)

@@ -93,7 +93,7 @@ const PLUGIN_ONLY = ["revisore.md", "revisore-correttezza.md"]; // i revisori ar
 for (const f of fs.readdirSync(path.join(claudeSrc, "agents")).filter(f => !PLUGIN_ONLY.includes(f)))
   fs.writeFileSync(path.join(dest, ".claude/agents", f), local(fs.readFileSync(path.join(claudeSrc, "agents", f), "utf8")));
 const cloud = sync.some(s => s !== "webdav"); // servizi che chiedono l'icona dell'app (Dropbox, Google Drive)
-for (const s of ["regole-app", "proposte", "mascotte-e-icone", ...(cloud ? ["icona-cloud"] : []), "traduzioni", "verifica", "rilascio", "indaga-bug", "dottore-app", "verifica-testi"]) {
+for (const s of ["regole-app", "proposte", "mascotte-e-icone", ...(cloud ? ["icona-cloud"] : []), "traduzioni", "verifica", "rilascio", "indaga-bug", "dottore-app", "verifica-testi", "segna-punto"]) {
   fs.mkdirSync(path.join(dest, ".claude/skills", s), { recursive: true });
   fs.writeFileSync(path.join(dest, ".claude/skills", s, "SKILL.md"), local(fs.readFileSync(path.join(claudeSrc, "skills", s, "SKILL.md"), "utf8")));
 }
@@ -108,12 +108,12 @@ fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
   enabledPlugins: { "app-forge@app-forge": true },
   permissions: {
     allow: ["Bash(node --test:*)", "Bash(node tools/:*)", "Bash(npm test:*)", "Bash(git status:*)", "Bash(git diff:*)"],
-    deny: ["Read(vendor/**)", "Read(./.env*)", "Read(./config.local.js)", "Bash(git push --force*)"],
+    deny: ["Read(vendor/**)", "Read(./.env*)", "Read(./config.local.js)", "Bash(git push --force*)", "Bash(git push -f*)"],
   },
   // Controlli automatici: dopo ogni modifica (lingue, legali, documenti, mappa) e prima di commit/push (dati sensibili, firme).
   hooks: {
-    PostToolUse: [{ matcher: "Edit|Write", hooks: [{ type: "command", command: "node tools/hooks/after-edit.mjs" }] }],
-    PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "node tools/hooks/before-commit.mjs" }] }],
+    PostToolUse: [{ matcher: "Edit|Write", hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR/tools/hooks/after-edit.mjs"' }] }],
+    PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR/tools/hooks/before-commit.mjs"' }] }],
   },
 }, null, 2) + "\n");
 // La mappa del codice segue i file appena scritti (config.js è cambiato).

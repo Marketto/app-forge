@@ -10,7 +10,7 @@ import { controlla } from "./controlla-app.mjs";
 import { attivaPlugin } from "./attiva-plugin.mjs";
 import { creaPagina, stiliApp, incorporaImmagini } from "./proposte.mjs";
 import { iconaCloud } from "./icona-cloud.mjs";
-import { creaSegna } from "./segna.mjs";
+import { segnaDaFile } from "./segna.mjs";
 import { checkDocs } from "./docs-check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -111,15 +111,13 @@ TOOLS.push(
     name: "segna",
     description: "Skill segna-punto: pagina HTML per far indicare al proprietario un punto disegnando su un'immagine (telefono o PC). Genera da sola un prompt con le zone in % da incollare.",
     inputSchema: { type: "object", required: ["immagine", "dest"], properties: {
-      immagine: { type: "string", description: "percorso assoluto dell'immagine (png, jpg, webp)" },
+      immagine: { type: "string", description: "percorso assoluto dell'immagine (png, jpg, webp, gif, svg)" },
       dest: { type: "string", description: "percorso assoluto della pagina da scrivere (.html)" },
       domanda: { type: "string", description: "cosa chiedere di indicare (facoltativo)" },
     } },
     run: a => {
       for (const k of ["immagine", "dest"]) if (!path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
-      const ext = path.extname(a.immagine).slice(1).toLowerCase(), mime = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" }[ext];
-      if (!mime || !fs.existsSync(a.immagine)) throw new Error("immagine: serve un file png, jpg o webp esistente");
-      fs.writeFileSync(a.dest, creaSegna({ img: `data:${mime};base64,${fs.readFileSync(a.immagine).toString("base64")}`, name: path.basename(a.immagine), domanda: a.domanda || "" }));
+      fs.writeFileSync(a.dest, segnaDaFile(a.immagine, a.domanda || ""));
       return `Pagina scritta: ${a.dest}. Pubblicala o aprila: i segni diventano un prompt da incollare.`;
     },
   },

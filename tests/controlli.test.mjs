@@ -10,12 +10,14 @@ import { candidates, checkDocs } from "../tools/docs-check.mjs";
 import { describeStroke, creaSegna } from "../tools/segna.mjs";
 import { mergeLang } from "../template/pwa-statica/tools/i18n-merge.mjs";
 import { describe, buildMap } from "../template/pwa-statica/tools/mappa.mjs";
+import { words, gitCalls, commitInfo } from "../template/pwa-statica/tools/hooks/before-commit.mjs";
+import { execFileSync } from "node:child_process";
 
 test("firme dei commit: senza regola tutto va; con la regola autore noreply e righe di firma controllate", () => {
-  const msg = "Fix\n\nCo-Authored-By: X <noreply@anthropic.com>";
-  assert.deepEqual(checkCommit({ email: "a@gmail.com", message: msg }, null), []);
+  const msg = "Fix\n\nCo-Authored-By: X <noreply@anthropic.com>", personal = "a" + "@" + "gmail.com";
+  assert.deepEqual(checkCommit({ email: personal, message: msg }, null), []);
   const nessuna = { autore: "noreply", firme: "nessuna" };
-  assert.equal(checkCommit({ email: "a@gmail.com", message: "ok" }, nessuna).length, 1);
+  assert.equal(checkCommit({ email: personal, message: "ok" }, nessuna).length, 1);
   assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: msg }, nessuna).length, 1);
   assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: "Fix\n\nAssisted-by: Claude" }, { autore: "noreply", firme: "assisted-by" }).length, 0);
   assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: msg }, { autore: "noreply", firme: "assisted-by" }).length, 1);
@@ -23,16 +25,22 @@ test("firme dei commit: senza regola tutto va; con la regola autore noreply e ri
 });
 
 test("privacy: segreti, email e termini protetti (solo impronte, parole intere)", () => {
-  assert.equal(scanText("token ghp_abcdefghijklmnopqrstuvwxyz123456")[0].what, "token GitHub");
-  assert.equal(scanText("-----BEGIN RSA PRIVATE KEY-----")[0].what, "chiave privata");
+  // Valori finti composti a runtime: scritti per intero bloccherebbero il controllo su questo stesso file.
+  const tok = "ghp" + "_" + "abcdefghijklmnopqrstuvwxyz123456";
+  assert.equal(scanText("token " + tok)[0].what, "token GitHub");
+  assert.equal(scanText("-----BEGIN RSA " + "PRIVATE KEY-----")[0].what, "chiave privata");
+  assert.equal(scanText("IBAN " + ["IT60", "X054", "2811", "1010", "0000", "0123", "456"].join(" "))[0].what, "IBAN");
+  assert.deepEqual(scanText("git clone git@github.com:Marketto/x.git, icon@2x.png"), []);
   assert.deepEqual(scanText("scrivi a Marketto@users.noreply.github.com"), []);
+  assert.equal(scanText("Ciao D'Angelo", new Set([hash("D'Angelo")]))[0].what, "termine protetto");
   const terms = new Set([hash("Mario  Rossi")]);
   assert.equal(scanText("Ciao mario rossi!", terms)[0].what, "termine protetto");
   assert.deepEqual(scanText("Ciao mariorossi", terms), []);
 });
 
 test("documenti: percorsi candidati e percorsi sbagliati", () => {
-  assert.deepEqual(candidates("Vedi `tools/x.mjs:12`, `npm test`, `/plugin`, `docs/A.md#sez`, `<id>.png`, `README.md`\n```\n`dentro/codice.js`\n```"), ["tools/x.mjs", "docs/A.md", "README.md"]);
+  assert.deepEqual(candidates("Vedi `tools/x.mjs:12`, `npm test`, `/plugin`, `docs/A.md#sez`, `<id>.png`, `README.md`, `node tools/c.mjs --check`, `tools/a.mjs:`\n```\n`dentro/codice.js`\n```\n~~~\n`tilde/x.js`\n~~~"), ["tools/x.mjs", "docs/A.md", "README.md", "tools/c.mjs", "tools/a.mjs"]);
+  assert.equal(fs.readFileSync("template/pwa-statica/tools/docs-check.mjs", "utf8"), fs.readFileSync("tools/docs-check.mjs", "utf8"), "copia identica nel modello");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-docs-"));
   fs.mkdirSync(path.join(dir, "tools"));
   fs.writeFileSync(path.join(dir, "tools/ok.mjs"), "");
@@ -49,6 +57,7 @@ test("segna: tratto e punto diventano zone in %", () => {
   const html = creaSegna({ img: "data:image/png;base64,AA==", name: "a<b>.png" });
   assert.match(html, /^<!DOCTYPE html>/);
   assert.doesNotMatch(html, /alt="a<b>/);
+  assert.doesNotMatch(creaSegna({ img: "", name: "<!--<script>.png" }), /const NAME = "<!--/); // il nome non chiude lo script
 });
 
 test("lingue a patch: chiavi nell'ordine di en", () => {
@@ -80,5 +89,46 @@ test("nuova-app: firme, sostegno, hook, comandi e mappa", async () => {
   assert.ok(!fs.existsSync(path.join(dest, ".claude/agents/revisore-correttezza.md")));
   assert.equal(execFileSync("node", ["tools/mappa.mjs", "--check"], { cwd: dest, encoding: "utf8" }).trim(), "Mappa OK");
   assert.throws(() => execFileSync("node", ["tools/nuova-app.mjs", "--id", "y", "--nome", "Y", "--mascotte", "M", "--animale", "tapiro", "--colore", "#ffd6a5", "--firma", "boh", "--prova", "--dest", path.join(dir, "y")], { stdio: "pipe" }));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("hook prima del commit: parole, sottocomando vero, cartella, messaggio e autore", () => {
+  assert.deepEqual(words(`git commit -m "a b" -m 'c' && echo x`), ["git", "commit", "-m", "a b", "-m", "c", "&", "&", "echo", "x"]);
+  const c = gitCalls(`cd sub && git -C ../altro -c user.email=x@example.com commit -am "Fix" -m "Co-Authored-By: X <x@example.org>" --author "T <t@users.noreply.github.com>"`, "/r");
+  assert.equal(c.length, 1);
+  assert.equal(c[0].sub, "commit");
+  assert.equal(c[0].cwd, "/r/altro");
+  assert.deepEqual(c[0].conf, ["user.email=x@example.com"]);
+  const info = commitInfo(c[0]);
+  assert.match(info.message, /^Fix\n\nCo-Authored-By/);
+  assert.equal(info.author, "t@users.noreply.github.com");
+  assert.deepEqual(gitCalls("git stash push && git log --grep commit", "/r").map(x => x.sub), ["stash", "log"]); // non sono commit né push
+});
+
+test("privacy --staged: nomi con accenti e simboli letti, mai eseguiti", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-pv-"));
+  execFileSync("git", ["init", "-q"], { cwd: dir });
+  fs.writeFileSync(path.join(dir, "è x$(touch PWNED).txt"), "k=" + "ghp_" + "a".repeat(30));
+  execFileSync("git", ["add", "-A"], { cwd: dir });
+  assert.throws(() => execFileSync("node", [path.resolve("tools/privacy-check.mjs"), "--staged"], { cwd: dir, stdio: "pipe" }));
+  assert.ok(!fs.existsSync(path.join(dir, "PWNED")));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("lingue --todo: lo stdout è una patch valida anche quando mancano chiavi", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-i18n-"));
+  fs.cpSync("template/pwa-statica/locales", path.join(dir, "locales"), { recursive: true });
+  fs.cpSync("template/pwa-statica/js", path.join(dir, "js"), { recursive: true });
+  fs.mkdirSync(path.join(dir, "tools"));
+  for (const f of ["i18n-check.mjs", "i18n-merge.mjs"]) fs.copyFileSync(`template/pwa-statica/tools/${f}`, path.join(dir, "tools", f));
+  const it = JSON.parse(fs.readFileSync(path.join(dir, "locales/it.json"), "utf8"));
+  delete it["ui.close"];
+  fs.writeFileSync(path.join(dir, "locales/it.json"), JSON.stringify(it));
+  const todo = JSON.parse(execFileSync("node", ["tools/i18n-check.mjs", "--todo"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  assert.equal(Object.keys(todo.it).join(), "ui.close");
+  assert.ok(todo.de && Object.keys(todo.de).length > 10, "lingue assenti con tutte le chiavi");
+  fs.writeFileSync(path.join(dir, "p.json"), JSON.stringify({ it: { "ui.close": "Chiudi" } }));
+  execFileSync("node", ["tools/i18n-merge.mjs", "p.json"], { cwd: dir, stdio: "pipe" });
+  assert.equal(execFileSync("node", ["tools/i18n-check.mjs"], { cwd: dir, encoding: "utf8" }).trim(), "Traduzioni OK (2/42 lingue)");
   fs.rmSync(dir, { recursive: true, force: true });
 });

@@ -14,7 +14,7 @@ Rispondi SOLO con questo JSON:
 {"tipo":"analisi|funzione|correzione|revisione|revisione+correzioni","sola_lettura":true,"skill":["…"],"agent":"architetto|revisore|revisore-correttezza|verificatore-testi|ui-kawaii|traduttore|collaudatore|rilascio|direct","model":"haiku|sonnet|opus","effort":"low|medium|high","why":"max 15 parole"}
 ```
 
-- `sola_lettura: true` se la richiesta dice «solo lettura», «solo elenco», «non modificare», oppure è un'analisi o una revisione senza richiesta di applicare: allora nessuna scrittura nel repo, nemmeno documenti.
+- `sola_lettura: true` solo se la richiesta lo dice («solo lettura», «solo elenco», «non modificare» o simili): allora nessuna scrittura nel repo, nemmeno documenti. Un'analisi o una revisione senza queste parole segue la sua skill (la revisione corregge i punti sicuri).
 - `direct` + haiku/low per una riga o una domanda.
 - opus/high solo per una nuova app, una revisione, architettura, dati, sicurezza o logica difficile.
 - Più aree: elenca gli agenti in ordine in `why` e scegli il primo.

@@ -6,7 +6,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { lufs, peakDb, TARGET } from "./loudness.mjs";
 
-const RATE = 48000, SECONDS = 30;
+const RATE = 48000, SECONDS = 30, MUSIC_VOLUME = 0.35;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage();
 await page.setContent("<!DOCTYPE html><title>audio</title>");
@@ -31,7 +31,9 @@ for (const f of files) {
     const buf = await new OfflineAudioContext(2, rate, rate).decodeAudioData(bytes.buffer);
     return Array.from({ length: buf.numberOfChannels }, (_, i) => Array.from(buf.getChannelData(i)));
   }, [b64, RATE]);
-  tracks.push([`assets/${f}`, ch[0].length / RATE < 5 ? "effect" : "music", ch]);
+  // I brani lunghi si suonano con volume 0.35 (MUSIC_URL in js/music.js): si misura quello che si sente.
+  const music = ch[0].length / RATE >= 5;
+  tracks.push([`assets/${f}`, music ? "music" : "effect", music ? ch.map(c => c.map(v => v * MUSIC_VOLUME)) : ch]);
 }
 await browser.close();
 
