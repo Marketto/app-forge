@@ -86,5 +86,14 @@
   "bg.state.no": "I pause until you come back.",
   "bg.state.yes": "I keep going and let you know at the end.",
   "bg.state.yes-no-notes": "I keep going, but notifications are blocked: I can't let you know.",
-  "support.link": "Support the project"
+  "support.link": "Support the project",
+  "mascot.ev.idle": "Still here? Take a little break, then off we go!|I'm here when you need me!",
+  "mascot.ev.pet": "Purr… that tickles!|Hehe, I love cuddles!|More, more!",
+  "mascot.ev.hug": "A big hug for you!|Squeeze! You're the best!",
+  "mascot.ev.start": "Let's start! I'm with you.|Here we go!",
+  "mascot.ev.good": "Great!|Well done!|Yes, just like that!",
+  "mascot.ev.half": "Halfway there, keep going!|Already half done, wow!",
+  "mascot.ev.almost": "Almost there!|Just a little more!",
+  "mascot.ev.oops": "Oops! No worries, try again.|Happens to everyone, you've got this!",
+  "mascot.ev.done": "Done! You're amazing!|Hooray, all finished!"
 }

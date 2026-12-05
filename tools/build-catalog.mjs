@@ -71,14 +71,14 @@ const html = `<!doctype html>
 <body>
 <div class="wrap">
 <header class="top">
-  <button class="lion" id="lion" type="button" aria-label="${NOME}, il leone di app-forge">${lionSVG({ size: 56 })}</button>
+  <button class="lion mascot" id="lion" type="button" aria-label="${NOME}, il leone di app-forge">${lionSVG({ size: 56, uid: "fl" })}</button>
   <div class="ttl"><h1>${esc(data.titolo)}</h1><p class="ver">fatte con app-forge · v${esc(VERSIONE)}</p></div>
   <button class="ib" id="share" type="button" aria-label="Condividi">${SHARE}</button>
 </header>
 <p class="bubble" id="bubble" aria-live="polite" hidden></p>
 <p class="sub">${esc(data.sottotitolo)}</p>
 <details class="forge" id="forge">
-  <summary>${lionSVG({ size: 28 })}<span>Cos'è app-forge e come usarlo</span></summary>
+  <summary>${lionSVG({ size: 28, uid: "fs", mini: true })}<span>Cos'è app-forge e come usarlo</span></summary>
   <div class="forge-in">
     <p>app-forge è la «fabbrica» con cui nascono queste app: regole comuni (mascotte kawaii, 42 lingue, temi, accessibilità, privacy) e un assistente Claude che le applica. Puoi usarlo in diversi modi, a scelta:</p>
     <ul class="modes">
@@ -103,17 +103,23 @@ ${categorie.length > 1 ? `<nav class="chips" aria-label="Categorie">
   const FRASI = ${JSON.stringify(FRASI)};
   const $ = s => document.querySelector(s);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // R02: il leone parla al tocco e salta; gli occhi seguono il dito.
-  let n = 0, tmr;
+  // R02: il leone parla al tocco, salta o fa una capriola e si illumina; gli occhi seguono il dito, i riflessi al contrario
+  // (versione ridotta di js/mascot-live.js del modello, che è il riferimento: là ci sono attenuazione e gesti completi).
+  let n = 0, tmr, mt;
+  const svg = $("#lion svg"), tricks = ["jump", "flip", "wiggle"];
   $("#lion").addEventListener("click", () => {
-    const b = $("#bubble"); b.hidden = false; b.textContent = FRASI[n++ % FRASI.length];
+    const b = $("#bubble"); b.hidden = false; b.textContent = FRASI[n % FRASI.length];
     clearTimeout(tmr); tmr = setTimeout(() => { b.hidden = true; }, 5000);
-    if (!still) { const l = $("#lion"); l.classList.remove("jump"); void l.offsetWidth; l.classList.add("jump"); }
+    svg.dataset.mood = n % 3 === 1 ? "wow" : "joy"; clearTimeout(mt); mt = setTimeout(() => { svg.dataset.mood = "happy"; }, 1800);
+    if (!still) { const l = $("#lion"); l.classList.remove(...tricks); void l.offsetWidth; l.classList.add(tricks[n % tricks.length]); }
+    n++;
   });
   if (!still) addEventListener("pointermove", e => {
-    const p = $("#lion .m-pupils"), r = $("#lion").getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(2.5, d / 60);
-    p.style.transform = "translate(" + dx / d * k + "px," + dy / d * k + "px)";
+    const r = $("#lion").getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(2.6, d / 60);
+    const x = dx / d * k, y = dy / d * k * 0.8;
+    svg.querySelector(".m-look")?.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")");
+    svg.querySelectorAll(".m-shine").forEach(s => s.setAttribute("transform", "translate(" + (-x * 0.35).toFixed(2) + " " + (-y * 0.35).toFixed(2) + ")"));
   }, { passive: true });
   // R07: Condividi, altrimenti copia il link.
   const toast = t => { const d = Object.assign(document.createElement("div"), { className: "toast", role: "status", textContent: t }); document.body.append(d); setTimeout(() => d.remove(), 2500); };
@@ -136,7 +142,9 @@ ${categorie.length > 1 ? `<nav class="chips" aria-label="Categorie">
 `;
 
 fs.rmSync(OUT, { recursive: true, force: true });
-fs.cpSync(path.join(ROOT, "site"), OUT, { recursive: true });
+fs.cpSync(path.join(ROOT, "site"), OUT, { recursive: true, filter: f => !f.endsWith("mascot.mjs") }); // mascot.mjs serve solo qui, in Node
+// R01–R02: stesse animazioni della mascotte delle app (unica fonte nel modello), in coda allo stile del catalogo.
+fs.appendFileSync(path.join(OUT, "style.css"), "\n" + fs.readFileSync(path.join(ROOT, "template/pwa-statica/css/mascot.css"), "utf8"));
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "favicon.svg"), iconSVG()); // R04: favicon dal leone
 fs.copyFileSync(path.join(ROOT, "catalog/apps.json"), path.join(OUT, "apps.json"));

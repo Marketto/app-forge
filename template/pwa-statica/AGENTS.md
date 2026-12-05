@@ -41,13 +41,16 @@ Una riga o un controllo noto: fallo direttamente.
 ```
 index.html             shell: barra (Installa, Condividi, Musica, ?, Impostazioni), contenuto, piè con versione
 css/style.css          token e temi (chiaro, scuro, alto contrasto, daltonici), componenti, animazioni
+css/mascot.css         animazioni della mascotte (unica fonte, la usa anche il catalogo di app-forge)
 css/icons.css          GENERATO da npm run font (non toccare)
 js/app.js              avvio e collegamenti dell'interfaccia
 js/config.js           scelte dell'app (R01, R15, R16, R18)
 js/logic/              logica pura, testata (items, backup = esporta/importa)
 js/i18n.js             t(), LINGUE (le 42 obbligatorie)
-js/mascot.js           mascotte: unica fonte (funzione pura)
-js/mascot-live.js      mascotte viva: occhi, tocco, frasi, sonno
+js/mascot.js           mascotte: scheda e unica fonte (funzione pura)
+js/mascot-kit.js       kit della mascotte: occhi a strati, 8 stati, stili soft/cel, mini
+js/mascot-live.js      mascotte viva: sguardo, tocco, carezza, abbraccio, react(), frasi, sonno
+js/mascot-fx.js        effetti della mascotte: scintille, cuori, coriandoli
 js/theme.js            temi        js/share.js   Condividi       js/install.js  Installa
 js/update.js           aggiornamenti automatici             js/tour.js     wizard (passi con versione)
 js/legal.js            consenso + scarico di responsabilità js/usage.js    statistiche anonime
@@ -57,7 +60,7 @@ sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
 tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit, icons, build-font,
-                       colors, audio-check + loudness, commit-policy, hooks/ (hook di Claude Code)
+                       colors, audio-check + loudness, mascotte-check, mascotte-anteprima, commit-policy, hooks/
 .githooks/             controlli git prima del commit (attivati da npm install)
 docs/                  REQUISITI, TODO, MAPPA (generata), CASISTICA, COMPLETATE, LICENZE, decisioni/, proposte/
 tests/                 node --test
@@ -65,9 +68,10 @@ tests/                 node --test
 
 ## Comandi
 ```bash
-npm test          # logica, versione, lingue, legali, privacy, documenti, mappa aggiornata
+npm test          # logica, versione, lingue, legali, privacy, documenti, mappa aggiornata, mascotte
 npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe), volume dell'audio
 npm run serve     # http://localhost:8000
 npm run icons     # icone dalla mascotte          npm run font   # font di icone
 npm run mappa     # docs/MAPPA.md                 npm run audio  # volume di musica ed effetti (LUFS)
+npm run mascotte  # foglio della mascotte a 240, 96 e 48 px, chiaro e scuro (per la pagina di proposte)
 ```

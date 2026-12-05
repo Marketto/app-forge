@@ -17,8 +17,10 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/legal.js` | R14: privacy e condizioni d'uso da accettare al primo avvio e a ogni nuova versione del testo (POLICY_VERSION). | `POLICY_VERSION`, `accepted`, `gate`, `showLegal` |
 | `js/logic/backup.js` | R18: esporta e importa i dati da file (copia di sicurezza, passaggio a un altro dispositivo). Logica pura. | `makeBackup`, `readBackup` |
 | `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
-| `js/mascot-live.js` | R01–R02: mascotte viva e interattiva. Respira e galleggia, sbatte le ciglia, muove le parti secondarie (CSS, classe m-sway), | `mountMascot` |
-| `js/mascot.js` | R01: __MASCOTTE__ (__ANIMALE__). UNICA fonte della mascotte: la usano la pagina (js/mascot-live.js) e tools/icons.mjs. | `COLORS`, `tint`, `mascotSVG` |
+| `js/mascot-fx.js` | R02: effetti della mascotte (scintille, cuori, coriandoli) in un livello sopra la pagina. Solo transform e opacity; | `burst` |
+| `js/mascot-kit.js` | Kit della mascotte (R01): parti kawaii già curate come Hari (Hari Hari Puzzle) e Otto (Ottoteca). | `MOODS`, `GROUPS`, `PARTS`, `isColor`, `tint`, `star4`, `rnd`, `palette`, `buildMascot` |
+| `js/mascot-live.js` | R01–R02: mascotte viva e interattiva, come Hari e Otto. Il disegno si crea una volta: umori e gesti cambiano | `REACT`, `mountMascot` |
+| `js/mascot.js` | R01: __MASCOTTE__ (__ANIMALE__). UNICA fonte della mascotte: la usano la pagina (js/mascot-live.js), tools/icons.mjs, | `COLORS`, `SPEC`, `mascotSVG` |
 | `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `FILE_VOLUME`, `setMusic` |
 | `js/share.js` | R07: pulsante Condividi con icona standard. Condivisione di sistema, altrimenti copia il link. | `share` |
 | `js/store.js` | Dati solo sul dispositivo. Per molti dati passa a IndexedDB (vedi Ottoteca). | `load`, `save` |
@@ -43,6 +45,8 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tools/legal-check.mjs` | R14: ogni lingua dell'app ha privacy e condizioni con la stessa struttura dell'inglese, lo scarico di |  |
 | `tools/loudness.mjs` | Volume percepito (LUFS integrato, ITU-R BS.1770-4: filtro K e soglie) e picco di un segnale. Funzioni pure, testate. | `lufs`, `peakDb`, `TARGET` |
 | `tools/mappa.mjs` | docs/MAPPA.md: file → cosa fa → funzioni esportate. Serve agli agenti per leggere solo ciò che serve | `describe`, `buildMap` |
+| `tools/mascotte-anteprima.mjs` | R00/R01: anteprima della mascotte per la pagina di proposte: 240, 96 e 48 px (anche la mini), su chiaro e su scuro, | `sheet` |
+| `tools/mascotte-check.mjs` | R01: controllo automatico della mascotte (kit come Hari e Otto). Errori = cose che rompono animazioni, stati o leggibilità. | `checkMascot` |
 | `tools/privacy-check.mjs` | Blocca commit e pubblicazione se nei file finiscono dati sensibili (R20). Identico in app-forge e nel modello. | `MAX_BYTES`, `RULES`, `norm`, `hash`, `scanText` |
 | `tools/ui-audit.mjs` | R09–R11: controllo dell'interfaccia con Playwright + axe-core (WCAG 2.2 AA). |  |
 | `tests/background.test.mjs` |  |  |
@@ -51,6 +55,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/i18n.test.mjs` |  |  |
 | `tests/items.test.mjs` |  |  |
 | `tests/loudness.test.mjs` |  |  |
+| `tests/mascot.test.mjs` |  |  |
 | `tests/sw.test.mjs` | R06: la cache offline elenca solo file che esistono (altrimenti l'installazione del service worker fallisce |  |
 | `tests/tour.test.mjs` | Al primo avvio della versione attuale compaiono tutti i passi veri. |  |
 | `tests/version.test.mjs` | La versione è scritta in più posti: devono coincidere, altrimenti i telefoni non ricevono l'aggiornamento (R06). |  |

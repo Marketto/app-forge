@@ -1,0 +1,110 @@
+{
+  "id": "app-forge-2026-12-05-mascotte",
+  "titolo": "Mascotte con il kit (M01–M21)",
+  "app": "app-forge",
+  "contesto": "Obiettivo: mascotte curate come Hari (Hari Hari) e Otto (Ottoteca) in ogni app nuova. Fatto nel modello: kit js/mascot-kit.js (occhi a strati, 8 stati con data-mood, stile soft o cel, contorno colorato, versione mini per 48 px), mascotte viva (sguardo con riflessi, tocco con trucchi, carezza, abbraccio, react() agli eventi, pausa e sonno, scintille e coriandoli), scheda della mascotte, controllo automatico (npm test) e foglio di anteprima. Provato nel browser su un'app creata dal modello: nessun errore. Ogni foglio: espressioni a 240 px, poi 96 px, 48 px e la mini a 48 px, su chiaro e su scuro. Le mascotte delle app esistenti non cambiano: si portano dopo, una alla volta, con migliora-app.",
+  "proposte": [
+    {
+      "id": "P1",
+      "titolo": "Stile di base del modello",
+      "regole": [
+        "R01",
+        "R02"
+      ],
+      "lavoro": "fatto",
+      "descrizione": "La mascotte che riceve ogni app nuova (qui un orsetto pesca). Lo stile si può sempre cambiare nella scheda (SPEC.style).",
+      "pro": [
+        "Occhi lucidi a strati, guance, zampe con cuscinetti",
+        "8 espressioni senza ridisegno",
+        "Mini leggibile a 48 px"
+      ],
+      "contro": [
+        "Il disegno vecchio delle app già create non cambia da solo"
+      ],
+      "prima": {
+        "img": "2026-12-05-mascotte/modello-prima.png",
+        "alt": "Vecchia mascotte del modello: happy, wow, sleep, poi 96 e 48 px"
+      },
+      "varianti": [
+        {
+          "id": "A",
+          "titolo": "Soft (sfumature, come Hari)",
+          "dopo": {
+            "img": "2026-12-05-mascotte/modello-soft.png",
+            "alt": "Kit in stile soft: happy, joy, wow, sleep, love e misure piccole"
+          }
+        },
+        {
+          "id": "B",
+          "titolo": "Cel (bande nette, come Otto)",
+          "dopo": {
+            "img": "2026-12-05-mascotte/modello-cel.png",
+            "alt": "Kit in stile cel: happy, joy, wow, sleep, love e misure piccole"
+          }
+        }
+      ],
+      "dispositivo": "pc"
+    },
+    {
+      "id": "P2",
+      "titolo": "Forgino, il leone del catalogo",
+      "regole": [
+        "R01",
+        "R04"
+      ],
+      "lavoro": "piccolo",
+      "descrizione": "Forgino rifatto con il kit: criniera arancio, coda lunga, muso, martellino sul fianco. Cambiano site/mascot.mjs, la favicon e l'icona del catalogo.",
+      "pro": [
+        "Stesso stile delle app nuove",
+        "Espressioni e gesti come nelle app"
+      ],
+      "contro": [
+        "Il catalogo va rigenerato (icona e favicon)"
+      ],
+      "prima": {
+        "img": "2026-12-05-mascotte/forgino-prima.png",
+        "alt": "Forgino attuale"
+      },
+      "varianti": [
+        {
+          "id": "A",
+          "titolo": "Soft",
+          "dopo": {
+            "img": "2026-12-05-mascotte/forgino-soft.png",
+            "alt": "Forgino col kit, stile soft"
+          }
+        },
+        {
+          "id": "B",
+          "titolo": "Cel",
+          "dopo": {
+            "img": "2026-12-05-mascotte/forgino-cel.png",
+            "alt": "Forgino col kit, stile cel"
+          }
+        }
+      ],
+      "dispositivo": "pc"
+    },
+    {
+      "id": "P3",
+      "titolo": "Varietà del kit (solo da vedere)",
+      "regole": [
+        "R01"
+      ],
+      "lavoro": "fatto",
+      "descrizione": "Con gli stessi pezzi: gatto, coniglio, riccio, topolino a macchie; per ognuno soft e cel. Serve a giudicare se il kit basta per animali diversi o se servono pezzi nuovi.",
+      "pro": [
+        "Sagome riconoscibili",
+        "Nessun nero puro nei contorni"
+      ],
+      "contro": [
+        "Pinne, ali e becchi non ci sono ancora: si aggiungono al kit quando servono"
+      ],
+      "dopo": {
+        "img": "2026-12-05-mascotte/zoo.png",
+        "alt": "Quattro animali in stile soft e cel"
+      },
+      "dispositivo": "pc"
+    }
+  ]
+}

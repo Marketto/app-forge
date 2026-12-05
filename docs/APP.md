@@ -10,8 +10,9 @@ Quando serve una soluzione già fatta, prendila da qui invece di riscriverla. Mo
 | Controllo dati sensibili | Kapibo, Lunibù | `tools/privacy-check.mjs`, `npm run check:secrets` |
 | Controllo traduzioni in 39 lingue | Turnotto, Schiaccia PDF | `tools/i18n-check.mjs`, `tools/check-i18n.mjs` |
 | Font di icone da SVG | Turnotto, Kapibo, Ottoteca | `npm run icons`, `tools/build-icons.py` |
+| Kit della mascotte (occhi a strati, stati, soft/cel, mini) | modello di app-forge | `js/mascot-kit.js`, `js/mascot.js`, `css/mascot.css` |
+| Mascotte viva (sguardo, tocco, carezza, abbraccio, eventi) | modello di app-forge (origine: Ottoteca `app/js/otto.js`) | `js/mascot-live.js`, `js/mascot-fx.js` |
 | Mascotte da una fonte unica | Schiaccia PDF, Printopus | `tools/mascot.mjs`, `tools/mascot/takotta.py` |
-| Mascotte interattiva | Ottoteca | `app/js/otto.js` |
 | OCR e PDF nel browser | Schiaccia PDF (Kapibo lo riusa dallo stesso dominio) | `motore.js`, `vendor/` |
 | Sincronizzazione Dropbox / Google Drive | Kapibo, Mochi Spesa | `js/sync/` (Kapibo), `js/dropbox.js` (Mochi) |
 | Icona per registrare l'app presso un servizio cloud | Mochi Spesa, Tako Maker, app-forge | `branding/app-icon-iso.svg` (Mochi), `tools/mascot/branding/` (Tako), `tools/icona-cloud.mjs` (app-forge, per tutte) |

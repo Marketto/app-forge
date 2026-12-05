@@ -43,14 +43,7 @@ a { color: inherit; }
 .modes code { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--bg); font-size: .85rem; overflow-wrap: anywhere; }
 .cp { min-height: 44px; margin-top: 6px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; max-width: calc(100vw - 32px); overflow-wrap: anywhere; }
-/* Leone: respiro, ciglia, salto (spenti da «riduci movimento») */
-.m-body { transform-origin: 80px 140px; animation: breathe 3.6s ease-in-out infinite; }
-.m-eyes { transform-origin: 80px 60px; animation: blink 5.2s infinite; }
-.m-pupils { transition: transform .12s ease-out; }
-.jump { animation: jump .55s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes breathe { 50% { transform: scale(1.025, .975); } }
-@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-@keyframes jump { 30% { transform: translateY(-10px) scale(1.04, .96); } 60% { transform: scale(.97, 1.03); } }
+/* Forgino: le animazioni della mascotte arrivano da template/pwa-statica/css/mascot.css (incorporato da build-catalog). */
 /* Schermi larghi: spiegazione in una colonna laterale */
 @media (min-width: 1100px) {
   .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "top forge" "bubble forge" "sub forge" "chips forge" "main forge"; column-gap: 24px; align-items: start; padding: 0 16px; }

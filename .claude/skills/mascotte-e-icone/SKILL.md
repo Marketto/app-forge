@@ -10,24 +10,30 @@ description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/
 - **Chiedi prima**: 3 proposte + «nessuna mascotte» nella pagina di proposte (skill `proposte`), e fai scegliere. Animale mai già usato (`catalog/apps.json`).
 - **Originale**: non deve ricordare personaggi, mascotte di marchi o loghi esistenti (forma, colori e accessori tipici); se una proposta ci somiglia, cambiala prima di mostrarla.
 - **Stile kawaii giapponese anni '90/2000**: testa grande e corpo piccolo, occhioni lucidi con due riflessi, guance rosa, contorno morbido scuro (non nero puro), pastello, un accessorio riconoscibile. Leggibile a 48 px.
-- **Disegno curato, mai da clipart piatta** (riferimento: `js/mascot.js` di [Sumi Note](https://github.com/Marketto/sumi-note)):
-  - **volume**: gradiente radiale sul corpo (luce in alto a sinistra → colore → ombra in basso a destra, tinte da `tint()`), parti secondarie con gradiente proprio;
-  - **riflessi**: macchia speculare morbida in alto, un punto di luce netto, luce di contorno sottile sul lato in ombra;
-  - **ombre**: ombra a terra sfumata (`m-ground`), ombre di contatto dove le parti si toccano (testa sul corpo, mano sull'oggetto);
-  - **occhi**: iride con gradiente, riflesso grande + piccolo + arco di luce in basso, ciglia;
-  - **dettagli** dell'animale (macchie, strisce, pelo, ventose, pinne…) e dell'accessorio (legno, metallo, gomma…); guance sfumate con i trattini kawaii;
-  - id dei gradienti unici per ogni SVG (`uid`), perché nella pagina ci sono più mascotte.
-- **Fonte unica** `js/mascot.js`: `mascotSVG({ mood, size, uid })`, funzione pura. Mantieni i gruppi `m-body` (respiro), `m-eyes` (ciglia), `m-pupils` (occhi che seguono), `m-ground` (ombra) e `data-mood` sull'SVG: `js/mascot-live.js` e il CSS li animano.
-- **Animazioni fluide e realistiche** (CSS del modello + `js/mascot-live.js`):
-  - easing morbidi (`--ease`, cubic-bezier), mai `linear`; durate diverse tra le parti così il movimento non sembra meccanico;
-  - respiro + galleggiamento con l'ombra a terra che si stringe; ciglia naturali (anche doppio battito);
-  - occhi che inseguono il dito con attenuazione e, se nessuno tocca, si guardano intorno da soli;
-  - parti secondarie (`class="m-sway"`, `--d` sfalsato) che ondeggiano dopo il corpo; forme che si deformano (pinne, code) con `<animate>` SVG;
-  - salto con anticipazione, schiacciamento, allungamento e assestamento; cambio di stato senza scatti (fase in `--t`, `setCurrentTime`);
-  - tutto spento da «riduci movimento» (CSS e `pauseAnimations()`).
-- **Controllo visivo**: prima di consegnare, render dei 4 stati a 240 px e a 48 px su sfondo chiaro e scuro, più alcuni fotogrammi in movimento.
-- **Stati**: almeno `happy`, `think`, `wow`, `sleep`; reazioni ≤ 800 ms.
-- **Frasi** in `locales/*.json` sotto `mascot.ev.*`: più varianti separate da `|`, brevi, gentili, motivazionali, mai giudicanti. Al tocco: `mascot.ev.cheer`.
+- **Prima la scheda** (in `js/mascot.js`: forma e carattere in `SPEC`, colori in `COLORS`; da mostrare nella pagina di proposte):
+  - nome e **carattere in tre parole** (guidano frasi, gesti e ritmo delle animazioni);
+  - **stile**: `soft` (sfumature, come Hari di Hari Hari Puzzle) o `cel` (bande nette, come Otto di Ottoteca), uno solo su tutte le parti;
+  - **sagoma**: orecchie, coda, corona (aculei, criniera, ciuffo), muso, baffi, macchie; deve riconoscersi anche come silhouette;
+  - **accessorio** che racconta l'app, tenuto tra le zampe;
+  - **colori**: corpo, guance, iride; il contorno è una tinta scura del corpo, mai nero.
+- **Si disegna con il kit** `js/mascot-kit.js` (`buildMascot`), non da zero. Il kit dà già:
+  - proporzioni chibi (testa ~55%, occhi grandi e bassi, corpo seduto con zampe a cuscinetti, ombra a terra);
+  - occhi a strati: iride sfumata o a bande, pupilla, riflesso colorato, due riflessi bianchi, stellina, palpebra e ciglia;
+  - otto stati nello stesso disegno: `happy`, `joy`, `wow`, `think`, `sleep`, `oops`, `sad`, `love` (si cambiano con `data-mood`, senza ridisegnare);
+  - contorno di tre spessori (`m-ol`, `var(--m-line)`), che in alto contrasto prende il colore del testo;
+  - versione **mini** (`mini: true`): solo la testa, per favicon (`icons/favicon.svg`), logo, notifiche e 48 px;
+  - id unici per ogni SVG (`uid`).
+  Nelle app il kit è una copia: le parti proprie (un accessorio, un dettaglio) vanno in `SPEC` di `js/mascot.js`, come `accessory`. Una parte che serve a più app (pinne, ali, becco) si aggiunge al kit in app-forge, con il suo test, e si porta nelle app con `porta-funzione`.
+- **Fonte unica** `js/mascot.js`: `mascotSVG({ mood, size, uid, mini })`, pura se si passa `uid`. Gruppi animati da `css/mascot.css` e `js/mascot-live.js`: elenco in `GROUPS` e `PARTS` di `js/mascot-kit.js` (tra cui `m-look` sguardo, `m-shine` riflessi, `m-lids` ciglia).
+- **Viva e interattiva** (`js/mascot-live.js`, già nel modello):
+  - respiro, ciglia, orecchie, coda e corona sfalsate, con easing morbidi;
+  - occhi che inseguono il dito con attenuazione, riflessi che si spostano al contrario; da sola si guarda intorno;
+  - tocco = salto o un trucco a turno (capriola, dondolio, saluto); trascinare sopra = carezza (fusa, cuori, poi `love`); tenere premuto = abbraccio;
+  - `mascot.react("start"|"good"|"half"|"almost"|"oops"|"done")` agli eventi dell'app, con scintille o coriandoli;
+  - pausa: incoraggiamento dopo 45 s, sonno dopo 2 minuti;
+  - con «riduci movimento» resta ferma ma parla.
+- **Controlli**: `node tools/mascotte-check.mjs` (gruppi, stati, riflessi, contorno, mini; gira anche in `npm test` con `tests/mascot.test.mjs`) e `npm run mascotte` (foglio a 240, 96 e 48 px, su chiaro e scuro, con tre espressioni) da mettere nella pagina di proposte.
+- **Frasi** in `locales/*.json` sotto `mascot.ev.*`: più varianti separate da `|`, brevi, gentili, motivazionali, mai giudicanti, nel carattere della scheda. Al tocco `cheer`; poi `pet`, `hug`, `idle`, `sleep` e gli eventi di `react`.
 
 ## Icone dell'interfaccia (R03)
 - Nuove icone o stile delle icone in alternativa: prima la pagina di proposte (R00).

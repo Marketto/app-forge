@@ -6,8 +6,8 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | Regola | Nel modello | Esempio in un'app |
 |---|---|---|
 | R00 Scelte grafiche in pagina | `tools/proposte.mjs` (skill `proposte`) | `docs/proposte/` di app-forge (pagina del leone) |
-| R01 Mascotte kawaii animata, curata (volumi, riflessi, ombre, dettagli) e con movimenti fluidi | `js/mascot.js` (fonte unica), animazioni in `css/style.css` e `js/mascot-live.js` | Sumi Note `js/mascot.js` (riferimento: gradienti, pinna che ondeggia, parti sfalsate), Ottoteca `app/js/otto.js` (occhi che seguono) |
-| R02 Mascotte interattiva | `js/mascot-live.js`, frasi `mascot.ev.*` | Kapibo `cheer.js` |
+| R01 Mascotte kawaii animata, curata (volumi, riflessi, ombre, dettagli) e con movimenti fluidi | `js/mascot.js` (scheda e fonte unica) disegnata con `js/mascot-kit.js`; animazioni in `css/mascot.css` e `js/mascot-live.js`; controlli `tools/mascotte-check.mjs`, `tools/mascotte-anteprima.mjs` | Hari Hari Puzzle (Hari: occhi a strati, stati, stile soft), Ottoteca `app/js/otto.js` (Otto: stile cel, gesti, effetti), Sumi Note `js/mascot.js` (gradienti, parti sfalsate) |
+| R02 Mascotte interattiva | `js/mascot-live.js` (tocco, carezza, abbraccio, `react()` agli eventi, pausa), frasi `mascot.ev.*` | Kapibo `cheer.js`, Ottoteca |
 | R03 Icone in font | `tools/icons/icons.mjs` → `npm run font` | Kapibo `tools/build-font.mjs`, Turnotto `tools/build-icons.py` |
 | R04 Icona dell'app | `tools/icons.mjs` (sfondo calcolato) | Printopus `tools/mascot/takotta.py` |
 | R05 Installabile | `js/install.js`, `manifest.webmanifest` | Kapibo (scheda «Installa») |

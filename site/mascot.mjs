@@ -1,6 +1,7 @@
 // Forgino, il leone di app-forge (R01). UNICA fonte: la usano tools/build-catalog.mjs (pagina, favicon) e la pagina.
-// Gruppi animati dal CSS: m-body (respiro), m-eyes (ciglia), m-pupils (occhi che seguono).
-const INK = "#5a3a2e", SKIN = "#ffd27f", MANE = ["#f29a3e", "#f7b45c"];
+// Disegnato con il kit delle app (template/pwa-statica/js/mascot-kit.js), stile soft scelto nella pagina di proposte
+// del 2026-12-05. Gruppi animati dal CSS del catalogo: m-body, m-lids, m-head, m-ear, m-tail, m-crown, m-look, m-shine.
+import { buildMascot } from "../template/pwa-statica/js/mascot-kit.js";
 export const ICON_BG = "#3d6fb6"; // R04: blu che esalta l'arancio (contrasto ≥ 3:1)
 export const NOME = "Forgino";
 export const FRASI = [
@@ -11,33 +12,17 @@ export const FRASI = [
   "Toccami ancora, mi fa il solletico!",
 ];
 
-export function lionSVG({ size = 160, mood = "happy" } = {}) {
-  const cx = 80, cy = 62, n = 14, r = 40;
-  let mane = "";
-  for (let i = 0; i < n; i++) {
-    const a = (2 * Math.PI * i) / n, x = (cx + r * Math.cos(a)).toFixed(1), y = (cy + r * Math.sin(a)).toFixed(1);
-    mane += `<ellipse cx="${x}" cy="${y}" rx="15" ry="12.3" transform="rotate(${Math.round((a * 180) / Math.PI + 90)} ${x} ${y})" fill="${MANE[i % 2]}" stroke="${INK}" stroke-width="2.2"/>`;
-  }
-  const eyes = mood === "wow" ? 10 : 8.5;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="${size}" height="${size}" aria-hidden="true" focusable="false">
-<ellipse cx="80" cy="150" rx="38" ry="5" fill="${INK}" opacity=".12"/>
-<g class="m-body">
-<ellipse cx="80" cy="112" rx="27" ry="22" fill="${SKIN}" stroke="${INK}" stroke-width="2.6"/><ellipse cx="80" cy="116" rx="15" ry="13" fill="#fff6e6"/>
-<ellipse cx="66" cy="132" rx="9" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/><ellipse cx="94" cy="132" rx="9" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>
-<path d="M105 120q20 4 14-14" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="119" cy="104" r="5" fill="#e08a3a" stroke="${INK}" stroke-width="2"/>
-${mane}
-<circle cx="80" cy="62" r="34" fill="${SKIN}" stroke="${INK}" stroke-width="2.6"/>
-<circle cx="52" cy="36" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/><circle cx="52" cy="36" r="4.5" fill="#ff9fb3"/>
-<circle cx="108" cy="36" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/><circle cx="108" cy="36" r="4.5" fill="#ff9fb3"/>
-<ellipse cx="80" cy="74" rx="15" ry="11" fill="#fff6e6"/>
-<g class="m-eyes"><ellipse cx="67" cy="60" rx="7" ry="${eyes}" fill="${INK}"/><ellipse cx="93" cy="60" rx="7" ry="${eyes}" fill="${INK}"/>
-<g class="m-pupils" fill="#fff"><circle cx="69.5" cy="56.5" r="2.8"/><circle cx="95.5" cy="56.5" r="2.8"/><circle cx="65" cy="63.5" r="1.3"/><circle cx="91" cy="63.5" r="1.3"/></g></g>
-<ellipse cx="58" cy="71" rx="6.5" ry="4" fill="#ff9fb3" opacity=".85"/><ellipse cx="102" cy="71" rx="6.5" ry="4" fill="#ff9fb3" opacity=".85"/>
-<path d="M76 69h8l-4 4z" fill="${INK}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M80 73v3M80 76q-4 4-7 1M80 76q4 4 7 1" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-<g transform="translate(40 108) rotate(-30)"><rect x="-2.5" y="-2" width="5" height="24" rx="2.5" fill="#b9814f" stroke="${INK}" stroke-width="2"/><rect x="-11" y="-10" width="22" height="11" rx="3.5" fill="#c9c3d6" stroke="${INK}" stroke-width="2.2"/></g>
-</g></svg>`;
+/** Scheda di Forgino: fabbro allegro, paziente, orgoglioso; criniera arancio, coda lunga, martellino. */
+export const SPEC = {
+  style: "soft", ears: "round", tail: "long", crown: "mane", muzzle: true,
+  colors: { body: "#ffd27f", crown: "#f29a3e", cheek: "#ff9fb3", iris: "#6b3fd0" },
+  accessory: (c, { L, W }) => `<g transform="translate(88 104) rotate(32) scale(.9)"><rect x="-2.2" y="-4" width="4.4" height="22" rx="2.2" fill="#c08a58" ${L(W.det)}/><rect x="-10" y="-12" width="20" height="10" rx="3.2" fill="#cfc9dc" ${L(W.part)}/><path d="M-7-10h9" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`,
+};
+
+/** Forgino in SVG. mood: happy, joy, wow, think, sleep, oops, sad, love; mini = solo la testa (favicon, 28 px). */
+export function lionSVG({ size = 160, mood = "happy", uid = "fg", mini = false } = {}) {
+  return buildMascot(SPEC, { size, mood, uid, mini, label: "" });
 }
 
-/** Icona/favicon: leone su sfondo pieno arrotondato. */
-export const iconSVG = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="36" fill="${ICON_BG}"/>${lionSVG().replace(/<svg[^>]*>|<\/svg>/g, "").replace('class="m-body"', 'transform="translate(8 2) scale(.9)"')}</svg>`;
+/** Icona/favicon: la versione mini di Forgino su sfondo pieno arrotondato. */
+export const iconSVG = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="27" fill="${ICON_BG}"/><g transform="translate(6 6) scale(.9)">${lionSVG({ uid: "fi", mini: true }).replace(/<svg[^>]*>|<\/svg>/g, "")}</g></svg>`;

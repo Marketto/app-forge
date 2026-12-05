@@ -12,6 +12,7 @@ js/sync/
 js/dropbox.js
 # Generato da npm run icons nelle app
 icons/icon.svg
+icons/favicon.svg
 docs/ANDROID.md
 tools/commit-policy.json
 docs/decisioni/NNNN-titolo.md

@@ -4,7 +4,7 @@ import { CONFIG } from "./config.js";
 import { t, setLang, chooseLang, preferred, LINGUE, lang } from "./i18n.js";
 import { getTheme, setTheme } from "./theme.js";
 import { mascotSVG } from "./mascot.js";
-import { mountMascot } from "./mascot-live.js";
+import { mountMascot, REACT } from "./mascot-live.js";
 import { toast } from "./ui.js";
 import { share } from "./share.js";
 import { setupInstall } from "./install.js";
@@ -20,7 +20,8 @@ import { makeBackup, readBackup } from "./logic/backup.js";
 
 const $ = s => document.querySelector(s);
 let state = load();
-let mascot = { say: (ev) => toast(t(`mascot.ev.${ev}`)) }; // senza mascotte i messaggi diventano avvisi
+const notice = ev => toast(t(`mascot.ev.${ev}`));
+let mascot = { say: notice, react: ev => notice(REACT[ev] ? ev : "good"), draw: () => {}, destroy: () => {} }; // senza mascotte i messaggi diventano avvisi
 
 function render() {
   $("#list").replaceChildren(...state.items.map(i => {
@@ -81,7 +82,7 @@ async function start() {
   await setLang(preferred());
   setTheme(getTheme());
   if (CONFIG.mascot) {
-    $("#logo").innerHTML = mascotSVG({ size: 44 });
+    $("#logo").innerHTML = mascotSVG({ size: 44, mini: true, uid: "logo" });
     mascot = mountMascot($("#mascot"), $("#bubble"));
     $("#logo").onclick = () => mascot.say("cheer");
   } else {

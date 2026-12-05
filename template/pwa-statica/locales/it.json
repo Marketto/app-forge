@@ -86,5 +86,14 @@
   "bg.state.no": "Mi fermo finché non torni.",
   "bg.state.yes": "Continuo e ti avviso alla fine.",
   "bg.state.yes-no-notes": "Continuo, ma le notifiche sono bloccate: non posso avvisarti.",
-  "support.link": "Sostieni il progetto"
+  "support.link": "Sostieni il progetto",
+  "mascot.ev.idle": "Sei ancora qui? Una pausetta e poi si riparte!|Ci sono, quando vuoi!",
+  "mascot.ev.pet": "Fusa… che solletico!|Ihih, adoro le coccole!|Ancora, ancora!",
+  "mascot.ev.hug": "Un abbraccio grande grande!|Strizz! Sei il migliore!",
+  "mascot.ev.start": "Si comincia! Sono con te.|Pronti, via!",
+  "mascot.ev.good": "Bravo!|Ben fatto!|Sì, proprio così!",
+  "mascot.ev.half": "Sei a metà, continua!|Già metà, che forza!",
+  "mascot.ev.almost": "Ci sei quasi!|Ancora un pochino!",
+  "mascot.ev.oops": "Ops! Niente paura, riprova.|Capita a tutti, ce la fai!",
+  "mascot.ev.done": "Fatto! Sei fantastico!|Evviva, tutto finito!"
 }

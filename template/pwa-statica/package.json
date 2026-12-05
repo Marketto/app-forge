@@ -13,7 +13,8 @@
     "serve": "python3 -m http.server 8000",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "mappa": "node tools/mappa.mjs",
-    "audio": "node tools/audio-check.mjs"
+    "audio": "node tools/audio-check.mjs",
+    "mascotte": "node tools/mascotte-anteprima.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

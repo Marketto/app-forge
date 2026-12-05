@@ -17,3 +17,5 @@ Formato: sintomo → causa → rimedio → dove.
 | Simbolo grigio chiaro invisibile sull'adesivo | SVG scaricato con `fill` sulla radice | colori del simbolo portati al colore del tratto | `tools/box-icon.mjs` (`symbol24`) |
 | `npm test` rosso su privacy-check dopo aver aggiunto test | token, chiavi o email finti scritti per intero nei test | comporre i valori a runtime (`"ghp" + "_" + …`), email solo `@example.com` | `tests/controlli.test.mjs` |
 | Un nome di file eseguiva comandi nel controllo dei dati | `git show` lanciato in una shell con il nome del file | `execFileSync` senza shell ed elenco con `-z` | `tools/privacy-check.mjs` |
+| Prova nel browser che si blocca o «Target page closed» nel contenitore | Chromium senza memoria condivisa sufficiente (`/dev/shm` piccolo) | lanciare con `args: ["--disable-dev-shm-usage"]` | script Playwright di prova |
+| Clic di Playwright sulla mascotte che va in timeout | la mascotte respira sempre, quindi non è mai «ferma» | `click({ force: true })` o `page.mouse.click(x, y)`; chiudere prima consenso e tour | prove dei gesti della mascotte |
