@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lufs, peakDb } from "../tools/loudness.mjs";
 
-const sine = (amp, f, rate, secs) => Float32Array.from({ length: rate * secs }, (_, i) => amp * Math.sin(2 * Math.PI * f * i / rate));
+const sine = (amp, f, rate, secs) => Float32Array.from({ length: Math.round(rate * secs) }, (_, i) => amp * Math.sin(2 * Math.PI * f * i / rate));
 
 test("LUFS come BS.1770: seno a 1 kHz a −20 dBFS ≈ −23 LUFS", () => {
   const L = lufs([sine(0.1, 997, 48000, 5)], 48000);
@@ -24,4 +24,9 @@ test("soglia relativa: un tratto molto più debole non abbassa il risultato", ()
 
 test("altre frequenze di campionamento: 44,1 kHz vicino ai 48 kHz", () => {
   assert.ok(Math.abs(lufs([sine(0.1, 997, 44100, 4)], 44100) - -23) < 0.4);
+});
+
+test("suoni brevi (sotto 0,4 s): misura su un blocco solo, mai -Infinity", () => {
+  const L = lufs([sine(0.1, 997, 48000, 0.2)], 48000);
+  assert.ok(Number.isFinite(L) && Math.abs(L - -23) < 0.5, `L=${L}`);
 });

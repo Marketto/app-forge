@@ -1,6 +1,6 @@
 // Pagina per indicare un punto disegnando su un'immagine (skill segna-punto). Funziona da telefono e da PC,
 // anche senza server: i segni diventano coordinate in % dentro un prompt da copiare e incollare.
-//   node tools/segna.mjs <immagine.png|jpg|webp> [-o pagina.html] [--domanda "Dove vuoi il pulsante?"]
+//   node tools/segna.mjs <immagine.png|jpg|webp|gif|svg> [-o pagina.html] [--domanda "Dove vuoi il pulsante?"]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -97,7 +97,7 @@ new ResizeObserver(size).observe(cv); img.complete ? size() : img.addEventListen
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), file = a.find(x => !x.startsWith("-") && a[a.indexOf(x) - 1] !== "-o" && a[a.indexOf(x) - 1] !== "--domanda");
   const val = k => (a.indexOf(k) >= 0 ? a[a.indexOf(k) + 1] : "");
-  if (!file) { console.error("Uso: node tools/segna.mjs <immagine.png|jpg|webp> [-o pagina.html] [--domanda \"…\"]"); process.exit(1); }
+  if (!file) { console.error("Uso: node tools/segna.mjs <immagine.png|jpg|webp|gif|svg> [-o pagina.html] [--domanda \"…\"]"); process.exit(1); }
   const outFile = val("-o") || file.replace(/\.[^.]+$/, "") + "-segna.html";
   try { fs.writeFileSync(outFile, segnaDaFile(file, val("--domanda"))); } catch (e) { console.error(e.message); process.exit(1); }
   console.log(`Pagina pronta: ${outFile} (aprila dal telefono o dal PC; pubblicala come artifact per vederla in remoto)`);

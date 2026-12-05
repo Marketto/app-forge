@@ -1,36 +1,45 @@
 // Hook di Claude Code (PreToolUse su Bash): prima di git commit o git push controlla i dati sensibili
 // e la regola sulle firme dei commit (tools/commit-policy.json, se c'è), nel repo su cui agisce il comando.
-// Se qualcosa non va, il comando non parte (exit 2). La garanzia piena resta l'hook git (.githooks/, npm install).
+// Se qualcosa non va, il comando non parte (exit 2). Prudente: con git add nello stesso comando controlla tutti i file
+// (anche non aggiunti); push controlla l'albero di lavoro. Messaggi da -F -, --amend --no-edit e simili non si vedono qui:
+// li controlla l'hook git commit-msg (.githooks/, attivo dopo npm install), che resta la garanzia piena.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkCommit, readPolicy } from "../commit-policy.mjs";
 
-/** Divide una riga di shell in parole (virgolette semplici e doppie, \n nelle stringhe ANSI-C non serve). */
-export function words(cmd) {
+/** Divide una riga di shell in parole: virgolette, separatori (; & | e a capo), variabili $X e ${X} espanse da `env`
+ *  (non dentro le virgolette semplici). */
+export function words(cmd, env = process.env) {
   const out = []; let cur = "", q = null, has = false;
+  const push = () => { if (cur || has) out.push(cur); cur = ""; has = false; };
   for (let i = 0; i < cmd.length; i++) {
     const c = cmd[i];
+    if (c === "$" && q !== "'") {
+      const m = /^\$(?:\{(\w+)\}|(\w+))/.exec(cmd.slice(i));
+      if (m) { cur += env[m[1] || m[2]] ?? ""; has = true; i += m[0].length - 1; continue; }
+    }
     if (q) { if (c === q) q = null; else if (c === "\\" && q === '"' && i + 1 < cmd.length) cur += cmd[++i]; else cur += c; continue; }
     if (c === "'" || c === '"') { q = c; has = true; continue; }
-    if (/\s/.test(c)) { if (cur || has) out.push(cur); cur = ""; has = false; continue; }
-    if (";&|".includes(c)) { if (cur || has) out.push(cur); cur = ""; has = false; out.push(c); continue; }
+    if (c === "\n" || ";&|".includes(c)) { push(); out.push(c === "\n" ? ";" : c); continue; }
+    if (/\s/.test(c)) { push(); continue; }
     cur += c;
   }
-  if (cur || has) out.push(cur);
+  push();
   return out;
 }
 
 /** Le chiamate a git del comando: { cwd, sub, args } con il sottocomando vero (non una parola qualsiasi). */
-export function gitCalls(cmd, base = process.cwd()) {
-  const w = words(cmd), calls = [];
+export function gitCalls(cmd, base = process.cwd(), env = process.env) {
+  const w = words(cmd, env), calls = [];
   let cwd = base;
   for (let i = 0; i < w.length; i++) {
     if (w[i] === "cd" && w[i + 1]) { cwd = path.resolve(cwd, w[i + 1]); i++; continue; }
     if (w[i] !== "git") continue;
     let j = i + 1, dir = cwd;
-    const conf = [];
+    const conf = [], vars = {};
+    for (let k = i - 1; k >= 0 && /^[A-Z_][A-Z0-9_]*=/.test(w[k]); k--) { const [n, ...v] = w[k].split("="); vars[n] = v.join("="); } // GIT_AUTHOR_EMAIL=… git
     while (j < w.length && w[j].startsWith("-")) {
       if (w[j] === "-C") { dir = path.resolve(dir, w[++j] || "."); }
       else if (w[j] === "-c") conf.push(w[++j] || "");
@@ -38,7 +47,7 @@ export function gitCalls(cmd, base = process.cwd()) {
     }
     const sub = w[j] || "", args = [];
     for (j++; j < w.length && !";&|".includes(w[j]); j++) args.push(w[j]);
-    calls.push({ cwd: dir, sub, args, conf });
+    calls.push({ cwd: dir, sub, args, conf, vars });
     i = j;
   }
   return calls;
@@ -52,6 +61,7 @@ export function commitInfo({ cwd, args }) {
     if (a === "-m" || a === "--message") msg.push(args[++i] || "");
     else if (a.startsWith("--message=")) msg.push(a.slice(10));
     else if (/^-[a-z]*m$/.test(a) && a !== "-m") msg.push(args[++i] || ""); // -am "…"
+    else if (/^-[a-z]*m.+/.test(a) && !a.startsWith("--")) msg.push(a.slice(a.indexOf("m") + 1)); // -m"…" attaccato
     else if (a === "-F" || a === "--file") { try { msg.push(fs.readFileSync(path.resolve(cwd, args[++i] || ""), "utf8")); } catch {} }
     else if (a === "--author") author = args[++i] || "";
     else if (a.startsWith("--author=")) author = a.slice(9);
@@ -60,7 +70,11 @@ export function commitInfo({ cwd, args }) {
 }
 
 const run = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-const ident = (v, cwd, conf) => { try { return /<([^>]*)>/.exec(run([...conf.flatMap(c => ["-c", c]), "var", v], cwd))?.[1] || ""; } catch { return ""; } };
+const ident = (v, cwd, conf, vars = {}) => {
+  const k = v.replace("_IDENT", "_EMAIL");
+  if (vars[k] || process.env[k]) return vars[k] || process.env[k];
+  try { return /<([^>]*)>/.exec(execFileSync("git", [...conf.flatMap(c => ["-c", c]), "var", v], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, ...vars } }))?.[1] || ""; } catch { return ""; }
+};
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let input = "";
@@ -75,11 +89,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const adds = gitCalls(cmd, base).some(c => c.sub === "add") || calls.some(c => c.sub === "commit" && c.args.some(a => /^-[a-z]*a[a-z]*$/.test(a) || a === "--all"));
     for (const c of calls) {
       let root;
+      if (!fs.existsSync(c.cwd)) fail(`Non trovo la cartella del comando (${c.cwd}): controllo non possibile, riscrivi il comando con un percorso esplicito.`);
       try { root = run(["rev-parse", "--show-toplevel"], c.cwd); } catch { continue; } // non è un repo git: lo dirà git
       const policy = readPolicy(root);
       if (c.sub === "commit" && policy) {
         const { message, author } = commitInfo(c);
-        const bad = checkCommit({ email: author || ident("GIT_AUTHOR_IDENT", root, c.conf), committer: ident("GIT_COMMITTER_IDENT", root, c.conf), message }, policy);
+        const bad = checkCommit({ email: author || ident("GIT_AUTHOR_IDENT", root, c.conf, c.vars), committer: ident("GIT_COMMITTER_IDENT", root, c.conf, c.vars), message }, policy);
         if (bad.length) fail(bad.join("\n"));
       }
       const tool = path.join(root, "tools/privacy-check.mjs");

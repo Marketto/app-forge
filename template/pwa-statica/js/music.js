@@ -18,6 +18,7 @@ export function note(ctx, dest, n, t) {
   o.connect(g).connect(dest); o.start(t); o.stop(t + 1);
 }
 export const STEP = 0.6; // secondi tra una nota e l'altra
+export const FILE_VOLUME = 0.35; // volume dei brani in file (MUSIC_URL): tools/audio-check.mjs misura a questo volume
 
 function startSynth() {
   clearInterval(timer);
@@ -32,7 +33,7 @@ export function setMusic(v) {
   on = !!v;
   try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
   if (MUSIC_URL) {
-    audio ||= Object.assign(new Audio(MUSIC_URL), { loop: true, volume: 0.35 });
+    audio ||= Object.assign(new Audio(MUSIC_URL), { loop: true, volume: FILE_VOLUME });
     on ? audio.play().catch(() => { on = false; }) : audio.pause();
   } else if (on) startSynth();
   else { clearInterval(timer); ctx?.suspend(); }

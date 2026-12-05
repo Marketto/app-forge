@@ -15,10 +15,11 @@ const EXT = /\.(md|mjs|js|json|ya?ml|css|html|svg|png|jpg|sh|py|webmanifest)$/;
 /** Percorsi candidati in un testo markdown (fuori dai blocchi di codice). */
 export function candidates(md) {
   const out = [];
-  const text = md.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, "");
+  const text = md.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, "");
   for (const [, raw] of text.matchAll(/`([^`\n]+)`/g)) {
     // In un comando («node tools/x.mjs --check») si controllano le parole che sembrano percorsi.
     for (let p of raw.trim().split(/\s+/)) {
+      if (p === "cd") break; // dopo un cd il resto si riferisce a un'altra cartella
       p = p.replace(/[:#]\d.*$/, "").replace(/#.*$/, "").replace(/[),.;:]+$/, "");
       if (!p || p.startsWith("/") || /[<>{}*$|=?~"']|^[a-z]+:|^\.\.?\/?$|^-/.test(p) || /^[./]*\.\./.test(p)) continue;
       if (!p.includes("/") && !EXT.test(p)) continue;

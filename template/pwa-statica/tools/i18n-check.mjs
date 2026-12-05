@@ -20,6 +20,10 @@ for (const code of present) {
     else if (ph(d[k]) !== ph(ref[k])) say(`${code}.json: segnaposto diversi in ${k}`);
   }
   for (const k of Object.keys(d)) if (!(k in ref)) say(`${code}.json: chiave in più ${k}`);
+  // Una lingua quasi tutta uguale all'inglese non è tradotta (es. patch di --todo applicata senza tradurre).
+  const keys = Object.keys(ref).filter(k => k in d && /\p{L}{3}/u.test(ref[k]));
+  const same = keys.filter(k => d[k] === ref[k]).length;
+  if (code !== "en" && keys.length >= 10 && same / keys.length > 0.5) say(`${code}.json: ${same} testi su ${keys.length} uguali all'inglese, da tradurre`);
 }
 if (process.argv.includes("--todo")) {
   const todo = {};

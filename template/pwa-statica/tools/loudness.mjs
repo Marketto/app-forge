@@ -28,7 +28,8 @@ function filter(x, [b0, b1, b2, a1, a2]) {
 /** LUFS integrato di un segnale (array di canali, ciascuno Float32Array/array) campionato a `rate`. -Infinity se muto. */
 export function lufs(channels, rate) {
   const [f1, f2] = biquads(rate), k = channels.map(c => filter(filter(c, f1), f2));
-  const block = Math.round(0.4 * rate), step = Math.round(0.1 * rate), n = k[0].length;
+  const n = k[0].length, block = Math.min(Math.round(0.4 * rate), n), step = Math.round(0.1 * rate); // suoni < 0,4 s: un blocco solo
+  if (!n) return -Infinity;
   const z = [];
   for (let s = 0; s + block <= n; s += step) {
     let sum = 0;

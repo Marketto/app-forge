@@ -31,6 +31,9 @@ test("privacy: segreti, email e termini protetti (solo impronte, parole intere)"
   assert.equal(scanText("-----BEGIN RSA " + "PRIVATE KEY-----")[0].what, "chiave privata");
   assert.equal(scanText("IBAN " + ["IT60", "X054", "2811", "1010", "0000", "0123", "456"].join(" "))[0].what, "IBAN");
   assert.deepEqual(scanText("git clone git@github.com:Marketto/x.git, icon@2x.png"), []);
+  assert.equal(scanText("cf " + "rssmra" + "85t10a562s")[0].what, "codice fiscale");             // anche minuscolo
+  assert.equal(scanText("k=" + "sk-" + "proj-" + "a".repeat(40))[0].what, "chiave API");
+  assert.equal(scanText("scrivi a Mario" + "@" + "Gmail.COM")[0].what, "email");
   assert.deepEqual(scanText("scrivi a Marketto@users.noreply.github.com"), []);
   assert.equal(scanText("Ciao D'Angelo", new Set([hash("D'Angelo")]))[0].what, "termine protetto");
   const terms = new Set([hash("Mario  Rossi")]);
@@ -110,7 +113,9 @@ test("privacy --staged: nomi con accenti e simboli letti, mai eseguiti", () => {
   execFileSync("git", ["init", "-q"], { cwd: dir });
   fs.writeFileSync(path.join(dir, "è x$(touch PWNED).txt"), "k=" + "ghp_" + "a".repeat(30));
   execFileSync("git", ["add", "-A"], { cwd: dir });
-  assert.throws(() => execFileSync("node", [path.resolve("tools/privacy-check.mjs"), "--staged"], { cwd: dir, stdio: "pipe" }));
+  let out = "";
+  try { execFileSync("node", [path.resolve("tools/privacy-check.mjs"), "--staged"], { cwd: dir, stdio: "pipe" }); } catch (e) { out = String(e.stdout); }
+  assert.match(out, /è x\$\(touch PWNED\)\.txt: token GitHub/); // letto davvero, con il suo nome
   assert.ok(!fs.existsSync(path.join(dir, "PWNED")));
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -130,5 +135,37 @@ test("lingue --todo: lo stdout è una patch valida anche quando mancano chiavi",
   fs.writeFileSync(path.join(dir, "p.json"), JSON.stringify({ it: { "ui.close": "Chiudi" } }));
   execFileSync("node", ["tools/i18n-merge.mjs", "p.json"], { cwd: dir, stdio: "pipe" });
   assert.equal(execFileSync("node", ["tools/i18n-check.mjs"], { cwd: dir, encoding: "utf8" }).trim(), "Traduzioni OK (2/42 lingue)");
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("hook prima del commit, come lo lancia Claude Code: segreto in stage, comandi su più righe, variabili, -m attaccato", () => {
+  const hook = path.resolve("template/pwa-statica/tools/hooks/before-commit.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-hook-"));
+  fs.mkdirSync(path.join(dir, "tools"));
+  fs.copyFileSync("tools/privacy-check.mjs", path.join(dir, "tools/privacy-check.mjs"));
+  fs.writeFileSync(path.join(dir, "tools/commit-policy.json"), JSON.stringify({ autore: "noreply", firme: "nessuna" }));
+  execFileSync("git", ["init", "-q"], { cwd: dir });
+  execFileSync("git", ["config", "user.email", "M@users.noreply.github.com"], { cwd: dir });
+  const call = (command, cwd = dir, env = {}) => { try { execFileSync("node", [hook], { input: JSON.stringify({ cwd, tool_input: { command } }), stdio: "pipe", env: { ...process.env, ...env } }); return 0; } catch (e) { return e.status; } };
+  assert.equal(call("git add -A && git commit -m ok"), 0);
+  fs.writeFileSync(path.join(dir, "leak.txt"), "k=" + "sk-ant-" + "a".repeat(30));
+  assert.equal(call("git add -A\ngit commit -m x"), 2, "a capo = nuovo comando");
+  assert.equal(call('cd "$PROVA_DIR" && git add -A && git commit -m x', "/", { PROVA_DIR: dir }), 2, "variabili espanse");
+  fs.rmSync(path.join(dir, "leak.txt"));
+  assert.equal(call('git add -A && git commit -m"Co-Authored-By: X <x@example.org>"'), 2, "-m attaccato letto");
+  assert.equal(call("GIT_AUTHOR_EMAIL=" + "me" + "@" + "gmail.com git commit -m ok"), 2, "variabile d'autore letta");
+  assert.equal(call('cd "/non/esiste" && git commit -m ok'), 2, "cartella sconosciuta: si blocca");
+  assert.equal(call("git stash push && git log"), 0);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("lingue: una lingua uguale all'inglese non passa", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-i18n2-"));
+  fs.cpSync("template/pwa-statica/locales", path.join(dir, "locales"), { recursive: true });
+  fs.cpSync("template/pwa-statica/js", path.join(dir, "js"), { recursive: true });
+  fs.mkdirSync(path.join(dir, "tools"));
+  fs.copyFileSync("template/pwa-statica/tools/i18n-check.mjs", path.join(dir, "tools/i18n-check.mjs"));
+  fs.copyFileSync(path.join(dir, "locales/en.json"), path.join(dir, "locales/de.json"));
+  assert.throws(() => execFileSync("node", ["tools/i18n-check.mjs"], { cwd: dir, stdio: "pipe" }), e => /uguali all'inglese/.test(String(e.stdout)));
   fs.rmSync(dir, { recursive: true, force: true });
 });

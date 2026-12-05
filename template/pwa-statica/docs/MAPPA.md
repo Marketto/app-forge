@@ -19,7 +19,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
 | `js/mascot-live.js` | R01–R02: mascotte viva e interattiva. Respira e galleggia, sbatte le ciglia, muove le parti secondarie (CSS, classe m-sway), | `mountMascot` |
 | `js/mascot.js` | R01: __MASCOTTE__ (__ANIMALE__). UNICA fonte della mascotte: la usano la pagina (js/mascot-live.js) e tools/icons.mjs. | `COLORS`, `tint`, `mascotSVG` |
-| `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `setMusic` |
+| `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `FILE_VOLUME`, `setMusic` |
 | `js/share.js` | R07: pulsante Condividi con icona standard. Condivisione di sistema, altrimenti copia il link. | `share` |
 | `js/store.js` | Dati solo sul dispositivo. Per molti dati passa a IndexedDB (vedi Ottoteca). | `load`, `save` |
 | `js/theme.js` | R10: temi auto (segue il sistema), chiaro, scuro, alto contrasto, daltonici. | `THEMES`, `systemTheme`, `getTheme`, `setTheme` |

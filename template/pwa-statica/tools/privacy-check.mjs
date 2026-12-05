@@ -14,14 +14,14 @@ import { fileURLToPath } from "node:url";
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const RULES = [
   [/sk-ant-[A-Za-z0-9_-]{20,}/, "chiave API Anthropic"],
-  [/\bsk-[A-Za-z0-9]{32,}\b/, "chiave API"],
+  [/\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/, "chiave API"],
   [/\b(ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}/, "token GitHub"],
   [/AIza[0-9A-Za-z_-]{30,}/, "chiave Google"],
   [/\bAKIA[0-9A-Z]{16}\b/, "chiave AWS"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "chiave privata"],
   [/\bIT ?\d{2} ?[A-Z] ?(?:\d ?){10}(?:[0-9A-Z] ?){11}[0-9A-Z]\b/, "IBAN"],
   [/\b[A-Z]{6}\d{2}[A-EHLMPR-T]\d{2}[A-Z]\d{3}[A-Z]\b/i, "codice fiscale"],
-  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/, "email"],
+  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, "email"],
   [/"(access|refresh)_token"\s*:\s*"[^"]{20,}/, "token"],
 ];
 const ALLOW_EMAIL = /@users\.noreply\.github\.com$|^noreply@anthropic\.com$|@example\.(com|org)$|^git@github\.com$|@\d+x\.(png|jpe?g|webp|svg)$/i;
@@ -36,7 +36,7 @@ export const hash = s => crypto.createHash("sha256").update(norm(s)).digest("hex
 export function scanText(txt, terms = new Set()) {
   const out = [];
   for (const [re, what] of RULES) {
-    const hits = (txt.match(new RegExp(re, "g")) || []).filter(x => !(what === "email" && ALLOW_EMAIL.test(x)));
+    const hits = (txt.match(new RegExp(re.source, re.flags + "g")) || []).filter(x => !(what === "email" && ALLOW_EMAIL.test(x)));
     if (hits.length) out.push({ what, sample: hits[0].slice(0, 10) + "…" });
   }
   if (terms.size) {
@@ -53,6 +53,8 @@ const git = args => execFileSync("git", args, { encoding: "utf8", stdio: ["ignor
 function listFiles(staged) {
   try { return git(staged ? ["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"] : ["ls-files", "-z", "-co", "--exclude-standard"]).split("\0").filter(Boolean); }
   catch {
+    if (staged) { console.error("git non disponibile: --staged serve dentro un repo git"); process.exit(1); }
+    console.error("git non disponibile: controllo tutti i file (anche quelli che .gitignore escluderebbe)");
     const out = [];
     (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = d === "." ? e.name : `${d}/${e.name}`; if (e.isDirectory()) { if (!["node_modules", ".git", "_site"].includes(e.name)) walk(p); } else out.push(p); } })(".");
     return out;
