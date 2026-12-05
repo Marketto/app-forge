@@ -63,3 +63,22 @@ test("solo scelte facoltative: niente messaggio prima di una scelta", { skip }, 
 });
 
 test.after(async () => { await browser?.close(); fs.rmSync(path.dirname(file), { recursive: true, force: true }); });
+
+test("andata e ritorno: il prompt della pagina si rilegge negli esiti della spec", { skip }, async () => {
+  const { applicaEsiti } = await import("../tools/proposte-esiti.mjs");
+  const ctx = await browser.newContext(); const p = await ctx.newPage();
+  await p.goto("file://" + file);
+  await p.evaluate(() => localStorage.setItem("proposte:prova", JSON.stringify({ P1: { scelta: "no", nota: "un riccio" }, "g:pal": { scelta: "si", prop: "P2", variante: "Y", nota: "più chiara" }, P4: { scelta: "no" } })));
+  await p.reload();
+  const out = await p.inputValue("#out");
+  const s = structuredClone(spec), msg = applicaEsiti(s, out);
+  const e = Object.fromEntries(s.proposte.map(x => [x.id, [x.esito, x.variante, x.nota]]));
+  assert.deepEqual(e, { P1: ["riprova", undefined, "un riccio"], P2: ["si", "Y", "più chiara"], P3: ["scarta", undefined, undefined], P4: ["scarta", undefined, undefined] }, out);
+  assert.match(msg, /Da riproporre[^]*\[P1\]/);
+  // Gruppo non deciso con «Genera ora» (mancano scelte): la risposta si legge lo stesso.
+  await p.evaluate(() => localStorage.setItem("proposte:prova", JSON.stringify({ P1: { scelta: "si", variante: "A" } })));
+  await p.reload(); await p.click("#gen");
+  const s2 = structuredClone(spec); applicaEsiti(s2, await p.inputValue("#out"));
+  assert.deepEqual(s2.proposte.map(x => x.esito ?? null), ["si", null, null, null]);
+  await ctx.close();
+});

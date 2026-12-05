@@ -3,13 +3,14 @@
 Fabbrica delle app di Marketto. Serve a quattro cose:
 1. **Creare una nuova app** con le stesse regole delle app già fatte (skill `nuova-app`).
 2. **Migliorare le app esistenti** con le stesse regole (skill `migliora-app`, `porta-funzione`).
-3. **Revisionare un progetto** in 2 giri con un revisore indipendente (skill `revisione`).
+3. **Revisionare un progetto** in 2 giri con due revisori indipendenti in parallelo (skill `revisione`).
 4. **Tenere aggiornato il catalogo** su GitHub Pages: https://marketto.github.io/app-forge/ (skill `catalogo`).
 
 Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in inglese.
 
 ## Regole (R00–R20)
 **Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
+**Decisioni tecniche misurate** (strumento o skill, testi più corti, flussi): prove ripetibili di qualità, tempo e token, metodo in `docs/decisioni/0004-strumenti-misurati.md`.
 **Solo lettura**: se la richiesta dice «solo lettura», «solo elenco», «non modificare», niente scritture nel repo (nemmeno documenti); il risultato va solo nel messaggio.
 **Prima di rifare una scelta o indagare un problema**: `docs/decisioni/` e `docs/CASISTICA.md`.
 **Fonte unica: `.claude/skills/regole-app/SKILL.md`. Leggila sempre prima di creare, modificare o verificare un'app.** Dettagli ed esempi in `docs/CONVENZIONI.md`.
@@ -57,11 +58,15 @@ tools/build-catalog.mjs  genera _site/ (pagina del catalogo), nessuna dipendenza
 tools/screenshots.mjs    aggiorna icone e schermate aprendo le app online (Playwright)
 tools/nuova-app.mjs      crea una nuova app dal modello in template/pwa-statica
 tools/privacy-check.mjs  blocca dati sensibili
-tools/controlla-app.mjs  controllo veloce di un'app rispetto a R00–R20
+tools/controlla-app.mjs  controllo veloce di un'app rispetto a R00–R20 (di base solo ⚠️ e ❔; --tutto)
+tools/regole.mjs         regole R00–R20 a pezzi (regole R08 R14), anche da CLI e MCP
 tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
 tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
+tools/proposte-esiti.mjs esiti del prompt di risposta scritti nella spec, senza leggerla
 tools/segna.mjs          pagina per indicare un punto disegnando su un'immagine (skill segna-punto)
-tools/docs-check.mjs     percorsi sbagliati nei documenti per gli agenti (in npm test; eccezioni in tools/docs-check.ignore)
+tools/docs-check.mjs     percorsi e comandi sbagliati nei documenti per gli agenti (in npm test; eccezioni in tools/docs-check.ignore)
+tools/plugin-versione.mjs versione del plugin: blocca i cambi senza versione nuova (npm test); patch|minor|major la alza
+tools/test-reporter.mjs  output corto di node --test (una riga se tutto passa); copia identica nel modello
 tools/icona-cloud.mjs    icona per registrare un'app presso un servizio cloud (varianti di colore, poi quella scelta)
 tools/box-icon.mjs       disegno dell'icona cloud e colori proposti (funzioni pure)
 tools/cli.mjs            riga di comando (npx github:Marketto/app-forge …)
@@ -76,7 +81,7 @@ docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MOD
 
 ## Comandi
 ```bash
-npm test                                   # test degli strumenti + build catalogo + privacy
+npm test                                   # test degli strumenti + build catalogo + privacy + documenti + versione del plugin
 npm run catalogo                           # rigenera _site/
 npm run serve                              # catalogo su http://localhost:8080
 npm run schermate [-- <id> | --mancanti]   # icone e schermate dalle app online

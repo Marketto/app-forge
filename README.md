@@ -40,7 +40,7 @@ npx -y github:Marketto/app-forge revisione
 ```
 **Con il plugin attivo**: «revisiona il progetto» oppure `/app-forge:revisione`.
 
-Claude fa 2 giri con un revisore indipendente (opus): coerenza, struttura, ottimizzazione, errori e, per le app, regole R00–R20. Applica e testa le correzioni sicure, fa un commit per giro (senza push) e ti lascia le decisioni.
+Claude fa 2 giri con due revisori indipendenti in parallelo (opus): coerenza, struttura, ottimizzazione, errori e, per le app, regole R00–R20. Applica e testa le correzioni sicure, fa un commit per giro (senza push) e ti lascia le decisioni.
 
 ## Proposte prima delle modifiche
 Per cambi dell'interfaccia, funzioni nuove e **ogni alternativa grafica** (palette, mascotte, icone, varianti: regola R00) Claude non tocca subito il codice: fa domande a scelta, analizza, fa revisionare e prepara una **pagina con le proposte** (prima/dopo, varianti, scelta sì/no: con «sì» indicazioni facoltative per migliorarla, con «no» cosa riprovare; senza indicazioni si scarta). La apri dal telefono o dal PC, scegli: appena hai fatto tutte le scelte il prompt compare da solo, lo copi e lo incolli a Claude e realizza solo ciò che hai scelto.

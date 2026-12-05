@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Controlla un'app rispetto alle regole comuni R00–R20 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
-//   node tools/controlla-app.mjs [cartella] [--json]
+//   node tools/controlla-app.mjs [cartella] [--json] [--tutto]   (di base solo ⚠️ e ❔: costa meno token)
 // Controllo veloce sui file, senza browser: ✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve per quest'app.
 // È il punto di partenza delle skill migliora-app, verifica e revisione: ogni ⚠️ va confermato leggendo il codice.
 import fs from "node:fs";
@@ -191,16 +191,24 @@ export function controlla(dir) {
   return { dir, app: path.basename(dir), stack: vitePwa || vite.length ? "Vite" : native ? "nativa" : "senza build", controlli: out };
 }
 
-export function formatta(r) {
+/** Solo ciò che chiede lavoro: ⚠️ (manca) e ❔ (da verificare a mano), più il conteggio. */
+export function problemi(r) {
+  const ko = r.controlli.filter(c => c.ok === false), known = r.controlli.filter(c => c.ok === true || c.ok === false);
+  return { app: r.app, stack: r.stack, ok: `${known.length - ko.length}/${known.length}`, controlli: r.controlli.filter(c => c.ok === false || c.ok === null) };
+}
+
+export function formatta(r, { tutto = false } = {}) {
   const ko = r.controlli.filter(c => c.ok === false), known = r.controlli.filter(c => c.ok === true || c.ok === false);
   const icon = c => (c.ok === true ? "✅" : c.ok === false ? "⚠️ " : c.ok === null ? "❔" : "➖");
-  return [`# ${r.app} (${r.stack}) — ${known.length - ko.length}/${known.length} ok`, "",
-    ...r.controlli.map(c => `${icon(c)} ${c.regola != null ? `R${String(c.regola).padStart(2, "0")} ` : ""}${c.cosa}${c.dettaglio ? ` — ${c.dettaglio}` : ""}`),
+  const righe = tutto ? r.controlli : problemi(r).controlli;
+  return [`# ${r.app} (${r.stack}) — ${known.length - ko.length}/${known.length} ok${tutto ? "" : " (qui solo ⚠️ e ❔; tutto con --tutto)"}`, "",
+    ...righe.map(c => `${icon(c)} ${c.regola != null ? `R${String(c.regola).padStart(2, "0")} ` : ""}${c.cosa}${c.dettaglio ? ` — ${c.dettaglio}` : ""}`),
     "", "✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve. Controllo veloce sui file: conferma ogni ⚠️ leggendo il codice."].join("\n");
 }
 
 if (process.argv[1]?.endsWith("controlla-app.mjs")) {
   const args = process.argv.slice(2);
   const r = controlla(args.find(a => !a.startsWith("--")) || ".");
-  console.log(args.includes("--json") ? JSON.stringify(r, null, 2) : formatta(r));
+  const tutto = args.includes("--tutto");
+  console.log(args.includes("--json") ? JSON.stringify(tutto ? r : problemi(r), null, 2) : formatta(r, { tutto }));
 }

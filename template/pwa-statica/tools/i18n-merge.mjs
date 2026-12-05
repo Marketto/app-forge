@@ -25,7 +25,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const c of langs) { const d = read(c); for (const k of args.slice(1)) delete d[k]; write(c, d); }
     console.log(`Tolte ${args.length - 1} chiavi da ${langs.length} lingue`);
   } else if (args[0]) {
-    const patch = JSON.parse(fs.readFileSync(args[0], "utf8"));
+    const patch = JSON.parse(fs.readFileSync(args[0] === "-" ? 0 : args[0], "utf8")); // «-» = patch da stdin (heredoc)
     const en = mergeLang(read("en") || {}, patch.en || {}, {});
     write("en", en);
     let n = 0;

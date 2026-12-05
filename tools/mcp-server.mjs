@@ -6,7 +6,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import readline from "node:readline";
 import { spawnSync } from "node:child_process";
-import { controlla } from "./controlla-app.mjs";
+import { controlla, problemi } from "./controlla-app.mjs";
+import { regole } from "./regole.mjs";
+import { scriviEsiti } from "./proposte-esiti.mjs";
 import { attivaPlugin } from "./attiva-plugin.mjs";
 import { creaPagina, stiliApp, incorporaImmagini } from "./proposte.mjs";
 import { iconaCloud } from "./icona-cloud.mjs";
@@ -32,9 +34,9 @@ const TOOLS = [
   },
   {
     name: "regole",
-    description: "Regole comuni delle app di Marketto (PWA offline, mascotte, i18n, accessibilità, privacy, rilascio) con esempi.",
-    inputSchema: { type: "object", properties: {} },
-    run: () => read(".claude/skills/regole-app/SKILL.md") + "\n\n" + read("docs/CONVENZIONI.md"),
+    description: "Regole comuni delle app di Marketto (R00–R20: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
+    inputSchema: { type: "object", properties: { codici: { type: "array", items: { type: "string" }, description: "regole da leggere, es. R08; vuoto = tutte" } } },
+    run: a => regole(a?.codici || []),
   },
   {
     name: "da_dove_copiare",
@@ -62,6 +64,8 @@ const TOOLS = [
         background: { type: "boolean", description: "R17: elaborazioni lunghe che continuano con l'app nascosta o lo schermo spento" },
         sync: { type: "array", items: { enum: ["dropbox", "gdrive", "webdav"] }, description: "R18: salvataggio cloud facoltativo" },
         goatcounter: { type: "string", description: "R15: codice del sito GoatCounter per le statistiche anonime" },
+        firma: { enum: ["noreply", "noreply-assisted", "noreply-coautore"], description: "R20: regola sulle firme dei commit (vuoto = nessuna regola)" },
+        sostegno: { type: "string", description: "link https per donazioni (vuoto = niente sostegno)" },
       },
     },
     run: a => {
@@ -75,6 +79,8 @@ const TOOLS = [
       if (a.goatcounter) args.push("--goatcounter", a.goatcounter);
       if (a.categoria) args.push("--categoria", a.categoria);
       if (a.descrizione) args.push("--descrizione", a.descrizione);
+      if (a.firma) args.push("--firma", a.firma);
+      if (a.sostegno) args.push("--sostegno", a.sostegno);
       const r = spawnSync(process.execPath, [path.join(ROOT, "tools/nuova-app.mjs"), ...args], { encoding: "utf8", cwd: path.dirname(path.resolve(a.dest)) });
       if (r.error || r.status !== 0) throw new Error(r.error?.message || r.stderr || r.stdout || "nuova-app non riuscito");
       return r.stdout + "\nPer il catalogo: aggiungi l'app in app-forge con la skill `catalogo`.";
@@ -102,10 +108,22 @@ TOOLS.push(
     },
   },
   {
+    name: "proposte_esiti",
+    description: "Skill proposte, passo 7: scrive nella spec gli esiti del prompt di risposta (esito, variante, nota) e restituisce solo cosa realizzare, riproporre o lasciare. Non serve leggere la spec.",
+    inputSchema: { type: "object", required: ["spec", "risposta"], properties: {
+      spec: { type: "string", description: "percorso assoluto della spec .json" },
+      risposta: { type: "string", description: "il prompt di risposta incollato dal proprietario" },
+    } },
+    run: a => {
+      if (!path.isAbsolute(a.spec)) throw new Error("spec: serve un percorso assoluto");
+      return scriviEsiti(a.spec, a.risposta);
+    },
+  },
+  {
     name: "controlla_app",
-    description: "Controllo veloce di un'app rispetto alle regole R00–R20. Per ogni controllo ok: true (fatto), false (manca), null (da verificare a mano), \"na\" (non serve per quest'app).",
-    inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" } } },
-    run: a => JSON.stringify(controlla(a.cartella), null, 2),
+    description: "Controllo veloce di un'app rispetto alle regole R00–R20. Di base solo i controlli da fare: ok false (manca) o null (da verificare a mano), più il conteggio «ok». Con tutto: true anche quelli a posto (true) e non necessari (\"na\").",
+    inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" }, tutto: { type: "boolean", description: "anche i controlli a posto (più lungo)" } } },
+    run: a => { const r = controlla(a.cartella); return JSON.stringify(a.tutto ? r : problemi(r)); },
   },
   {
     name: "segna",

@@ -3,10 +3,14 @@
 //   node tools/i18n-check.mjs --tutte  in più: devono esserci tutte le lingue di LINGUE (js/i18n.js)
 //   node tools/i18n-check.mjs --todo   stampa ciò che manca come patch per tools/i18n-merge.mjs; le lingue assenti sono in
 //                                      "_tutte" (codici) con il testo inglese una volta in "_en": tradotte, vanno come { "de": {…} },
-//                                      con il testo inglese da tradurre; i testi inglesi CAMBIATI si trovano con git diff locales/en.json
+//                                      con il testo inglese da tradurre
+//   --todo [--da <rif>]                 mette nella patch anche le chiavi il cui testo inglese è cambiato rispetto a <rif>
+//                                      (predefinito HEAD: le modifiche non ancora committate). it.json si scrive a mano con en.
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import { LINGUE } from "../js/i18n.js";
 const dir = new URL("../locales/", import.meta.url);
+const APP = new URL("..", import.meta.url).pathname; // git si lancia dalla cartella dell'app, ovunque sia
 const ref = JSON.parse(fs.readFileSync(new URL("en.json", dir), "utf8"));
 const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(",");
 const present = fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => f.slice(0, -5));
@@ -31,6 +35,21 @@ if (process.argv.includes("--todo")) {
   for (const code of present.filter(c => c !== "en")) {
     const d = JSON.parse(fs.readFileSync(new URL(`${code}.json`, dir), "utf8"));
     for (const k of Object.keys(ref)) if (!(k in d) || ph(d[k]) !== ph(ref[k])) (todo[code] ||= {})[k] = ref[k];
+  }
+  // Testi inglesi cambiati rispetto a un commit: le altre lingue hanno ancora il significato vecchio.
+  const i = process.argv.indexOf("--da"), rif = i > 0 ? process.argv[i + 1] : "HEAD";
+  let old = null;
+  try { old = JSON.parse(execFileSync("git", ["show", `${rif}:./locales/en.json`], { cwd: APP, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); }
+  catch { if (i > 0) { console.error(`--da ${rif}: locales/en.json non trovato in git`); process.exit(1); } }
+  const changed = old ? Object.keys(ref).filter(k => k in old && old[k] !== ref[k]) : [];
+  if (changed.length) {
+    console.error(`Testi inglesi cambiati da ${rif}: ${changed.join(", ")}`);
+    // Una lingua il cui testo è già cambiato rispetto a <rif> è considerata ritradotta: non si ripropone.
+    const before = code => { try { return JSON.parse(execFileSync("git", ["show", `${rif}:./locales/${code}.json`], { cwd: APP, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); } catch { return {}; } };
+    for (const code of present.filter(c => c !== "en" && c !== "it")) {
+      const d = JSON.parse(fs.readFileSync(new URL(`${code}.json`, dir), "utf8")), b = before(code);
+      for (const k of changed) if (!(k in b) || d[k] === b[k]) (todo[code] ||= {})[k] = ref[k];
+    }
   }
   // Le lingue che mancano del tutto: tutte le chiavi in inglese (tools/i18n-merge.mjs crea i file).
   // Lingue assenti: l'inglese una volta sola in "_en" e "_tutte" con i codici (niente 40 copie uguali, meno token).

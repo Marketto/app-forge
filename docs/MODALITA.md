@@ -91,11 +91,12 @@ npx github:Marketto/app-forge nuova-app --id volpe-note --nome "Volpe Note" \
   --mascotte Kitsu --animale volpe --colore "#ffd6a5" --descrizione "Note veloci offline."
 npx github:Marketto/app-forge mascotte   # animali già usati
 npx github:Marketto/app-forge app        # app del catalogo
-npx github:Marketto/app-forge regole     # regole comuni
+npx github:Marketto/app-forge regole [R08 R14]   # regole comuni (tutte o solo quelle)
 npx github:Marketto/app-forge controlla  # cosa manca all'app nella cartella corrente
 npx github:Marketto/app-forge attiva-plugin  # attiva il plugin nel repo corrente
 npx github:Marketto/app-forge revisione  # revisione in 2 giri con Claude Code (opus)
 npx github:Marketto/app-forge proposte spec.json --app .  # pagina delle proposte da scegliere
+npx github:Marketto/app-forge esiti spec.json risposta.txt  # esiti del prompt di risposta scritti nella spec
 npx github:Marketto/app-forge segna schermata.png -o segna.html        # pagina per indicare un punto disegnando
 npx github:Marketto/app-forge docs                                     # percorsi sbagliati nei documenti per gli agenti
 npx github:Marketto/app-forge icona-cloud --app . --simbolo share --varianti   # icona per registrare l'app presso un servizio cloud: varianti da scegliere
@@ -119,7 +120,7 @@ Skill e agenti sono file Markdown in `.claude/`: gli altri agenti li leggono e l
 Per gli strumenti (nuova app, mascotte usate) collegali al server MCP (modalità 7).
 
 ## 7. Server MCP
-Strumenti: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`, `proposte`, `icona_cloud`, `segna`, `controlla_documenti`. Prompt: `crea_app` (idea → piano → scheletro), `migliora_app` (controllo → proposte → modifiche).
+Strumenti: `elenco_app`, `mascotte_usate`, `regole`, `da_dove_copiare`, `nuova_app`, `controlla_app`, `attiva_plugin`, `proposte`, `proposte_esiti`, `icona_cloud`, `segna`, `controlla_documenti`. Prompt: `crea_app` (idea → piano → scheletro), `migliora_app` (controllo → proposte → modifiche).
 Comando del server: `npx -y github:Marketto/app-forge mcp`.
 
 **Claude Code**

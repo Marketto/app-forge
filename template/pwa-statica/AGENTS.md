@@ -14,7 +14,7 @@ Specifiche di quest'app:
 2. Prima i requisiti (`docs/REQUISITI.md`), poi il codice. Lavoro in sospeso in `docs/TODO.md`.
    Modifiche dell'interfaccia e funzioni nuove: prima la pagina di proposte da scegliere (skill `proposte`, archivio in `docs/proposte/`).
    **R00**: palette, varianti di interfaccia, mascotte, icone e stili si propongono sempre con quella pagina, mai solo a parole.
-3. Consegna = `npm test` + `npm run check` verdi, commit e push su `main` (skill `rilascio`). Gli hook controllano da soli lingue, legali, documenti, dati sensibili e firme dei commit (`tools/hooks/`, `.githooks/`).
+3. Consegna = `npm run verifica` verde (test, lingue, legali, interfaccia, audio), commit e push su `main` (skill `rilascio`). Gli hook controllano da soli lingue, legali, documenti, dati sensibili e firme dei commit (`tools/hooks/`, `.githooks/`).
 4. Memoria del lavoro: scelte durature in `docs/decisioni/`, problemi risolti in `docs/CASISTICA.md` (leggila prima di indagare), fatto e perché in `docs/COMPLETATE.md`, licenze di ciò che viene da altri in `docs/LICENZE.md`.
 
 ## Router
@@ -60,7 +60,8 @@ sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
 tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit, icons, build-font,
-                       colors, audio-check + loudness, mascotte-check, mascotte-anteprima, commit-policy, hooks/
+                       colors, audio-check + loudness, mascotte-check, mascotte-anteprima, versione, verifica, test-reporter,
+                       commit-policy, hooks/
 .githooks/             controlli git prima del commit (attivati da npm install)
 docs/                  REQUISITI, TODO, MAPPA (generata), CASISTICA, COMPLETATE, LICENZE, decisioni/, proposte/
 tests/                 node --test
@@ -69,9 +70,11 @@ tests/                 node --test
 ## Comandi
 ```bash
 npm test          # logica, versione, lingue, legali, privacy, documenti, mappa aggiornata, mascotte
+npm run verifica  # tutti i controlli in fila, una riga ciascuno, senza fermarsi al primo errore (skill verifica)
 npm run check     # 42 lingue, legali adattati, UI in 5 larghezze × 4 temi (axe), volume dell'audio
 npm run serve     # http://localhost:8000
 npm run icons     # icone dalla mascotte          npm run font   # font di icone
 npm run mappa     # docs/MAPPA.md                 npm run audio  # volume di musica ed effetti (LUFS)
+npm run versione -- minor --note "…" [--passo id=#sel]   # nuova versione in tutti i posti (skill rilascio)
 npm run mascotte  # foglio della mascotte a 240, 96 e 48 px, chiaro e scuro (per la pagina di proposte)
 ```

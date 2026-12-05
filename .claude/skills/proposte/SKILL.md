@@ -19,7 +19,7 @@ Usa AskUserQuestion (o una lista numerata se non c'è):
 ## 2. Analisi
 - Leggi `docs/REQUISITI.md`, le regole R00–R20 (skill `regole-app`) e solo i file toccati (`grep -n`).
 - Con le varianti la pagina mostra pulsanti A/B/C per sfogliarle prima di scegliere.
-- Fotografa lo stato attuale («prima»): HTML statico che riproduce la schermata con le classi vere dell'app, oppure una schermata ridotta (JPEG ≤ 150 KB come `data:` URL; `npm run ui -- --shots /tmp/s` nelle app dal modello).
+- Fotografa lo stato attuale («prima»): HTML statico che riproduce la schermata con le classi vere dell'app, oppure una schermata ridotta (JPEG ≤ 150 KB): nelle app dal modello `npm run ui -- --shots /tmp/shots` (fa molte schermate), poi copia accanto alla spec solo quelle che usi, ridotte. Lo strumento incorpora da solo le immagini locali (solo dentro la cartella della spec).
 
 ## 3. Bozza delle proposte
 Agente `architetto` per le funzioni, `ui-kawaii` per l'interfaccia.
@@ -72,6 +72,6 @@ Ogni proposta arriva con uno di questi esiti:
 Le «Note generali» valgono per tutte.
 Se arrivano più «SÌ» su proposte che si escludono (pagine vecchie, senza `gruppo`), non realizzare niente: chiedi quale tenere, o prepara una `-v2` con il `gruppo`.
 
-1. Segna l'esito nella spec (`"esito": "si|riprova|scarta"`, `"nota"`) e fai commit insieme al lavoro: resta la storia delle decisioni.
+1. Scrivi gli esiti nella spec passando il prompt da stdin: `node ${CLAUDE_PLUGIN_ROOT}/tools/proposte-esiti.mjs docs/proposte/<file>.json - <<'EOF'` … `EOF` (strumento MCP `proposte_esiti`): non serve leggere la spec, e stampa cosa realizzare e cosa riproporre. Commit insieme al lavoro: resta la storia delle decisioni.
 2. Per ogni «SÌ»: requisito in `docs/REQUISITI.md`, codice, testi (`traduzioni`), passo nel wizard se è una funzione visibile (R13), `verifica`. Un commit per proposta.
 3. Se ci sono «RIPROVA», pubblica la nuova pagina insieme al resoconto di ciò che hai realizzato e fermati di nuovo.

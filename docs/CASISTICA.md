@@ -19,3 +19,7 @@ Formato: sintomo → causa → rimedio → dove.
 | Un nome di file eseguiva comandi nel controllo dei dati | `git show` lanciato in una shell con il nome del file | `execFileSync` senza shell ed elenco con `-z` | `tools/privacy-check.mjs` |
 | Prova nel browser che si blocca o «Target page closed» nel contenitore | Chromium senza memoria condivisa sufficiente (`/dev/shm` piccolo) | lanciare con `args: ["--disable-dev-shm-usage"]` | script Playwright di prova |
 | Clic di Playwright sulla mascotte che va in timeout | la mascotte respira sempre, quindi non è mai «ferma» | `click({ force: true })` o `page.mouse.click(x, y)`; chiudere prima consenso e tour | prove dei gesti della mascotte |
+| Test di nuova-app verde anche con i test dell'app rotti | `node --test` lanciato da un test eredita `NODE_TEST_CONTEXT` ed esce con 0 | togliere `NODE_TEST_CONTEXT` dall'ambiente del processo figlio | `tests/strumenti.test.mjs`, `tools/verifica.mjs` |
+| `npm test` appeso per sempre | un'asserzione fallita prima di chiudere il server MCP lanciato dal test | chiusura nel `t.after()` | `tests/mcp.test.mjs` |
+| «SÌ» non riconosciuto in una regex | `\b` di JavaScript non vede le lettere accentate come lettere | `(?=\s|$)` al posto di `\b`; l'esito si legge solo a fine riga | `tools/proposte-esiti.mjs` |
+| Fallimento «noto» del modello (`sw.test`, icone) | cartella `icons/` vuota rimasta in locale: il test guardava la cartella, non i file | controllare `icons/*.png` | `template/pwa-statica/tests/sw.test.mjs` |

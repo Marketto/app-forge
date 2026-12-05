@@ -17,12 +17,13 @@ function client() {
   return { call, close: () => p.kill() };
 }
 
-test("server MCP: inizializza, elenca e usa gli strumenti", async () => {
+test("server MCP: inizializza, elenca e usa gli strumenti", async t => {
   const c = client();
+  t.after(() => c.close()); // anche se un controllo fallisce, il server non resta appeso
   const init = await c.call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
   assert.equal(init.result.serverInfo.name, "app-forge");
   const { result } = await c.call("tools/list", {});
-  assert.deepEqual(result.tools.map(t => t.name).sort(), ["attiva_plugin", "controlla_app", "controlla_documenti", "da_dove_copiare", "elenco_app", "icona_cloud", "mascotte_usate", "nuova_app", "proposte", "regole", "segna"]);
+  assert.deepEqual(result.tools.map(t => t.name).sort(), ["attiva_plugin", "controlla_app", "controlla_documenti", "da_dove_copiare", "elenco_app", "icona_cloud", "mascotte_usate", "nuova_app", "proposte", "proposte_esiti", "regole", "segna"]);
   const m = await c.call("tools/call", { name: "mascotte_usate", arguments: {} });
   assert.match(m.result.content[0].text, /capibara/);
 

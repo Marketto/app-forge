@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { checkCommit } from "../template/pwa-statica/tools/commit-policy.mjs";
 import { scanText, hash } from "../tools/privacy-check.mjs";
-import { candidates, checkDocs } from "../tools/docs-check.mjs";
+import { candidates, checkDocs, commands } from "../tools/docs-check.mjs";
 import { describeStroke, creaSegna } from "../tools/segna.mjs";
 import { mergeLang } from "../template/pwa-statica/tools/i18n-merge.mjs";
 import { describe, buildMap } from "../template/pwa-statica/tools/mappa.mjs";
@@ -172,5 +172,41 @@ test("lingue: una lingua uguale all'inglese non passa", () => {
   fs.copyFileSync("template/pwa-statica/tools/i18n-check.mjs", path.join(dir, "tools/i18n-check.mjs"));
   fs.copyFileSync(path.join(dir, "locales/en.json"), path.join(dir, "locales/de.json"));
   assert.throws(() => execFileSync("node", ["tools/i18n-check.mjs"], { cwd: dir, stdio: "pipe" }), e => /uguali all'inglese/.test(String(e.stdout)));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("i18n-check --todo vede i testi inglesi cambiati (--da)", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-i18n-"));
+  for (const d of ["tools", "js", "locales"]) fs.mkdirSync(path.join(dir, d));
+  fs.copyFileSync("template/pwa-statica/tools/i18n-check.mjs", path.join(dir, "tools/i18n-check.mjs"));
+  fs.copyFileSync("template/pwa-statica/js/i18n.js", path.join(dir, "js/i18n.js"));
+  const w = (l, o) => fs.writeFileSync(path.join(dir, `locales/${l}.json`), JSON.stringify(o));
+  w("en", { "a.b": "Old text", "c.d": "Same" }); w("it", { "a.b": "Vecchio", "c.d": "Uguale" }); w("de", { "a.b": "Alt", "c.d": "Gleich" });
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: dir });
+  git("init", "-q"); git("add", "-A"); git("commit", "-qm", "base");
+  w("en", { "a.b": "New text", "c.d": "Same" });
+  const r = spawnSync("node", ["tools/i18n-check.mjs", "--todo"], { cwd: dir, encoding: "utf8" });
+  const patch = JSON.parse(r.stdout);
+  assert.deepEqual(patch.de, { "a.b": "New text" }, "de deve ritradurre a.b");
+  assert.equal(patch.it, undefined, "it si scrive a mano insieme a en");
+  assert.match(r.stderr, /cambiati da HEAD: a\.b/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("docs-check vede gli strumenti e gli script npm anche nei blocchi di codice", () => {
+  const md = "Testo `npm run mappa`.\n```bash\nnode ${CLAUDE_PLUGIN_ROOT}/tools/proposte.mjs x.json\nnode tools/inesistente.mjs\nnpm run nonce\n```\n";
+  const { tools, scripts } = commands(md);
+  assert.deepEqual(tools, ["tools/proposte.mjs", "tools/inesistente.mjs"]);
+  assert.deepEqual(scripts, ["mappa", "nonce"]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-docs-"));
+  fs.mkdirSync(path.join(dir, "tools"));
+  fs.writeFileSync(path.join(dir, "tools/proposte.mjs"), "");
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts: { mappa: "x" } }));
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), md);
+  const bad = checkDocs(dir);
+  assert.ok(bad.some(b => /inesistente\.mjs`: lo strumento non esiste/.test(b)), bad.join("\n"));
+  assert.ok(bad.some(b => /npm run nonce`: script inesistente/.test(b)));
+  assert.ok(!bad.some(b => /mappa|proposte\.mjs/.test(b)));
   fs.rmSync(dir, { recursive: true, force: true });
 });

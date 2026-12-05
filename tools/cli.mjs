@@ -3,9 +3,10 @@
 //   nuova-app --id … --nome … --mascotte … --animale … --colore …   crea un'app in ./<id> (o --dest)
 //   app                                                              elenco delle app del catalogo
 //   mascotte                                                         animali già usati
-//   regole                                                           regole comuni R00–R20 (skill regole-app)
+//   regole [R08 R14 …]                                               regole comuni R00–R20 (solo quelle indicate)
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
+//   esiti <spec.json> [risposta.txt]                                 scrive nella spec gli esiti del prompt di risposta
 //   segna <immagine> [-o pagina.html]  pagina per indicare un punto disegnando sull'immagine
 //   docs [cartella]           percorsi sbagliati nei documenti per gli agenti
 //   icona-cloud --app <cartella> --simbolo … --varianti | --scatola … --sfondo …   icona per registrare l'app presso un servizio cloud
@@ -35,6 +36,7 @@ switch (cmd) {
     process.exit(r.status ?? 0);
   }
   case "proposte": node("tools/proposte.mjs", rest); break;
+  case "esiti": node("tools/proposte-esiti.mjs", rest); break;
   case "icona-cloud": node("tools/icona-cloud.mjs", rest); break;
   case "segna": node("tools/segna.mjs", rest); break;
   case "docs": node("tools/docs-check.mjs", rest.length ? rest : [process.cwd()]); break;
@@ -47,10 +49,10 @@ switch (cmd) {
     for (const a of catalog().apps) console.log(`${a.mascotte.animale.padEnd(20)} ${a.mascotte.nome} (${a.nome})`);
     break;
   case "regole":
-    process.stdout.write(fs.readFileSync(path.join(ROOT, ".claude/skills/regole-app/SKILL.md"), "utf8"));
+    node("tools/regole.mjs", rest); // regole [R08 R14 …]: solo quelle
     break;
   default:
-    console.log(`app-forge — comandi: nuova-app, controlla, proposte, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
+    console.log(`app-forge — comandi: nuova-app, controlla, proposte, esiti, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
 Esempio: npx github:Marketto/app-forge nuova-app --id volpe-note --nome "Volpe Note" --mascotte Kitsu --animale volpe --colore "#ffd6a5"`);
     process.exit(cmd ? 1 : 0);
 }

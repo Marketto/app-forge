@@ -67,7 +67,7 @@ export async function iconaCloud({ app = "", mascotte = "", colori = "", scatola
   if (!symbol) throw new Error(`Simbolo sconosciuto: ${simbolo}`);
   const a = await leggiApp({ app, mascotte, colori });
   const make = (box, bg) => boxIconSVG({ mascot: a.svg, box, bg, ink: a.ink, paw: a.svg ? a.body : "", symbol, symbolFill: pieno });
-  dest ||= varianti ? path.join(app || ".", "docs/proposte/icona-cloud") : path.join(app || ".", "branding");
+  dest ||= varianti ? path.join(app || ".", `docs/proposte/${new Date().toISOString().slice(0, 10)}-icona`) : path.join(app || ".", "branding"); // come nella skill
 
   if (varianti) {
     const pal = boxPalettes({ app: a.app, mascot: a.mascot, body: a.body, iconBg: a.iconBg });

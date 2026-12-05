@@ -5,6 +5,7 @@ tools/mascot/takotta.py
 tools/mascot/branding/
 tools/mascot/branding/backup-icon.svg
 tools/cf-worker.mjs
+npm run check:secrets
 # File che l'app crea quando serve
 docs/CLOUD.md
 tools/mascot.mjs

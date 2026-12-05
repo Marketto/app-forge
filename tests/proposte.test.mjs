@@ -76,3 +76,26 @@ test("immagini locali incorporate da sole (img e src dentro html)", async () => 
   assert.match(h, /^<iframe src="demo.html"><\/iframe><img src="\/\/cdn\/x.png"><img src="data:image\/png/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("esiti: NON DECISA, gruppo senza scelta, proposta inesistente", async () => {
+  const { applicaEsiti, leggiRisposta } = await import("../tools/proposte-esiti.mjs");
+  const spec = { id: "x", proposte: [{ id: "P1", titolo: "A" }, { id: "P2", titolo: "B", gruppo: "g" }, { id: "P3", titolo: "C", gruppo: "g" }] };
+  const msg = applicaEsiti(spec, "1. [P1] A: NON DECISA\n2. [g] Quale?: NESSUNA, RIPROVA\n   Prova invece: più colori\n");
+  assert.equal(spec.proposte[0].esito, undefined);
+  assert.deepEqual(spec.proposte.slice(1).map(p => [p.esito, p.nota]), [["riprova", "più colori"], ["riprova", "più colori"]]);
+  assert.match(msg, /Da realizzare: niente/);
+  assert.throws(() => applicaEsiti(spec, "1. [P9] Z: SÌ"), /P9 non trovata/);
+  assert.throws(() => applicaEsiti(spec, "testo qualsiasi"), /Nessuna risposta/);
+  assert.equal(leggiRisposta("1. [P1] Titolo: con due punti: SÌ — variante «V» (B)").righe[0].variante, "B");
+});
+
+test("esiti: l'esito si legge a fine riga (titoli con «: SÌ»), gruppo non deciso, note su più righe", async () => {
+  const { applicaEsiti } = await import("../tools/proposte-esiti.mjs");
+  const t = "1. [P1] Mostra: SÌ o NO: SCARTA\n2. [pal] Quale palette?: NON DECISA\n3. [P4] X: SÌ — variante «Rosa » chiaro» (B)\n4. [g2] Q: SÌ a [P5] Uno: due — variante «V» (C) (le altre: no)\nMigliorie: più grande\n\nNote generali: uno\ndue";
+  const spec = { id: "s", proposte: [{ id: "P1", titolo: "Mostra: SÌ o NO" }, { id: "P2", titolo: "a", gruppo: "pal", esito: "si" }, { id: "P3", titolo: "b", gruppo: "pal" },
+    { id: "P4", titolo: "X" }, { id: "P5", titolo: "Uno: due", gruppo: "g2" }, { id: "P6", titolo: "z", gruppo: "g2" }] };
+  applicaEsiti(spec, t);
+  assert.deepEqual(spec.proposte.map(p => [p.id, p.esito ?? null, p.variante ?? null, p.nota ?? null]), [
+    ["P1", "scarta", null, null], ["P2", null, null, null], ["P3", null, null, null], ["P4", "si", "B", null], ["P5", "si", "C", "più grande"], ["P6", "scarta", null, null]]);
+  assert.equal(spec.noteGenerali, "uno\ndue");
+});

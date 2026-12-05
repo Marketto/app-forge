@@ -141,5 +141,7 @@ console.log(`Creata in ${dest}${opt.prova ? "" : " e aggiunta al catalogo (stato
 Prossimi passi:
   cd ${path.relative(process.cwd(), dest) || "."} && git init -b main && npm install && npm run icons && npm test   (npm install attiva anche i controlli git in .githooks/)${opt.firma ? `
   git config user.name ${cat.autore} && git config user.email ${cat.autore}@users.noreply.github.com   (regola sulle firme: autore e committer noreply)` : ""}
+  Prima del push: traduci in tutte le 42 lingue (skill traduzioni) e adatta i testi legali (niente parti tra [parentesi]),
+  altrimenti il primo deploy si ferma: node tools/i18n-check.mjs --tutte && node tools/legal-check.mjs --tutte
   git remote add origin https://github.com/${cat.autore}/${opt.id}.git && git add -A && git commit -m "Prima versione" && git push -u origin main
   Su GitHub: Settings → Pages → Source: GitHub Actions.`);

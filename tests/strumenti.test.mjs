@@ -54,7 +54,9 @@ test("nuova-app crea un'app che passa i suoi test", () => {
   assert.equal(r.status, 0, r.stderr);
   const left = spawnSync("grep", ["-rlE", "__(ID|NOME|MASCOTTE|ANIMALE|COLORE|DESCRIZIONE|ANNO|REPO)__", dest], { encoding: "utf8" }).stdout.trim();
   assert.equal(left, "", "segnaposto non sostituiti");
-  const t = spawnSync("node", ["--test", ...fs.readdirSync(path.join(dest, "tests")).map(f => "tests/" + f)], { cwd: dest, encoding: "utf8" });
+  // NODE_TEST_CONTEXT va tolto: ereditato da questo test farebbe uscire con 0 anche i test falliti dell'app.
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  const t = spawnSync("node", ["--test", "--test-reporter=./tools/test-reporter.mjs", ...fs.readdirSync(path.join(dest, "tests")).map(f => "tests/" + f)], { cwd: dest, encoding: "utf8", env });
   assert.equal(t.status, 0, t.stdout + t.stderr);
   assert.ok(fs.existsSync(path.join(dest, ".claude/skills/verifica/SKILL.md")));
   const cfg = fs.readFileSync(path.join(dest, "js/config.js"), "utf8");
@@ -83,4 +85,70 @@ test("icona-cloud: varianti dai colori dell'app e della mascotte, poi l'icona sc
   await assert.rejects(() => iconaCloud({ scatola: "#c2416b", sfondo: "#cfe3ff", simbolo: "toString", dest: dir }), /sconosciuto/);
   await assert.rejects(() => iconaCloud({ simbolo: "share", dest: dir }), /varianti/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("il reporter compatto dei test del modello è identico a quello di app-forge", () => {
+  assert.equal(fs.readFileSync("template/pwa-statica/tools/test-reporter.mjs", "utf8"), fs.readFileSync("tools/test-reporter.mjs", "utf8"));
+});
+
+test("regole: solo quelle chieste, con il metodo e la riga di CONVENZIONI", async () => {
+  const { regole, codice } = await import("../tools/regole.mjs");
+  assert.equal(codice("8"), "R08"); assert.equal(codice("r14"), "R14"); assert.equal(codice("x"), null);
+  const r = regole(["R08", "14"]);
+  assert.match(r, /## Metodo/); assert.match(r, /\*\*R08 Multilingua/); assert.match(r, /\*\*R14 /); assert.match(r, /Dove: \| R08/);
+  assert.doesNotMatch(r, /\*\*R01 /);
+  assert.ok(r.length < regole().length / 4, "molto più corto di tutte le regole");
+  assert.match(regole(["R99"]), /R99: regola inesistente/);
+});
+
+test("controlla-app: di base solo ⚠️ e ❔, con --tutto anche gli ✅", async () => {
+  const { controlla, problemi, formatta } = await import("../tools/controlla-app.mjs");
+  const r = controlla("template/pwa-statica"), p = problemi(r);
+  assert.ok(p.controlli.every(c => c.ok === false || c.ok === null));
+  assert.equal(p.controlli.length, r.controlli.filter(c => c.ok === false || c.ok === null).length);
+  assert.match(p.ok, /^\d+\/\d+$/);
+  assert.doesNotMatch(formatta(r), /^✅ R\d/m);
+  assert.match(formatta(r, { tutto: true }), /^✅ R\d/m);
+});
+
+test("plugin-versione: blocca i cambi senza versione nuova", async () => {
+  const { controlla, sali } = await import("../tools/plugin-versione.mjs");
+  assert.equal(sali("0.14.2", "patch"), "0.14.3"); assert.equal(sali("0.14.2", "minor"), "0.15.0"); assert.equal(sali("0.14.2", "major"), "1.0.0");
+  assert.equal(controlla({ version: "1.0.0", saved: { version: "1.0.0", impronta: "a" }, now: "a" }), null);
+  assert.match(controlla({ version: "1.0.0", saved: { version: "1.0.0", impronta: "a" }, now: "b" }), /senza alzare la versione/);
+  assert.match(controlla({ version: "1.1.0", saved: { version: "1.0.0", impronta: "a" }, now: "b" }), /impronta da aggiornare/);
+  assert.match(controlla({ version: "1.1.0", saved: { version: "1.0.0", impronta: "a" }, now: "a" }), /a mano/);
+  assert.match(controlla({ version: "1.0.0", saved: null, now: "a" }), /manca/);
+});
+
+test("MCP nuova_app ha tutte le opzioni di nuova-app.mjs", () => {
+  const src = fs.readFileSync("tools/nuova-app.mjs", "utf8"), mcp = fs.readFileSync("tools/mcp-server.mjs", "utf8");
+  const opts = new Set([...src.matchAll(/opt(?:\.([a-z]+)|\["([a-z-]+)"\])/g)].map(m => m[1] || m[2]));
+  const skip = new Set(["prova", "catalogo", "dest"]); // l'MCP non scrive mai nel catalogo (sempre --prova); dest è obbligatorio
+  for (const o of opts) if (!skip.has(o)) assert.ok(mcp.includes(`"--${o}"`), `--${o} manca nello strumento MCP nuova_app`);
+  assert.ok(opts.has("firma") && opts.has("sostegno"));
+});
+
+test("reporter compatto: nessun fallimento sparisce (suite, hook, import rotto, diff)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-rep-"));
+  fs.writeFileSync(path.join(dir, "a.test.mjs"), `import { describe, test, before } from "node:test"; import assert from "node:assert/strict";
+test("passa", () => {});
+test("diff", () => assert.deepEqual({ a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7 }, { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 8 }));
+describe("suite rotta", () => { throw new Error("corpo rotto"); });
+describe("hook", () => { before(() => { throw new Error("hook rotto"); }); test("dentro", () => {}); });
+test("todo", { todo: true }, () => { throw new Error("x"); });`);
+  fs.writeFileSync(path.join(dir, "b.test.mjs"), `import { x } from "./manca.mjs";`);
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync("node", ["--test", `--test-reporter=${path.resolve("tools/test-reporter.mjs")}`, "a.test.mjs", "b.test.mjs"], { cwd: dir, encoding: "utf8", env });
+  assert.equal(r.status, 1);
+  for (const re of [/-\s+g: 8/, /corpo rotto/, /hook rotto/, /Cannot find module/, /Test: 1 ok, 1 saltati, \d+ falliti/]) assert.match(r.stdout, re);
+  assert.doesNotMatch(r.stdout, /✗ todo/, "un todo non è un fallimento");
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("plugin-versione: l'impronta non dipende dal fine riga", async () => {
+  const { impronta } = await import("../tools/plugin-versione.mjs");
+  const f = ".claude/commands/bug.md", orig = fs.readFileSync(f, "utf8"), a = impronta();
+  try { fs.writeFileSync(f, orig.replace(/\n/g, "\r\n")); assert.equal(impronta(), a, "CRLF"); fs.writeFileSync(f, orig + "x"); assert.notEqual(impronta(), a, "contenuto cambiato"); }
+  finally { fs.writeFileSync(f, orig); }
 });
