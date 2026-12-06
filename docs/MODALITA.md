@@ -62,7 +62,7 @@ Solo in Claude Code sul computer (terminale, app desktop, editor): nell'app sul 
 /plugin install app-forge@app-forge
 ```
 Ottieni, con il prefisso `app-forge:`, le skill `regole-app`, `nuova-app`, `migliora-app`, `porta-funzione`, `proposte`, `revisione`, `mascotte-e-icone`, `icona-cloud`, `traduzioni`, `verifica`, `rilascio`, `catalogo`,
-`indaga-bug`, `dottore-app`, `verifica-testi`, `segna-punto`, `avanzamento`, `android`, i comandi `/app-forge:funzione`, `/app-forge:traduci`, `/app-forge:verifica`, `/app-forge:bug`,
+`indaga-bug`, `dottore-app`, `verifica-testi`, `segna-punto`, `avanzamento`, `android`, `pubblicita`, i comandi `/app-forge:funzione`, `/app-forge:traduci`, `/app-forge:verifica`, `/app-forge:bug`,
 gli agenti `architetto`, `revisore`, `revisore-correttezza`, `verificatore-testi`, `ui-kawaii`, `traduttore`, `collaudatore`, `rilascio`, `router` e gli strumenti MCP (modalità 7).
 Esempi: «usa app-forge:nuova-app per un'app che…», «applica app-forge:regole-app a questo repo».
 Aggiornare: `/plugin marketplace update app-forge`.
@@ -100,6 +100,7 @@ npx github:Marketto/app-forge esiti spec.json risposta.txt  # esiti del prompt d
 npx github:Marketto/app-forge segna schermata.png -o segna.html        # pagina per indicare un punto disegnando
 npx github:Marketto/app-forge docs                                     # percorsi sbagliati nei documenti per gli agenti
 npx github:Marketto/app-forge icona-cloud --app . --simbolo share --varianti   # icona per registrare l'app presso un servizio cloud: varianti da scegliere
+npx github:Marketto/app-forge annunci proponi --app . --dati esempio.json      # pubblicità AdSense: punti con mockup da scegliere (skill pubblicita)
 ```
 L'app viene creata in `./<id>` (o dove dice `--dest`). Dentro app-forge: `npm run nuova-app -- …` (aggiunge anche al catalogo), `npm run catalogo`, `npm run schermate`.
 

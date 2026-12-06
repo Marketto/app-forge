@@ -10,7 +10,7 @@ Creata con [app-forge](https://github.com/Marketto/app-forge).
 **Per risparmiare token**: parti da `docs/MAPPA.md`, poi `grep -n`, poi leggi solo le righe utili; mai file interi né `vendor/`, `icons/`, lingue diverse da it/en.
 **Regole comuni R00–R20: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
 Specifiche di quest'app:
-1. Scelte fatte alla creazione (mascotte, musica, cloud, statistiche) in `js/config.js`: cambiale lì.
+1. Scelte fatte alla creazione (mascotte, musica, cloud, statistiche, pubblicità) in `js/config.js`: cambiale lì.
 2. Prima i requisiti (`docs/REQUISITI.md`), poi il codice. Lavoro in sospeso in `docs/TODO.md`.
    Modifiche dell'interfaccia e funzioni nuove: prima la pagina di proposte da scegliere (skill `proposte`, archivio in `docs/proposte/`).
    **R00**: palette, varianti di interfaccia, mascotte, icone e stili si propongono sempre con quella pagina, mai solo a parole.
@@ -56,6 +56,7 @@ js/update.js           aggiornamenti automatici             js/tour.js     wizar
 js/legal.js            consenso + scarico di responsabilità js/usage.js    statistiche anonime
 js/music.js            musica facoltativa                    js/work.js     Worker per lavori lunghi
 js/store.js            salvataggio locale                    js/version.js  versione
+js/ads.js              pubblicità AdSense facoltativa (CONFIG.ads, riquadri .ad-slot; skill pubblicita)
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione

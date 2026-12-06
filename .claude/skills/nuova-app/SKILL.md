@@ -21,7 +21,7 @@ Usa AskUserQuestion (o una lista numerata se non c'è). Non andare avanti senza 
 6. **Statistiche anonime (R15)**: codice GoatCounter, oppure «dopo» (restano spente finché non c'è).
 7. **Firme dei commit (R20)**: «Vuoi una regola sulle firme dei commit?» → «Nessuna regola» / «Autore noreply, niente righe di co-autore» (`--firma noreply`) / «Autore noreply, solo Assisted-by» (`noreply-assisted`, es. progetti GPL) / «Autore noreply, Co-Authored-By ammessa» (`noreply-coautore`). Gli hook la fanno rispettare.
 8. **Licenza**: «Uso libero, anche commerciale (MIT)» / «Gratis solo per uso non commerciale; per il resto mi si contatta (PolyForm Noncommercial)» (`--licenza mit|polyform-nc`). Con PolyForm il contatto è la pagina delle issue del repo dell'app.
-9. **Sostegno**: «Niente» / «Link "Sostieni il progetto" (donazione)» (`--sostegno https://…`, chiedi l'indirizzo) / «Pubblicità» (non nel modello: diventa una voce in `docs/TODO.md` con consenso dedicato e privacy da aggiornare, R14–R15).
+9. **Sostegno**: «Niente» / «Link "Sostieni il progetto" (donazione)» (`--sostegno https://…`, chiedi l'indirizzo) / «Pubblicità Google AdSense» (`--pubblicita`: voce in `docs/TODO.md`; dopo la prima versione funzionante skill `pubblicita`, che propone i punti con i mockup nella pagina di proposte e applica solo quelli scelti). Un'app con pubblicità è uso commerciale: per chi non è l'autore di app-forge serve la [licenza commerciale](https://github.com/Marketto/app-forge/blob/main/COMMERCIALE.md).
 Android/Play Store non si chiede: si fa solo se il proprietario lo chiede (skill `android`).
 
 ## 3. Repo

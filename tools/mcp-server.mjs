@@ -66,6 +66,7 @@ const TOOLS = [
         goatcounter: { type: "string", description: "R15: codice del sito GoatCounter per le statistiche anonime" },
         firma: { enum: ["noreply", "noreply-assisted", "noreply-coautore"], description: "R20: regola sulle firme dei commit (vuoto = nessuna regola)" },
         sostegno: { type: "string", description: "link https per donazioni (vuoto = niente sostegno)" },
+        pubblicita: { type: "boolean", description: "pubblicità Google AdSense scelta: voce in TODO per la skill pubblicita dopo la prima versione" },
         licenza: { enum: ["mit", "polyform-nc"], description: "mit = uso libero anche commerciale; polyform-nc = gratis solo per uso non commerciale, per il resto si contatta l'autore (vuoto = mit)" },
       },
     },
@@ -82,6 +83,7 @@ const TOOLS = [
       if (a.descrizione) args.push("--descrizione", a.descrizione);
       if (a.firma) args.push("--firma", a.firma);
       if (a.sostegno) args.push("--sostegno", a.sostegno);
+      if (a.pubblicita) args.push("--pubblicita");
       if (a.licenza) args.push("--licenza", a.licenza);
       const r = spawnSync(process.execPath, [path.join(ROOT, "tools/nuova-app.mjs"), ...args], { encoding: "utf8", cwd: path.dirname(path.resolve(a.dest)) });
       if (r.error || r.status !== 0) throw new Error(r.error?.message || r.stderr || r.stdout || "nuova-app non riuscito");

@@ -7,6 +7,7 @@
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
 //   esiti <spec.json> [risposta.txt]                                 scrive nella spec gli esiti del prompt di risposta
+//   annunci proponi --app . | applica --app . --spec … --client ca-pub-…   pubblicità AdSense con i punti scelti
 //   segna <immagine> [-o pagina.html]  pagina per indicare un punto disegnando sull'immagine
 //   docs [cartella]           percorsi sbagliati nei documenti per gli agenti
 //   icona-cloud --app <cartella> --simbolo … --varianti | --scatola … --sfondo …   icona per registrare l'app presso un servizio cloud
@@ -37,6 +38,7 @@ switch (cmd) {
   }
   case "proposte": node("tools/proposte.mjs", rest); break;
   case "esiti": node("tools/proposte-esiti.mjs", rest); break;
+  case "annunci": node("tools/annunci.mjs", rest); break;
   case "icona-cloud": node("tools/icona-cloud.mjs", rest); break;
   case "segna": node("tools/segna.mjs", rest); break;
   case "docs": node("tools/docs-check.mjs", rest.length ? rest : [process.cwd()]); break;
@@ -52,7 +54,7 @@ switch (cmd) {
     node("tools/regole.mjs", rest); // regole [R08 R14 …]: solo quelle
     break;
   default:
-    console.log(`app-forge — comandi: nuova-app, controlla, proposte, esiti, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
+    console.log(`app-forge — comandi: nuova-app, controlla, proposte, esiti, annunci, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
 Esempio: npx github:Marketto/app-forge nuova-app --id volpe-note --nome "Volpe Note" --mascotte Kitsu --animale volpe --colore "#ffd6a5"`);
     process.exit(cmd ? 1 : 0);
 }

@@ -95,5 +95,7 @@
   "mascot.ev.half": "Halfway there, keep going!|Already half done, wow!",
   "mascot.ev.almost": "Almost there!|Just a little more!",
   "mascot.ev.oops": "Oops! No worries, try again.|Happens to everyone, you've got this!",
-  "mascot.ev.done": "Done! You're amazing!|Hooray, all finished!"
+  "mascot.ev.done": "Done! You're amazing!|Hooray, all finished!",
+  "ads.label": "Advertisements",
+  "ads.settings": "Privacy and cookie settings"
 }

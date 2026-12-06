@@ -88,7 +88,10 @@ export function controlla(dir) {
   const LANG = /(^|\/)[a-z]{2,3}([-_][A-Za-z]{2,4})?\.(json|js|ts)$/;
   const byDir = {};
   for (const f of files) if (LANG.test(f) && !/test|legal|vendor|tesseract|audio|\.claude/i.test(f)) (byDir[path.dirname(f)] ||= []).push(path.basename(f));
-  const [locDir, langs = []] = Object.entries(byDir).sort((a, b) => a[1].length - b[1].length).pop() || [];
+  // Prima le cartelle con un nome da traduzioni (locales, i18n…), poi la più numerosa: file come js/ads.js o js/app.js
+  // hanno nomi di 3 lettere ma non sono lingue.
+  const named = d => /(^|\/)(locales|i18n|lang|lingue|translations)$/.test(d);
+  const [locDir, langs = []] = Object.entries(byDir).sort((a, b) => (named(a[0]) - named(b[0])) || (a[1].length - b[1].length)).pop() || [];
   if (locDir && (langs.length >= 5 || /(^|\/)(locales|i18n|lang|lingue|translations)$/.test(locDir))) {
     const codes = langs.map(l => l.split(".")[0].toLowerCase().split(/[-_]/)[0]);
     const missing = LINGUE.filter(c => !codes.includes(c));
@@ -132,6 +135,13 @@ export function controlla(dir) {
   add(legal.length > 0, 14, "Privacy e condizioni d'uso", legal[0] || "");
   add(legal.some(f => /disclaimer|responsabilit|liability|garanzi/i.test(text(f))), 14, "Scarico di responsabilità", "");
   add(any(code, /POLICY_VERSION|policyVersion|legal.*version|accepted/i), 14, "Accettazione con versione del testo", "");
+  // Pubblicità (skill pubblicita): solo se c'è; la privacy deve dirlo (cookie di terze parti, come disattivarli).
+  if (any(code, /\bca-pub-\d{10,}/)) {
+    const okAds = legal.some(f => /adsense|adssettings/i.test(text(f)));
+    add(okAds, 14, "Privacy che parla della pubblicità AdSense", okAds ? "" : "aggiungi il paragrafo AdSense (skill pubblicita, npx github:Marketto/app-forge annunci applica)");
+    const rev = any(code, /showRevocationMessage/);
+    add(rev, 15, "Revoca del consenso alla pubblicità («Impostazioni privacy e cookie»)", rev ? "" : "pulsante nel piè che chiama googlefc.showRevocationMessage (skill pubblicita)");
+  }
   const stats = any(code, /goatcounter|plausible|umami|simpleanalytics/i);
   add(stats, 15, "Statistiche anonime d'uso", "");
   if (stats) add(any(code, /consent|consenso|setConsent/i), 15, "Statistiche solo con consenso", "");

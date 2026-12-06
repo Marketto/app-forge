@@ -62,7 +62,7 @@ description: Regole comuni delle app di Marketto (R00–R20: mascotte, icone, in
 - **Testi a patch**: chiavi nuove in tutte le lingue con una patch unica (`node tools/i18n-check.mjs --todo` → `node tools/i18n-merge.mjs patch.json`).
 
 ## Facoltative
-- **Sostegno (chiedi alla creazione)**: niente, link «Sostieni il progetto» (`nuova-app --sostegno https://…`, nelle Impostazioni, nessun dato inviato) o pubblicità (lavoro a parte: serve un consenso dedicato e la privacy aggiornata, R14–R15).
+- **Sostegno (chiedi alla creazione)**: niente, link «Sostieni il progetto» (`nuova-app --sostegno https://…`, nelle Impostazioni, nessun dato inviato) o pubblicità Google AdSense (skill `pubblicita`: punti con mockup nella pagina di proposte, messaggio di consenso di Google, privacy aggiornata, R14–R15).
 - **Android / Play Store (solo se richiesto)**: skill `android` (TWA con Bubblewrap), solo se il proprietario lo chiede.
 
 

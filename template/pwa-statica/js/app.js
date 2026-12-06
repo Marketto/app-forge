@@ -11,6 +11,7 @@ import { setupInstall } from "./install.js";
 import { setupUpdates } from "./update.js";
 import { STEPS, pick, seen, markSeen, runTour } from "./tour.js";
 import { gate, showLegal } from "./legal.js";
+import { showAds } from "./ads.js";
 import * as usage from "./usage.js";
 import * as bg from "./background.js";
 import { setMusic, wanted, playing } from "./music.js";
@@ -36,6 +37,7 @@ function render() {
   }));
   $("#count").textContent = t("home.count", { n: state.items.length });
   $("#ver").textContent = t("ui.version", { v: APP_VERSION });
+  ads(); // pubblicità solo con contenuto (vedi ADS_MIN)
 }
 
 function setupSettings() {
@@ -76,7 +78,15 @@ function setupSettings() {
   };
 }
 
-const tour = steps => runTour(steps, { mascotSvg: CONFIG.mascot ? mascotSVG({ size: 64 }) : "", onEnd: () => markSeen(APP_VERSION) });
+// Pubblicità (se scelta): mai sopra il wizard, solo con contenuto vero (ADS_MIN elementi) e dopo il consenso dell'app.
+const ADS_MIN = 3;
+let adsOn = false; // diventa vero dopo il consenso iniziale dell'app (gate)
+const ads = () => {
+  const pieno = state.items.length >= ADS_MIN;
+  document.querySelectorAll(".ad-slot").forEach(e => { e.hidden = !pieno; }); // lista svuotata: via anche l'annuncio già mostrato
+  if (adsOn && pieno && !document.querySelector(".tour, dialog[open]")) showAds();
+};
+const tour = steps => runTour(steps, { mascotSvg: CONFIG.mascot ? mascotSVG({ size: 64 }) : "", onEnd: () => { markSeen(APP_VERSION); ads(); } });
 
 async function start() {
   await setLang(preferred());
@@ -117,6 +127,7 @@ async function start() {
   usage.track("open");
   tour(pick(seen(), APP_VERSION));
   mascot.say("hello");
+  adsOn = true; ads(); addEventListener("online", ads);
   setupUpdates();
 }
 start();

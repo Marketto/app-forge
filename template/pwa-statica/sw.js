@@ -4,7 +4,7 @@ const VERSION = "dev";
 const CACHE = "__ID__@" + VERSION; // «@» non può stare in un id: le app sullo stesso dominio non si cancellano le cache
 const CORE = ["./", "index.html", "manifest.webmanifest", "css/style.css", "css/mascot.css", "css/icons.css", "fonts/app-icons.woff2",
   "js/app.js", "js/config.js", "js/i18n.js", "js/theme.js", "js/ui.js", "js/share.js", "js/install.js", "js/update.js",
-  "js/mascot.js", "js/mascot-kit.js", "js/mascot-fx.js", "js/mascot-live.js", "js/tour.js", "js/legal.js", "js/usage.js", "js/music.js", "js/work.js", "js/background.js",
+  "js/mascot.js", "js/mascot-kit.js", "js/mascot-fx.js", "js/mascot-live.js", "js/ads.js", "js/tour.js", "js/legal.js", "js/usage.js", "js/music.js", "js/work.js", "js/background.js",
   "js/store.js", "js/version.js", "js/logic/items.js", "js/logic/backup.js",
   "locales/it.json", "locales/en.json", "locales/legal/it.json", "locales/legal/en.json", "icons/icon.svg", "icons/favicon.svg", "icons/icon-192.png", "icons/badge-96.png"];
 // Se un file manca l'installazione fallisce e il browser riprova: meglio che un'app «offline» senza cache.

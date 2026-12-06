@@ -4,7 +4,7 @@
 // --prova: crea i file ma non tocca catalog/apps.json (automatico fuori dal repo app-forge).
 // Scelte (R01, R16, R17, R18, R15): --senza-mascotte  --musica  --background  --sync dropbox,gdrive,webdav  --goatcounter <codice>
 // Facoltative, da chiedere: --firma noreply|noreply-assisted|noreply-coautore (regola sulle firme dei commit, R20)
-//                           --sostegno https://… (link «Sostieni il progetto»)
+//                           --sostegno https://… (link «Sostieni il progetto»)  --pubblicita (voce in TODO: skill pubblicita)
 //                           --licenza mit|polyform-nc (mit = uso libero; polyform-nc = gratis solo non commerciale)
 import fs from "node:fs";
 import { LICENZE, polyformNC } from "./licenze.mjs";
@@ -79,10 +79,11 @@ if (fs.existsSync(path.join(dest, "gitignore"))) fs.renameSync(path.join(dest, "
 
 // Scelte → js/config.js
 fs.writeFileSync(path.join(dest, "js/config.js"), `// Scelte fatte alla creazione dell'app (tools/nuova-app.mjs). Cambiale qui, non sparse nel codice.
-export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__, support: opt.sostegno ? { type: "donazione", url: opt.sostegno } : null }, null, 2)};
+export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__, support: opt.sostegno ? { type: "donazione", url: opt.sostegno } : null, ads: null }, null, 2)};
 `);
 if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta la sync da Kapibo (\`js/sync/\`) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Chiedi al proprietario se vuole l'icona per registrare l'app presso il servizio (skill icona-cloud): si fa solo se la vuole." : ""}\n`);
 if (noMascot) fs.rmSync(path.join(dest, "tests/mascot.test.mjs"), { force: true }); // il simbolo dell'app non ha stati né occhi
+if (opt.pubblicita) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Pubblicità Google AdSense, dopo la prima versione funzionante: skill pubblicita (punti con mockup nella pagina di proposte, poi `annunci applica`).\n");
 if (noMascot) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Senza mascotte: disegna in `js/mascot.js` il simbolo dell'app (usato per le icone) e togli i passi del wizard sulla mascotte.\n");
 
 // Agenti e skill comuni (non quelli che servono solo ad app-forge).

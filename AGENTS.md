@@ -33,6 +33,7 @@ In breve:
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` (pagina prima/dopo da scegliere) | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
 | icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
+| pubblicità, AdSense, «metti gli annunci» (solo se chiesta) | `pubblicita` (punti con mockup nella pagina di proposte) | `ui-kawaii` | sonnet · medium |
 | testi, traduzioni, nuova lingua | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
 | bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
 | schermata con un problema («guarda qui») | `dottore-app` | `ui-kawaii` se è grafica | sonnet · medium |
@@ -63,6 +64,7 @@ tools/regole.mjs         regole R00–R20 a pezzi (regole R08 R14), anche da CLI
 tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
 tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
 tools/proposte-esiti.mjs esiti del prompt di risposta scritti nella spec, senza leggerla
+tools/annunci.mjs        pubblicità AdSense: punti misurati con mockup (proponi) e riquadri solo dove approvati (applica)
 tools/segna.mjs          pagina per indicare un punto disegnando su un'immagine (skill segna-punto)
 tools/docs-check.mjs     percorsi e comandi sbagliati nei documenti per gli agenti (in npm test; eccezioni in tools/docs-check.ignore)
 tools/plugin-versione.mjs versione del plugin: blocca i cambi senza versione nuova (npm test); patch|minor|major la alza

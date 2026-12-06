@@ -9,6 +9,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `index.html` |  |  |
 | `sw.js` | R06: cache offline. VERSION viene sostituita da pages.yml con APP_VERSION: nuova versione = nuova cache. |  |
 | `manifest.webmanifest` |  |  |
+| `js/ads.js` | Pubblicità AdSense facoltativa (skill pubblicita). Spenta se CONFIG.ads.client è vuoto. | `inner`, `size`, `unit`, `allowed`, `showAds` |
 | `js/app.js` | Avvio dell'app: lingue, tema, mascotte, consenso, wizard, strumenti. La logica vive in js/logic/. |  |
 | `js/background.js` | R17: lavoro in secondo piano (tecnica di Schiaccia PDF, `sfondo.js`, R-APP-05…08 e 23). | `ios`, `humWav`, `enabled`, `state`, `ask`, `begin`, `update`, `end`, `active` |
 | `js/config.js` | Scelte fatte alla creazione dell'app (tools/nuova-app.mjs le riscrive). Cambiale qui, non sparse nel codice. | `CONFIG` |
@@ -53,6 +54,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tools/ui-geometria.mjs` | Geometria del controllo del wizard (tools/ui-audit.mjs): funzioni pure, provate in tests/ui-geometria.test.mjs. | `scarto`, `bersaglio` |
 | `tools/verifica.mjs` | Skill verifica: tutti i controlli automatici in fila, senza fermarsi al primo errore, con una riga per controllo. | `STEPS`, `esito` |
 | `tools/versione.mjs` | R06, R13, R14: nuova versione in un colpo solo, senza dimenticare nessun posto (skill rilascio). | `next`, `changelog`, `addStep` |
+| `tests/ads.test.mjs` | js/ads.js (skill pubblicita): codice AdSense standard a misura fissa, niente impressioni da bot o in locale. |  |
 | `tests/background.test.mjs` |  |  |
 | `tests/backup.test.mjs` |  |  |
 | `tests/colors.test.mjs` |  |  |

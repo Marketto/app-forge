@@ -48,7 +48,7 @@ async function genericClear(pg) {
 
 async function icon(browser, app) {
   const ctx = await browser.newContext();
-  await ctx.route(/goatcounter|plausible|umami/, r => r.abort());
+  await ctx.route(/goatcounter|plausible|umami|googlesyndication|doubleclick|adservice|fundingchoices|googleads/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(app.url, { waitUntil: "domcontentloaded", timeout: 45000 });
   const href = await pg.evaluate(() => document.querySelector('link[rel="manifest"]')?.href);
@@ -71,7 +71,7 @@ async function icon(browser, app) {
 
 async function shot(browser, app) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "it-IT", colorScheme: "light" });
-  await ctx.route(/goatcounter|plausible|umami/, r => r.abort()); // il bot non deve finire nelle statistiche delle app
+  await ctx.route(/goatcounter|plausible|umami|googlesyndication|doubleclick|adservice|fundingchoices|googleads/, r => r.abort()); // il bot non deve finire nelle statistiche delle app
   const pg = await ctx.newPage();
   try { await pg.goto(app.url, { waitUntil: "networkidle", timeout: 45000 }); } catch {}
   await pg.waitForTimeout(2000);
