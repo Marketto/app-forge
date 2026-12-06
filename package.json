@@ -21,7 +21,7 @@
     "svgicons2svgfont": "^15.0.1",
     "ttf2woff2": "^8.0.1"
   },
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "bin": {
     "app-forge": "tools/cli.mjs"
   },

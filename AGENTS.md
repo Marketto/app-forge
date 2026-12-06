@@ -15,7 +15,7 @@ Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in 
 **Prima di rifare una scelta o indagare un problema**: `docs/decisioni/` e `docs/CASISTICA.md`.
 **Fonte unica: `.claude/skills/regole-app/SKILL.md`. Leggila sempre prima di creare, modificare o verificare un'app.** Dettagli ed esempi in `docs/CONVENZIONI.md`.
 In breve:
-- **Chiedi prima di costruire** (domande a scelta): mascotte sì/no e quale (R01), musica sì/no (R16), salvataggio cloud se ha senso (R18), regola sulle firme dei commit (R20), sostegno o niente.
+- **Chiedi prima di costruire** (domande a scelta): mascotte sì/no e quale (R01), musica sì/no (R16), salvataggio cloud se ha senso (R18), regola sulle firme dei commit (R20), licenza (libera o solo non commerciale), sostegno o niente.
 - **Modifiche UI e funzioni nuove**: analisi → revisione → pagina di proposte prima/dopo (skill `proposte`) → si realizza solo ciò che è scelto nel prompt di risposta.
 - **R00 Scelte grafiche in pagina**: palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo.
 - **Aspetto**: mascotte kawaii anni '90/2000 animata e interattiva con frasi motivazionali (R01–R02), icone in font con simboli standard (R03), icona app su sfondo che esalta la mascotte (R04).

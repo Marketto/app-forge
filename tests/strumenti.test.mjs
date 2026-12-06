@@ -152,3 +152,26 @@ test("plugin-versione: l'impronta non dipende dal fine riga", async () => {
   try { fs.writeFileSync(f, orig.replace(/\n/g, "\r\n")); assert.equal(impronta(), a, "CRLF"); fs.writeFileSync(f, orig + "x"); assert.notEqual(impronta(), a, "contenuto cambiato"); }
   finally { fs.writeFileSync(f, orig); }
 });
+
+test("nuova-app --licenza: polyform-nc con avviso e contatto, MIT di base, valori sbagliati rifiutati", () => {
+  const dest = fs.mkdtempSync(path.join(os.tmpdir(), "af-lic-"));
+  const r = run(["tools/nuova-app.mjs", "--id", "lic-prova", "--nome", "Lic Prova", "--senza-mascotte", "--colore", "#cce5ff", "--licenza", "polyform-nc", "--prova", "--dest", dest]);
+  assert.equal(r.status, 0, r.stderr);
+  const lic = fs.readFileSync(path.join(dest, "LICENSE"), "utf8");
+  assert.match(lic, /^Required Notice: Copyright \(c\) \d{4} \w+/);
+  assert.match(lic, /Required Notice: .*commercial use needs a separate license.*\/lic-prova\/issues/);
+  assert.match(lic, /# PolyForm Noncommercial License 1\.0\.0/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dest, "package.json"), "utf8")).license, "PolyForm-Noncommercial-1.0.0");
+  const mit = dest + "-mit";
+  assert.equal(run(["tools/nuova-app.mjs", "--id", "lic-mit", "--nome", "M", "--senza-mascotte", "--colore", "#cce5ff", "--prova", "--dest", mit]).status, 0);
+  assert.match(fs.readFileSync(path.join(mit, "LICENSE"), "utf8"), /^MIT License/);
+  assert.notEqual(run(["tools/nuova-app.mjs", "--id", "lic-x", "--nome", "X", "--senza-mascotte", "--colore", "#cce5ff", "--licenza", "gpl", "--prova", "--dest", dest + "-x"]).status, 0);
+  for (const d of [dest, mit]) fs.rmSync(d, { recursive: true, force: true });
+});
+
+test("LICENSE di app-forge: PolyForm Noncommercial con avviso, coerente con package.json e plugin", () => {
+  const lic = fs.readFileSync("LICENSE", "utf8");
+  assert.match(lic, /^Required Notice: Copyright \(c\) 2026 Marketto/);
+  assert.ok(lic.endsWith(fs.readFileSync("tools/licenze/PolyForm-Noncommercial-1.0.0.md", "utf8")), "testo ufficiale intero");
+  for (const f of ["package.json", ".claude-plugin/plugin.json"]) assert.equal(JSON.parse(fs.readFileSync(f, "utf8")).license, "PolyForm-Noncommercial-1.0.0", f);
+});

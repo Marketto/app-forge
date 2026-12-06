@@ -72,3 +72,10 @@ npm run serve                # http://localhost:8080
 
 ## App nel catalogo
 L'elenco aggiornato è in `catalog/apps.json` e nella pagina del catalogo.
+
+## Licenza
+app-forge è gratis per uso non commerciale (personale, studio, hobby, enti non profit, scuole, enti pubblici) con la [PolyForm Noncommercial License 1.0.0](LICENSE).
+Per ogni uso commerciale serve una licenza dall'autore: apri una [issue](https://github.com/Marketto/app-forge/issues).
+Le versioni pubblicate prima del 6 dicembre 2026 restano sotto MIT. Le librerie di altri autori mantengono le loro licenze.
+Le app create con app-forge hanno la licenza scelta alla creazione (`--licenza mit|polyform-nc`).
+

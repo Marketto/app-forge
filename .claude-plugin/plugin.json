@@ -1,14 +1,14 @@
 {
   "name": "app-forge",
   "displayName": "App Forge",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "description": "Agenti e skill per creare app kawaii offline con le regole di Marketto",
   "author": {
     "name": "Marketto",
     "url": "https://github.com/Marketto"
   },
   "repository": "https://github.com/Marketto/app-forge",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "skills": [
     "./.claude/skills/"
   ],

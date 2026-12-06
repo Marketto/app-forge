@@ -5,7 +5,9 @@
 // Scelte (R01, R16, R17, R18, R15): --senza-mascotte  --musica  --background  --sync dropbox,gdrive,webdav  --goatcounter <codice>
 // Facoltative, da chiedere: --firma noreply|noreply-assisted|noreply-coautore (regola sulle firme dei commit, R20)
 //                           --sostegno https://… (link «Sostieni il progetto»)
+//                           --licenza mit|polyform-nc (mit = uso libero; polyform-nc = gratis solo non commerciale)
 import fs from "node:fs";
+import { LICENZE, polyformNC } from "./licenze.mjs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -20,7 +22,7 @@ for (let i = 0; i < argv.length; i++) {
 
 const noMascot = !!opt["senza-mascotte"];
 if (noMascot) { opt.mascotte ||= opt.nome; opt.animale ||= "—"; }
-for (const k of ["sync", "goatcounter", "firma", "sostegno", "nome", "mascotte", "animale", "colore", "descrizione", "categoria", "dest", "id"]) {
+for (const k of ["sync", "goatcounter", "firma", "sostegno", "licenza", "nome", "mascotte", "animale", "colore", "descrizione", "categoria", "dest", "id"]) {
   if (opt[k] === true) { console.error(`--${k}: manca il valore`); process.exit(1); }
 }
 // I testi finiscono in JSON, HTML e nelle frasi di t() (dove «|» separa le varianti): niente caratteri che li rompono.
@@ -48,6 +50,7 @@ const sync = typeof opt.sync === "string" ? opt.sync.split(",").map(x => x.trim(
 const bad = sync.filter(x => !["dropbox", "gdrive", "webdav"].includes(x));
 if (bad.length) { console.error(`--sync: valori ammessi dropbox, gdrive, webdav (non ${bad.join(", ")})`); process.exit(1); }
 const FIRME = { noreply: "nessuna", "noreply-assisted": "assisted-by", "noreply-coautore": "co-autore" };
+if (opt.licenza !== undefined && !LICENZE[opt.licenza]) { console.error(`--licenza: ${Object.keys(LICENZE).join(", ")}`); process.exit(1); }
 if (opt.firma !== undefined && !FIRME[opt.firma]) { console.error(`--firma: ${Object.keys(FIRME).join(", ")}`); process.exit(1); }
 if (opt.sostegno !== undefined && !/^https:\/\/\S+$/.test(String(opt.sostegno))) { console.error("--sostegno: un indirizzo https://…"); process.exit(1); }
 if (opt.goatcounter !== undefined && !/^[a-z0-9-]+$/.test(String(opt.goatcounter))) { console.error("--goatcounter: solo minuscole, numeri e trattini (il codice del sito GoatCounter)"); process.exit(1); }
@@ -103,6 +106,13 @@ for (const s of ["regole-app", "proposte", "mascotte-e-icone", ...(cloud ? ["ico
 // Comandi rapidi (/funzione, /traduci, /verifica, /bug) e regola sulle firme dei commit, se scelta.
 fs.mkdirSync(path.join(dest, ".claude/commands"), { recursive: true });
 for (const f of fs.readdirSync(path.join(claudeSrc, "commands"))) fs.writeFileSync(path.join(dest, ".claude/commands", f), local(fs.readFileSync(path.join(claudeSrc, "commands", f), "utf8")));
+// Licenza: il modello ha la MIT; con polyform-nc l'app è gratis solo per uso non commerciale (contatto: issue del repo).
+if (opt.licenza === "polyform-nc") {
+  fs.writeFileSync(path.join(dest, "LICENSE"), polyformNC({ anno: new Date().getFullYear(), autore: cat.autore, progetto: opt.nome, contatto: `https://github.com/${cat.autore}/${opt.id}/issues` }));
+  const pkgFile = path.join(dest, "package.json"), pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
+  pkg.license = LICENZE[opt.licenza];
+  fs.writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
+}
 if (opt.firma) fs.writeFileSync(path.join(dest, "tools/commit-policy.json"), JSON.stringify({ autore: "noreply", firme: FIRME[opt.firma] }, null, 2) + "\n");
 fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
   model: "sonnet",
