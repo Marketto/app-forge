@@ -14,6 +14,7 @@ description: Regole comuni delle app di Marketto (R00–R20: mascotte, icone, in
 - **Servizi esterni**: comportamento, limiti e prezzi si leggono nella documentazione o si provano (curl, strumenti MCP, browser), non si ricordano. Le etichette dei pulsanti si copiano dalla pagina vera.
 - **Prima di dire «fatto»**: provato davvero (test, `npm run check`, browser automatico sul flusso toccato, versione online). Quello che non si è potuto provare si elenca.
 - Se una correzione si basava su un'ipotesi sbagliata, lo si dice subito e chiaramente.
+- **Nomi delle app (e delle mascotte) verificati prima di proporli**: per ogni nome si cercano il nome esatto e le varianti (spazi, plurale, «note/notes», trattini) sul web, negli store (App Store, Google Play, Microsoft Store), su GitHub e nei domini (`<nome>.com`/`.app`). Si scarta il nome se esiste già un'app o un servizio con nome uguale o simile **nello stesso campo**, o un marchio noto. Nella proposta si scrive l'esito con le fonti («nessuna app di note con questo nome: App Store, Play, Microsoft Store, GitHub, ricerca del gg/mm») o «non verificato». Mai proporre un nome solo perché suona bene.
 - **Solo lettura** — se la richiesta dice «solo lettura», «solo elenco», «non modificare» o simili (anche una revisione o un'analisi chiesta così): niente scritture nel repo, nemmeno documenti, decisioni o casistica; il risultato va solo nel messaggio.
 - **Lavori lunghi**: tabella di avanzamento stabile (skill `avanzamento`).
 

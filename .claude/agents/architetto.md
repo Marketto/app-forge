@@ -12,13 +12,13 @@ effort: high
 Ricevi un'idea di app. Leggi `.claude/skills/regole-app/SKILL.md` (regole R00–R20), `docs/APP.md` e `catalog/apps.json`.
 
 Restituisci un piano breve in markdown:
-1. **Cosa fa** in 3 righe e per chi. **Nome**: 2–3 proposte.
+1. **Cosa fa** in 3 righe e per chi. **Nome**: 2–3 proposte **verificate** (cerca nome esatto e varianti sul web, negli store App Store/Play/Microsoft, su GitHub e nei domini; scarta quelli già usati da app dello stesso campo o marchi noti) con l'esito e le fonti per ognuna, oppure «non verificato».
 2. **Requisiti** numerati `R-AREA-nn` (andranno in `docs/REQUISITI.md`), con il codice della regola comune che soddisfano (es. «R-DATI-01 (R18)»).
 3. **Dati**: cosa si salva, dove (localStorage / IndexedDB / cloud dell'utente), schema minimo, export/import.
 4. **Schermate** (max 5) con l'azione principale di ognuna (R12) e i passi del wizard (R13).
 5. **Stack**: senza build (predefinito) oppure Vite, con il motivo. Librerie in `vendor/`. Elaborazioni pesanti? → Worker (R17).
 6. **Riuso** (R19): cosa richiamare dall'app pubblicata e cosa portare con `porta-funzione` (tabella di `docs/APP.md`).
-7. **Mascotte** (R01): 3 proposte di animale NON presenti in `catalog/apps.json` (andranno disegnate nella pagina di proposte, R00), stile kawaii anni '90/2000, ognuna con la sua scheda (skill `mascotte-e-icone`): nome, carattere in tre parole, stile soft o cel, sagoma (orecchie, coda, corona), colore principale, accessorio che racconta l'app.
+7. **Mascotte** (R01): 3 proposte di animale NON presenti in `catalog/apps.json` (andranno disegnate nella pagina di proposte, R00), stile kawaii anni '90/2000, ognuna con la sua scheda (skill `mascotte-e-icone`): nome (verificato come quello dell'app), carattere in tre parole, stile soft o cel, sagoma (orecchie, coda, corona), colore principale, accessorio che racconta l'app.
 8. **Domande a scelta** da fare al proprietario (solo non grafiche): mascotte sì/no, musica (R16), lavori lunghi (R17) e salvataggio cloud (R18) solo se hanno senso, con la tua raccomandazione. Le 3 mascotte e ogni alternativa grafica vanno nella pagina di proposte (R00).
 9. **Privacy e legale** (R14): dati trattati, servizi esterni, rischi per l'utente da evidenziare nello scarico di responsabilità.
 
