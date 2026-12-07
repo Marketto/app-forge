@@ -43,6 +43,9 @@ description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/
 
 ## Icona dell'app (R04)
 - Colori di sfondo o versioni alternative: prima la pagina di proposte (R00).
-- `npm run icons` → `icons/icon.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png`.
-- Sfondo pieno che esalta i colori della mascotte: calcolato da `tools/icons.mjs` (contrasto ≥ 3:1 col corpo) oppure scelto in `COLORS.iconBg`. Controlla il risultato a 48 px su sfondo chiaro e scuro.
+- Riferimento: **Ottoteca** (lontra con il libro). Proporzioni in `tools/icona-app.mjs` (`ICONA`): mascotte ~82% dell'altezza, base al 96%, centrata sull'ingombro vero (misurato nel browser, accessorio compreso); maskable al 62%, centrata.
+- **Accessorio = logo dell'app**: un oggetto semplice che dice cosa fa l'app, tenuto tra le zampe (`SPEC.accessory` in `js/mascot.js`), largo ~25% dell'icona, con 2–3 dettagli di colore (le righe del libro di Ottoteca). Si sceglie nella pagina di proposte (R00).
+- Sfondo: gradiente pastello di tre tinte (complementare del corpo ±55°, `iconGradient`), contorno/sfondo ≥ 3:1; oppure `COLORS.iconBg` con una tinta o tre separate da virgola. Puntini di luce bianchi negli angoli, niente scintille animate.
+- `npm run icons` → `icons/icon.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `favicon.svg`. Controlla il risultato a 48 px su sfondo chiaro e scuro.
+- App con una mascotte disegnata a mano (non dal kit): stesse proporzioni e stesso sfondo; misura con le stesse funzioni di `tools/icona-app.mjs`.
 - Mai ritoccare a mano SVG o PNG generati.

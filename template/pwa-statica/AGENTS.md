@@ -62,7 +62,7 @@ js/tastiera.js         R21: tastiera solo quando serve (focus dei dialoghi sui t
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione
-tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit + ui-geometria, icons, build-font,
+tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit + ui-geometria, icons + icona-app (R04, proporzioni di Ottoteca), build-font,
                        colors, audio-check + loudness, mascotte-check, mascotte-anteprima, versione, verifica, test-reporter,
                        commit-policy, hooks/
 .githooks/             controlli git prima del commit (attivati da npm install)

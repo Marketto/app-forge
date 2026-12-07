@@ -9,7 +9,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | R01 Mascotte kawaii animata, curata (volumi, riflessi, ombre, dettagli) e con movimenti fluidi | `js/mascot.js` (scheda e fonte unica) disegnata con `js/mascot-kit.js`; animazioni in `css/mascot.css` e `js/mascot-live.js`; controlli `tools/mascotte-check.mjs`, `tools/mascotte-anteprima.mjs` | Hari Hari Puzzle (Hari: occhi a strati, stati, stile soft), Ottoteca `app/js/otto.js` (Otto: stile cel, gesti, effetti), Sumi Note `js/mascot.js` (gradienti, parti sfalsate) |
 | R02 Mascotte interattiva | `js/mascot-live.js` (tocco, carezza, abbraccio, `react()` agli eventi, pausa), frasi `mascot.ev.*` | Kapibo `cheer.js`, Ottoteca |
 | R03 Icone in font | `tools/icons/icons.mjs` → `npm run font` | Kapibo `tools/build-font.mjs`, Turnotto `tools/build-icons.py` |
-| R04 Icona dell'app | `tools/icons.mjs` (sfondo calcolato) | Printopus `tools/mascot/takotta.py` |
+| R04 Icona dell'app | `tools/icons.mjs` (ingombro misurato nel browser) + `tools/icona-app.mjs` (proporzioni, gradiente, puntini; testato) + `iconGradient` in `tools/colors.mjs`; accessorio in `SPEC.accessory` di `js/mascot.js` | **Ottoteca** `tools/icons.mjs` (riferimento: proporzioni e gradiente), Printopus `tools/mascot/takotta.py` |
 | R05 Installabile | `js/install.js`, `manifest.webmanifest` | Kapibo (scheda «Installa») |
 | R06 Offline e aggiornamenti | `sw.js`, `js/update.js`, `pages.yml` (versione nella cache) | Kapibo `sw.js` |
 | R07 Versione e Condividi | piè di pagina, `js/share.js` | Kapibo (riga in alto) |

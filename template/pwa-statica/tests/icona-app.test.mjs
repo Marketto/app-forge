@@ -1,0 +1,42 @@
+// R04: proporzioni dell'icona prese da Ottoteca.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { adatta, iconaSVG, ICONA, togliEffetti } from "../tools/icona-app.mjs";
+import { iconGradient, contrast } from "../tools/colors.mjs";
+import { palette } from "../js/mascot-kit.js";
+
+test("mascotte alta 82%, appoggiata in basso, centrata", () => {
+  const box = { x: 12, y: 14, width: 96, height: 102 };
+  const { k, tx, ty } = adatta(box);
+  const top = box.y * k + ty, bottom = (box.y + box.height) * k + ty, cx = (box.x + box.width / 2) * k + tx;
+  assert.ok(Math.abs((bottom - top) / 120 - ICONA.alt) < 0.001);
+  assert.ok(Math.abs(bottom - 120 * (1 - ICONA.basso)) < 0.01);
+  assert.ok(Math.abs(cx - 60) < 0.01);
+});
+
+test("mascotte larga: limitata all'86% in larghezza", () => {
+  const { k } = adatta({ x: 0, y: 40, width: 120, height: 60 });
+  assert.ok(Math.abs(120 * k / 120 - ICONA.larMax) < 0.001);
+});
+
+test("maskable: dentro la zona sicura (cerchio centrale dell'80%)", () => {
+  const box = { x: 12, y: 14, width: 96, height: 102 };
+  const { k, tx, ty } = adatta(box, 120, { maskable: true });
+  const corners = [[box.x, box.y], [box.x + box.width, box.y + box.height]].map(([x, y]) => [x * k + tx - 60, y * k + ty - 60]);
+  for (const [x, y] of corners) assert.ok(Math.abs(x) <= 48 && Math.abs(y) <= 48, `${x},${y}`);
+});
+
+test("gradiente pastello di tre tinte: contorno ≥ 3:1, corpo distinguibile", () => {
+  for (const body of ["#ffb38a", "#ffd9e8", "#a8e6cf", "#6a3fd8", "#23284f", "#c98a5a", "#ffffff"]) {
+    const line = palette({ body }).line, g = iconGradient(body, line);
+    assert.equal(g.length, 3);
+    for (const c of g) assert.ok(contrast(line, c) >= 3 || contrast(body, c) >= 3, `${body} → ${c}`);
+    assert.ok(new Set(g).size === 3 || contrast(body, g[0]) >= 3, `${body}: gradiente vero o ripiego con contrasto`);
+  }
+});
+
+test("icona: gradiente, puntini, niente scintille animate", () => {
+  const svg = iconaSVG({ inner: '<g class="m-fx m-twinkles"><path d="M1 1"/></g><circle r="5"/>', box: { x: 0, y: 0, width: 100, height: 100 }, stops: ["#111111", "#222222", "#333333"] });
+  assert.match(svg, /linearGradient/); assert.match(svg, /rx="26"/); assert.doesNotMatch(svg, /m-twinkles/);
+  assert.equal(togliEffetti('<g class="m-fx m-twinkles"><path/></g>x'), "x");
+});

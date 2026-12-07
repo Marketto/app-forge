@@ -36,14 +36,15 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/work.js` | R17: lavoro in background. Le elaborazioni pesanti girano in un Web Worker (l'interfaccia non si blocca) e, | `runInWorker`, `busy` |
 | `tools/audio-check.mjs` | R16: volume di musica ed effetti misurato (LUFS) e uniforme tra le app. Serve Chrome (Playwright). |  |
 | `tools/build-font.mjs` | Font di icone "app-icons" da tools/icons/icons.mjs (metodo di Kapibo: tratti → contorni pieni con potrace). |  |
-| `tools/colors.mjs` | Colori: contrasto WCAG e sfondo dell'icona che esalta la mascotte (R04). Funzioni pure, testate. | `hex2rgb`, `contrast`, `iconBackground` |
+| `tools/colors.mjs` | Colori: contrasto WCAG e sfondo dell'icona che esalta la mascotte (R04). Funzioni pure, testate. | `hex2rgb`, `contrast`, `iconBackground`, `iconGradient` |
 | `tools/commit-policy.mjs` | R20, regola sulle firme dei commit (scelta alla creazione: tools/commit-policy.json; senza file nessun controllo). | `NOREPLY`, `checkCommit`, `readPolicy` |
 | `tools/docs-check.mjs` | I percorsi scritti tra apici inversi nei documenti per gli agenti devono esistere (file spostati o rinominati). | `candidates`, `commands`, `checkDocs` |
 | `tools/hooks/after-edit.mjs` | Hook di Claude Code (PostToolUse su Edit/Write): dopo una modifica parte il controllo giusto, nella cartella |  |
 | `tools/hooks/before-commit.mjs` | Hook di Claude Code (PreToolUse su Bash): prima di git commit o git push controlla i dati sensibili | `words`, `gitCalls`, `commitInfo` |
 | `tools/i18n-check.mjs` | R08: ogni lingua in locales/ ha le stesse chiavi e gli stessi segnaposto {…} di en.json. |  |
 | `tools/i18n-merge.mjs` | R08: testi in tutte le lingue con UNA patch, senza aprire 42 file. | `mergeLang` |
-| `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js) su uno sfondo pieno che ne esalta i colori. |  |
+| `tools/icona-app.mjs` | R04 Icona dell'app, proporzioni prese da Ottoteca (l'icona più riuscita, misurata il 2026-12-07): | `ICONA`, `adatta`, `iconaSVG`, `togliEffetti` |
+| `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni di Ottoteca (tools/icona-app.mjs): |  |
 | `tools/icons/icons.mjs` | Icone dell'interfaccia: SVG 24×24 a tratti tondi (stile morbido, kawaii). Simboli standard e riconoscibili. | `ICONS` |
 | `tools/legal-check.mjs` | R14: ogni lingua dell'app ha privacy e condizioni con la stessa struttura dell'inglese, lo scarico di |  |
 | `tools/loudness.mjs` | Volume percepito (LUFS integrato, ITU-R BS.1770-4: filtro K e soglie) e picco di un segnale. Funzioni pure, testate. | `lufs`, `peakDb`, `TARGET` |
@@ -61,6 +62,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/backup.test.mjs` |  |  |
 | `tests/colors.test.mjs` |  |  |
 | `tests/i18n.test.mjs` |  |  |
+| `tests/icona-app.test.mjs` | R04: proporzioni dell'icona prese da Ottoteca. |  |
 | `tests/items.test.mjs` |  |  |
 | `tests/lista.test.mjs` | R21: aggiornaLista riusa i nodi esistenti (niente lista ricostruita) e mette i nuovi al posto giusto. |  |
 | `tests/loudness.test.mjs` |  |  |

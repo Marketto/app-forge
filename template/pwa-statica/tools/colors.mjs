@@ -17,3 +17,20 @@ export function iconBackground(body) {
   return light ? "#3a2e4a" : "#fff4f8";
 }
 
+
+/**
+ * R04 Sfondo a gradiente (modello Ottoteca): tre tinte pastello piene in diagonale, centrate sulla complementare
+ * del corpo (±55°). La sagoma la stacca il contorno: contorno/sfondo ≥ 3:1 (Ottoteca ~9:1); il corpo resta
+ * distinguibile dallo sfondo (≥ 1.25:1; Ottoteca ~2:1). Se il pastello non basta si scurisce; ultima scelta: iconBackground.
+ */
+export function iconGradient(body, line) {
+  if (!/^#[0-9a-f]{6}$/i.test(body)) throw new Error(`Colore della mascotte non valido: ${body} (serve #rrggbb)`);
+  const [h] = rgb2hsl(hex2rgb(body));
+  const ok = c => (!line || contrast(line, c) >= 3) && contrast(body, c) >= 1.25;
+  for (const l of [0.86, 0.8, 0.72, 0.62]) {
+    const stops = [-55, 0, 55].map(dh => hsl2hex((h + 180 + dh + 360) % 360, 1, l));
+    if (stops.every(ok)) return stops;
+  }
+  const b = iconBackground(body);
+  return [b, b, b];
+}
