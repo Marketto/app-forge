@@ -19,16 +19,17 @@ export function iconBackground(body) {
 
 
 /**
- * R04 Sfondo a gradiente (modello Ottoteca): tre tinte pastello piene in diagonale, centrate sulla complementare
- * del corpo (±55°). La sagoma la stacca il contorno: contorno/sfondo ≥ 3:1 (Ottoteca ~9:1); il corpo resta
- * distinguibile dallo sfondo (≥ 1.25:1; Ottoteca ~2:1). Se il pastello non basta si scurisce; ultima scelta: iconBackground.
+ * R04 Sfondo a gradiente (modello Ottoteca): tre tinte piene in diagonale, centrate sulla complementare del corpo (±55°).
+ * Con un contorno scuro (contorno/sfondo ≥ 3:1, Ottoteca ~9:1) basta che il corpo si distingua (≥ 1.1:1): pastello chiaro.
+ * Senza contorno (line = body) è il corpo a staccare la sagoma: corpo/sfondo ≥ 3:1, quindi tinte più profonde.
+ * Si prova dal pastello più chiaro verso tinte più scure; ultima scelta: iconBackground in tinta unica.
  */
-export function iconGradient(body, line) {
+export function iconGradient(body, line = body) {
   if (!/^#[0-9a-f]{6}$/i.test(body)) throw new Error(`Colore della mascotte non valido: ${body} (serve #rrggbb)`);
   const [h] = rgb2hsl(hex2rgb(body));
-  const ok = c => (!line || contrast(line, c) >= 3) && contrast(body, c) >= 1.25;
-  for (const l of [0.86, 0.8, 0.72, 0.62]) {
-    const stops = [-55, 0, 55].map(dh => hsl2hex((h + 180 + dh + 360) % 360, 1, l));
+  const ok = c => contrast(body, c) >= 3 || (line !== body && contrast(line, c) >= 3 && contrast(body, c) >= 1.1);
+  for (const [l, sat] of [[0.86, 1], [0.8, 1], [0.93, 1], [0.95, 0.9], [0.72, 0.9], [0.62, 0.75], [0.52, 0.6], [0.42, 0.55], [0.32, 0.5], [0.24, 0.45]]) {
+    const stops = [-55, 0, 55].map(dh => hsl2hex((h + 180 + dh + 360) % 360, sat, l));
     if (stops.every(ok)) return stops;
   }
   const b = iconBackground(body);
