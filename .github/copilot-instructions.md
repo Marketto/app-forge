@@ -1,1 +1,1 @@
-Segui `AGENTS.md` nella radice del repo: regole R00–R20 (fonte: `.claude/skills/regole-app/SKILL.md`), tabella router e skill in `.claude/skills/<nome>/SKILL.md`.
+Segui `AGENTS.md` nella radice del repo: regole R00–R21 (fonte: `.claude/skills/regole-app/SKILL.md`), tabella router e skill in `.claude/skills/<nome>/SKILL.md`.

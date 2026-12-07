@@ -1,4 +1,4 @@
-# Convenzioni: come applicare le regole R00–R20
+# Convenzioni: come applicare le regole R00–R21
 
 Le regole sono **solo** in `.claude/skills/regole-app/SKILL.md`. Qui trovi, per ogni regola, dove è già fatta bene:
 nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in una delle app del catalogo.
@@ -26,6 +26,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | R18 Dati e cloud | esporta/importa: `js/logic/backup.js`; cloud da portare; icona di registrazione, solo se richiesta: `npx github:Marketto/app-forge icona-cloud` (`tools/icona-cloud.mjs` + `tools/box-icon.mjs`; nelle app non si copia niente) | Kapibo `js/sync/` (Dropbox, Google Drive), Mochi Spesa `js/dropbox.js` e `branding/app-icon-iso.svg`, Tako Maker `backup-icon.svg` |
 | R19 Codice | `js/logic/` + `tests/`, oracolo nei test della logica | Hari `*-logic.js` (oracolo indipendente), Printopus `src/core` |
 | R20 Repo e consegna | `tools/privacy-check.mjs` (anche `--staged`, termini protetti), `tools/hooks/`, `.githooks/`, `tools/commit-policy.mjs`, `tests/version.test.mjs`, `pages.yml` (tag automatici) | tutte; Lunibù (hook), graphic-adventure-remasterer (guardia), Hari (versioni), Schiaccia PDF (tag) |
+| R21 Aggiornamenti in pagina e tastiera | `js/lista.js` (liste per chiave, focus dopo l'eliminazione), `js/tastiera.js` (niente focus automatico sui campi sui touch, `chiudiTastiera` a fine azione), `interactive-widget=resizes-content` in `index.html`; misura in `tools/ui-audit.mjs` | — (nuovo; Kapibo ricostruisce `main` a ogni azione) |
 | Documenti di lavoro | `docs/MAPPA.md` (`tools/mappa.mjs`), `docs/decisioni/`, `docs/CASISTICA.md`, `docs/COMPLETATE.md`, `tools/docs-check.mjs`, `tools/i18n-merge.mjs` | Kapibo (mappa), Hoppy (decisioni, documenti verificati), AvocadoBook (casistica), Tako Maker (completate), Turnotto (patch delle lingue) |
 
 ## Note pratiche

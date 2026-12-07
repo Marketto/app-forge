@@ -34,7 +34,7 @@ const TOOLS = [
   },
   {
     name: "regole",
-    description: "Regole comuni delle app di Marketto (R00–R20: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
+    description: "Regole comuni delle app di Marketto (R00–R21: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
     inputSchema: { type: "object", properties: { codici: { type: "array", items: { type: "string" }, description: "regole da leggere, es. R08; vuoto = tutte" } } },
     run: a => regole(a?.codici || []),
   },
@@ -125,7 +125,7 @@ TOOLS.push(
   },
   {
     name: "controlla_app",
-    description: "Controllo veloce di un'app rispetto alle regole R00–R20. Di base solo i controlli da fare: ok false (manca) o null (da verificare a mano), più il conteggio «ok». Con tutto: true anche quelli a posto (true) e non necessari (\"na\").",
+    description: "Controllo veloce di un'app rispetto alle regole R00–R21. Di base solo i controlli da fare: ok false (manca) o null (da verificare a mano), più il conteggio «ok». Con tutto: true anche quelli a posto (true) e non necessari (\"na\").",
     inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" }, tutto: { type: "boolean", description: "anche i controlli a posto (più lungo)" } } },
     run: a => { const r = controlla(a.cartella); return JSON.stringify(a.tutto ? r : problemi(r)); },
   },

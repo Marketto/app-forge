@@ -8,7 +8,7 @@ Creata con [app-forge](https://github.com/Marketto/app-forge).
 **Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
 **Solo lettura**: se la richiesta dice «solo lettura», «solo elenco», «non modificare», niente scritture nel repo (nemmeno documenti).
 **Per risparmiare token**: parti da `docs/MAPPA.md`, poi `grep -n`, poi leggi solo le righe utili; mai file interi né `vendor/`, `icons/`, lingue diverse da it/en.
-**Regole comuni R00–R20: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
+**Regole comuni R00–R21: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
 Specifiche di quest'app:
 1. Scelte fatte alla creazione (mascotte, musica, cloud, statistiche, pubblicità) in `js/config.js`: cambiale lì.
 2. Prima i requisiti (`docs/REQUISITI.md`), poi il codice. Lavoro in sospeso in `docs/TODO.md`.
@@ -57,6 +57,8 @@ js/legal.js            consenso + scarico di responsabilità js/usage.js    stat
 js/music.js            musica facoltativa                    js/work.js     Worker per lavori lunghi
 js/store.js            salvataggio locale                    js/version.js  versione
 js/ads.js              pubblicità AdSense facoltativa (CONFIG.ads, riquadri .ad-slot; skill pubblicita)
+js/lista.js            R21: liste aggiornate per chiave (niente pagina ricostruita), focus dopo l'eliminazione
+js/tastiera.js         R21: tastiera solo quando serve (focus dei dialoghi sui touch, chiudiTastiera a fine azione)
 sw.js                  cache offline
 locales/, locales/legal/   testi e testi legali (42 lingue)
 CHANGELOG.md           novità per versione

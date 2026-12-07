@@ -89,6 +89,30 @@ async function audit(page, where) {
   for (const v of res) add(`axe ${v.id} ${where.split("@")[0]}`, `${where} · axe ${v.id} (${v.n}): ${v.t}`);
 }
 
+// R21: inserire ed eliminare dati non ricarica la pagina, non sposta la visuale e non perde il focus.
+// Adatta le azioni a ogni app (qui: lista del modello); la prova è la stessa: segno nella pagina, scorrimento, focus.
+async function r21(page) {
+  const out = [];
+  for (let k = 0; k < 14; k++) { await page.fill("#item", `Voce ${k} per riempire la pagina`); await page.press("#item", "Enter"); }
+  await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.activeElement?.id) !== "item") out.push("dopo l'inserimento il focus non è più nel campo");
+  await page.evaluate(() => { window.__r21 = 1; document.querySelector("header, main").__r21 = 1; scrollTo(0, Math.min(400, document.documentElement.scrollHeight - innerHeight - 200)); });
+  await page.waitForTimeout(150);
+  const y0 = await page.evaluate(() => scrollY);
+  const btn = await page.evaluateHandle(() => [...document.querySelectorAll("#list .icon-btn")].find(b => { const r = b.getBoundingClientRect(); return r.top > 120 && r.bottom < innerHeight - 120; }));
+  if (!(await btn.evaluate(b => !!b))) return ["nessun pulsante di eliminazione visibile a metà pagina"];
+  await btn.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(250);
+  const r = await page.evaluate(() => ({ y: scrollY, stessa: window.__r21 === 1 && document.querySelector("header, main").__r21 === 1,
+    focus: document.activeElement === document.body ? "body" : document.activeElement?.className || document.activeElement?.tagName }));
+  if (!r.stessa) out.push("la pagina è stata ricaricata o ricostruita (segno perso)");
+  if (Math.abs(r.y - y0) > 2) out.push(`dopo l'eliminazione la visuale si è spostata di ${Math.round(r.y - y0)} px`);
+  if (r.focus === "body") out.push("dopo l'eliminazione il focus è finito su <body>");
+  // Tastiera: la pagina si accorcia quando compare (Chrome Android).
+  if (!/interactive-widget=resizes-content/.test(await page.getAttribute('meta[name="viewport"]', "content") || "")) out.push("meta viewport senza interactive-widget=resizes-content: con la tastiera la pagina non si accorcia");
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(150);
+  return out;
+}
+
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 const RUNS = [...THEMES.flatMap(theme => WIDTHS.map(w => ({ theme, w }))), ...EXTRA];
@@ -125,6 +149,7 @@ for (const run of RUNS) {
   while (await page.locator("dialog#gate[open]").count()) { await page.check("#gateOk"); await page.check("#gateDisc"); await page.click("#gateGo"); await page.waitForTimeout(300); }
   while (await page.locator(".tour").count()) { await page.keyboard.press("Escape"); await page.waitForTimeout(150); }
   await page.fill("#item", "Elemento di prova con un nome abbastanza lungo da andare a capo"); await page.click("#add button[type=submit]"); await page.waitForTimeout(200);
+  if (w === 390 && run.theme === "light" && !run.lang && !run.colorScheme) for (const p of await r21(page)) add(`R21 ${p}`, `R21 aggiornamenti in pagina@${w}: ${p}`);
   await audit(page, `principale ${theme}@${w}`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/principale-${theme}-${w}.png`, fullPage: true });
   await page.click("#settingsBtn"); await page.waitForTimeout(200);

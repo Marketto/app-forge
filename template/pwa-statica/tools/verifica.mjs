@@ -44,7 +44,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // Il controllo delle regole sui file è di app-forge: si usa se c'è il plugin.
   const i = process.argv.indexOf("--forge"), root = i > 0 ? process.argv[i + 1] : process.env.CLAUDE_PLUGIN_ROOT;
   const forge = root && path.join(root, "tools/controlla-app.mjs");
-  const steps = [...STEPS, ...(forge && fs.existsSync(forge) ? [["regole sui file", "R00–R20", ["node", forge, "."], "regole"]] : [])];
+  const steps = [...STEPS, ...(forge && fs.existsSync(forge) ? [["regole sui file", "R00–R21", ["node", forge, "."], "regole"]] : [])];
   let bad = 0;
   for (const [name, rule, [cmd, ...args], tag] of steps) {
     if (quick && tag === "ui") { console.log(`➖ ${rule} ${name}: saltato (--rapido)`); continue; }
@@ -54,7 +54,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (e.stato !== "ok" && e.stato !== "da fare a mano") bad++;
     console.log(`${e.stato === "ok" ? "✅" : e.stato === "fallito" ? "⚠️ " : "❔"} ${rule} ${name}: ${e.stato === "ok" ? e.dettaglio : `${e.stato.toUpperCase()}\n  ${e.dettaglio}`}`);
   }
-  if (!forge || !fs.existsSync(forge)) { console.log("❔ R00–R20 regole sui file: NON ESEGUITO\n  serve app-forge: npm run verifica -- --forge <cartella>, oppure npx -y github:Marketto/app-forge controlla ."); }
+  if (!forge || !fs.existsSync(forge)) { console.log("❔ R00–R21 regole sui file: NON ESEGUITO\n  serve app-forge: npm run verifica -- --forge <cartella>, oppure npx -y github:Marketto/app-forge controlla ."); }
   console.log(bad ? `\n${bad} controlli da sistemare o da eseguire. Poi i controlli a mano della skill verifica.` : "\nTutto verde. Restano i controlli a mano della skill verifica (i ❔ qui sopra).");
   process.exit(bad ? 1 : 0);
 }

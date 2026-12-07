@@ -17,6 +17,7 @@ import * as bg from "./background.js";
 import { setMusic, wanted, playing } from "./music.js";
 import { load, save } from "./store.js";
 import { addItem, removeItem } from "./logic/items.js";
+import { aggiornaLista, focusDopo } from "./lista.js";
 import { makeBackup, readBackup } from "./logic/backup.js";
 
 const $ = s => document.querySelector(s);
@@ -24,17 +25,32 @@ let state = load();
 const notice = ev => toast(t(`mascot.ev.${ev}`));
 let mascot = { say: notice, react: ev => notice(REACT[ev] ? ev : "good"), draw: () => {}, destroy: () => {} }; // senza mascotte i messaggi diventano avvisi
 
+// R21: si aggiorna solo ciò che cambia (elementi per chiave, contatore); la pagina non si ricarica mai
+// per un'azione sui dati, così scorrimento, focus e campi restano dove sono.
+const crea = i => {
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  const del = document.createElement("button");
+  del.type = "button"; del.className = "icon-btn";
+  del.innerHTML = '<i class="ic ic-trash" aria-hidden="true"></i>';
+  del.onclick = () => {
+    const k = [...$("#list").children].indexOf(li);
+    state = removeItem(state, state.items.find(x => String(x.id) === li.dataset.key)?.id); save(state); render();
+    focusDopo($("#list"), k, ".icon-btn", $("#item")); // il focus non cade su <body>
+    mascot.say("removed", "think");
+  };
+  li.append(span, del);
+  aggiornaVoce(li, i);
+  return li;
+};
+const aggiornaVoce = (li, i) => {
+  const [span, del] = li.children;
+  if (span.textContent !== i.text) span.textContent = i.text;
+  del.setAttribute("aria-label", t("home.remove", { item: i.text }));
+};
+
 function render() {
-  $("#list").replaceChildren(...state.items.map(i => {
-    const li = document.createElement("li");
-    const span = Object.assign(document.createElement("span"), { textContent: i.text });
-    const del = document.createElement("button");
-    del.type = "button"; del.className = "icon-btn"; del.setAttribute("aria-label", t("home.remove", { item: i.text }));
-    del.innerHTML = '<i class="ic ic-trash" aria-hidden="true"></i>';
-    del.onclick = () => { state = removeItem(state, i.id); save(state); render(); mascot.say("removed", "think"); };
-    li.append(span, del);
-    return li;
-  }));
+  aggiornaLista($("#list"), state.items, { crea, aggiorna: aggiornaVoce });
   $("#count").textContent = t("home.count", { n: state.items.length });
   $("#ver").textContent = t("ui.version", { v: APP_VERSION });
   ads(); // pubblicità solo con contenuto (vedi ADS_MIN)

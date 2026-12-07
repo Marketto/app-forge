@@ -1,6 +1,6 @@
 ---
 name: nuova-app
-description: Crea una nuova app di Marketto dall'idea al primo deploy su GitHub Pages, rispettando le regole R00–R20 (mascotte, 42 lingue, temi, wizard, privacy…). Usala per «fammi un'app che…».
+description: Crea una nuova app di Marketto dall'idea al primo deploy su GitHub Pages, rispettando le regole R00–R21 (mascotte, 42 lingue, temi, wizard, privacy…). Usala per «fammi un'app che…».
 ---
 # Nuova app
 

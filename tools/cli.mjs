@@ -3,7 +3,7 @@
 //   nuova-app --id … --nome … --mascotte … --animale … --colore …   crea un'app in ./<id> (o --dest)
 //   app                                                              elenco delle app del catalogo
 //   mascotte                                                         animali già usati
-//   regole [R08 R14 …]                                               regole comuni R00–R20 (solo quelle indicate)
+//   regole [R08 R14 …]                                               regole comuni R00–R21 (solo quelle indicate)
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
 //   esiti <spec.json> [risposta.txt]                                 scrive nella spec gli esiti del prompt di risposta

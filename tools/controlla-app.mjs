@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Controlla un'app rispetto alle regole comuni R00–R20 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
+// Controlla un'app rispetto alle regole comuni R00–R21 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
 //   node tools/controlla-app.mjs [cartella] [--json] [--tutto]   (di base solo ⚠️ e ❔: costa meno token)
 // Controllo veloce sui file, senza browser: ✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve per quest'app.
 // È il punto di partenza delle skill migliora-app, verifica e revisione: ogni ⚠️ va confermato leggendo il codice.
@@ -123,6 +123,18 @@ export function controlla(dir) {
   add(fixed <= 10, 10, "Colori solo da variabili", `${fixed} righe CSS con colori fissi fuori dalle variabili`);
   add(any(has(/\.html$/), /name=["']viewport["']/) || native, 11, "Viewport per telefoni", "");
   add(has(/ui[-_]?audit|e2e|layout[-_]?check/i).filter(f => /\.(m?js|ts)$/.test(f)).length > 0, 11, "Controllo automatico layout (overflow, sovrapposizioni)", "");
+
+  // R21 Aggiornamenti in pagina e tastiera
+  if (!native) {
+    add(any(has(/\.html$/), /name=["']viewport["'][^>]*interactive-widget=resizes-content/), 21, "Pagina che si accorcia con la tastiera del telefono", "nel meta viewport: interactive-widget=resizes-content");
+    // Ricarica della pagina fuori dall'aggiornamento di versione (service worker), o pagina rifatta da capo a ogni azione.
+    const reload = code.filter(f => !/update|sw\b|service-?worker|version/i.test(f)).filter(f => /location\.reload\(/.test(text(f)));
+    if (reload.length) add(null, 21, "Ricarica della pagina dopo un'azione sui dati", `location.reload() in ${reload.join(", ")}: deve servire solo per una versione nuova (R06)`);
+    const rifatta = code.filter(f => /\b(main|body|app|root|content)\w*\.(innerHTML|outerHTML)\s*=|(\$|querySelector|getElementById)\(\s*["'`](#?main|#app|#root|body)["'`]\)\.innerHTML\s*=/i.test(text(f)));
+    if (rifatta.length) add(null, 21, "Schermata ricostruita da capo a ogni azione", `${rifatta.join(", ")}: aggiorna solo le parti toccate (js/lista.js del modello), scorrimento e focus restano`);
+    const autofocus = code.filter(f => /showModal\(\)[\s\S]{0,200}(input|textarea)[^\n]{0,80}\.focus\(/.test(text(f)));
+    if (autofocus.length) add(null, 21, "Focus automatico su un campo all'apertura dei dialoghi", `${autofocus.join(", ")}: sui touch apre la tastiera da sola (focusDialogo in js/tastiera.js)`);
+  }
   add(null, 12, "Semplice e intuitiva", "da valutare guardando l'app: un'azione principale per schermata, max 5 schede");
 
   // R13–R15 Wizard, legale, statistiche

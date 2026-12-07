@@ -1,6 +1,6 @@
 ---
 name: verifica
-description: Verifica che un'app rispetti tutte le regole R00–R20 (test, lingue, legali, accessibilità, temi, layout, privacy) prima di ogni commit o per «funziona ancora?».
+description: Verifica che un'app rispetti tutte le regole R00–R21 (test, lingue, legali, accessibilità, temi, layout, privacy) prima di ogni commit o per «funziona ancora?».
 ---
 # Verifica
 

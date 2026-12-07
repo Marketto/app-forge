@@ -4,7 +4,7 @@ description: Revisione completa di un progetto (regole, coerenza, struttura, cor
 ---
 # Revisione in 2 giri, con due revisori in parallelo
 
-> Questa skill porta con sé tutto quello che serve: revisore, regole R00–R20 e controllo automatico.
+> Questa skill porta con sé tutto quello che serve: revisore, regole R00–R21 e controllo automatico.
 > Funziona con il plugin (`/app-forge:revisione`) e anche senza, letta da https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/revisione/SKILL.md
 > Le regole del progetto (il suo CLAUDE.md/AGENTS.md) vincono su quelle comuni.
 
@@ -13,7 +13,7 @@ description: Revisione completa di un progetto (regole, coerenza, struttura, cor
 |---|---|---|
 | Revisore regole e struttura | agente `revisore` | sottoagente su opus con le istruzioni di https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md |
 | Revisore correttezza | agente `revisore-correttezza` | sottoagente su opus con le istruzioni di https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore-correttezza.md |
-| Regole R00–R20 (solo per le app) | skill `regole-app` | https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/regole-app/SKILL.md |
+| Regole R00–R21 (solo per le app) | skill `regole-app` | https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/regole-app/SKILL.md |
 | Controllo automatico (solo per le app) | `node ${CLAUDE_PLUGIN_ROOT}/tools/controlla-app.mjs .` | `npx -y github:Marketto/app-forge controlla` |
 
 Passa ai revisori il link o il testo delle regole: i sottoagenti non le caricano da soli.

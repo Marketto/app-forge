@@ -1,6 +1,6 @@
 ---
 name: regole-app
-description: Regole comuni delle app di Marketto (R00–R20: mascotte, icone, installazione, lingue, accessibilità, temi, wizard, privacy, statistiche, musica, sync…). Caricala prima di creare, modificare o verificare un'app. Nelle app esistenti le regole del loro CLAUDE.md/AGENTS.md vincono.
+description: Regole comuni delle app di Marketto (R00–R21: mascotte, icone, installazione, lingue, accessibilità, temi, wizard, privacy, statistiche, musica, sync…). Caricala prima di creare, modificare o verificare un'app. Nelle app esistenti le regole del loro CLAUDE.md/AGENTS.md vincono.
 ---
 # Regole comuni delle app di Marketto
 
@@ -38,6 +38,9 @@ description: Regole comuni delle app di Marketto (R00–R20: mascotte, icone, in
 - **R10 Temi** — chiaro, scuro, **alto contrasto** e **per daltonici** (palette Okabe-Ito; l'informazione non passa mai solo dal colore). Predefinito: segue il sistema (`prefers-color-scheme`, `prefers-contrast`). Colori solo da variabili CSS.
 - **R11 Responsive e allineamento** — da 320 a 1920 px: niente scorrimento orizzontale, niente elementi sovrapposti o fuori schermo, spaziature dai token, contenuti centrati con larghezza massima. `npm run ui` lo controlla in ogni tema.
 - **R12 Semplice e intuitiva** — un'azione principale per schermata, al massimo 5 schede, testi brevi senza gergo, niente impostazioni inutili, valori predefiniti sensati.
+- **R21 Aggiornamenti in pagina e tastiera** — un'azione che non cambia schermata (inserire, modificare, eliminare, spuntare, ordinare, importare) aggiorna **solo le parti interessate**: niente `location.reload()` (solo per una versione nuova, R06), niente ricostruzione della pagina o del contenitore principale (`main.innerHTML = …`); le liste si aggiornano per chiave (`js/lista.js`), così scorrimento, visuale, focus e testo nei campi restano dove sono.
+  - Dopo un'eliminazione il focus va all'elemento vicino, mai su `<body>`. `npm run ui` lo misura (segno nella pagina, scorrimento, focus).
+  - **Tastiera del telefono**: `<meta name="viewport" … interactive-widget=resizes-content>` (la pagina si accorcia quando compare la tastiera, Chrome Android); i dialoghi non mettono il focus su un campo di testo da soli sui touch (`focusDialogo`: la tastiera si apre solo se l'utente tocca il campo); a fine azione (Salva) il campo lascia il focus (`chiudiTastiera`); mai togliere o ricostruire un campo mentre è a fuoco (`js/tastiera.js`, `js/lista.js`).
 
 ## Guida, legale, statistiche
 - **R13 Wizard** — al primo avvio mostra le parti dell'app con un riquadro di focus e una nuvoletta della mascotte con indicazioni brevi; dopo un aggiornamento solo le novità; una volta sola; pulsante «?» per rivederlo. **Il riquadro segue l'elemento a ogni fotogramma** (mai una posizione calcolata una volta dopo un'attesa fissa: lo scorrimento animato, le barre fisse e i contenuti che compaiono lo sfalsano); tiene conto delle barre fisse in alto; la scheda non copre mai l'elemento (sotto, sopra o sul lato più grande). Codice: `place()`/`topBars()`/`track()` in `js/tour.js` del modello; `npm run ui` controlla ogni passo.

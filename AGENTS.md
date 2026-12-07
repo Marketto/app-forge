@@ -8,7 +8,7 @@ Fabbrica delle app di Marketto. Serve a quattro cose:
 
 Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in inglese.
 
-## Regole (R00–R20)
+## Regole (R00–R21)
 **Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
 **Decisioni tecniche misurate** (strumento o skill, testi più corti, flussi): prove ripetibili di qualità, tempo e token, metodo in `docs/decisioni/0004-strumenti-misurati.md`.
 **Solo lettura**: se la richiesta dice «solo lettura», «solo elenco», «non modificare», niente scritture nel repo (nemmeno documenti); il risultato va solo nel messaggio.
@@ -19,7 +19,7 @@ In breve:
 - **Modifiche UI e funzioni nuove**: analisi → revisione → pagina di proposte prima/dopo (skill `proposte`) → si realizza solo ciò che è scelto nel prompt di risposta.
 - **R00 Scelte grafiche in pagina**: palette, varianti di interfaccia, mascotte, icone, stili si propongono **sempre** con la pagina HTML della skill `proposte` (varianti a scelta, prompt di risposta), mai solo a parole o con domande nel testo.
 - **Aspetto**: mascotte kawaii anni '90/2000 animata e interattiva con frasi motivazionali (R01–R02), icone in font con simboli standard (R03), icona app su sfondo che esalta la mascotte (R04).
-- **Sempre**: installabile (R05), offline con aggiornamenti automatici (R06), versione e Condividi visibili (R07), 42 lingue (R08), WCAG AA (R09), temi chiaro/scuro/alto contrasto/daltonici (R10), responsive e allineata (R11), semplice (R12), wizard con focus (R13), privacy e condizioni con scarico di responsabilità (R14), statistiche anonime con consenso (R15).
+- **Sempre**: installabile (R05), offline con aggiornamenti automatici (R06), versione e Condividi visibili (R07), 42 lingue (R08), WCAG AA (R09), temi chiaro/scuro/alto contrasto/daltonici (R10), responsive e allineata (R11), semplice (R12), wizard con focus (R13), aggiornamenti solo delle parti toccate senza ricaricare né perdere scorrimento e focus, tastiera del telefono che non resta aperta (R21), privacy e condizioni con scarico di responsabilità (R14), statistiche anonime con consenso (R15).
 - **Se serve**: lavoro in background (R17); con un servizio cloud, se richiesta, l'icona per registrare l'app: scatola isometrica + mascotte che esce (skill `icona-cloud`).
 - **Codice e lavoro**: moduli piccoli e testati, riuso delle funzioni di altre app (R19); niente server né dati personali nel repo, consegna con push (R20).
 
@@ -59,8 +59,8 @@ tools/build-catalog.mjs  genera _site/ (pagina del catalogo), nessuna dipendenza
 tools/screenshots.mjs    aggiorna icone e schermate aprendo le app online (Playwright)
 tools/nuova-app.mjs      crea una nuova app dal modello in template/pwa-statica
 tools/privacy-check.mjs  blocca dati sensibili
-tools/controlla-app.mjs  controllo veloce di un'app rispetto a R00–R20 (di base solo ⚠️ e ❔; --tutto)
-tools/regole.mjs         regole R00–R20 a pezzi (regole R08 R14), anche da CLI e MCP
+tools/controlla-app.mjs  controllo veloce di un'app rispetto a R00–R21 (di base solo ⚠️ e ❔; --tutto)
+tools/regole.mjs         regole R00–R21 a pezzi (regole R08 R14), anche da CLI e MCP
 tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
 tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
 tools/proposte-esiti.mjs esiti del prompt di risposta scritti nella spec, senza leggerla
@@ -73,7 +73,7 @@ tools/icona-cloud.mjs    icona per registrare un'app presso un servizio cloud (v
 tools/box-icon.mjs       disegno dell'icona cloud e colori proposti (funzioni pure)
 tools/cli.mjs            riga di comando (npx github:Marketto/app-forge …)
 tools/mcp-server.mjs     server MCP (strumenti per qualsiasi client)
-template/pwa-statica/    modello di app che rispetta R00–R20 (temi, wizard, legale, statistiche, font di icone, audit UI,
+template/pwa-statica/    modello di app che rispetta R00–R21 (temi, wizard, legale, statistiche, font di icone, audit UI,
                          hook automatici, mappa del codice, audio misurato, tag automatici)
 docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MODALITA (tutti i modi d'uso),
                          CASISTICA (problemi già risolti), COMPLETATE (fatto e perché), decisioni/ (scelte durature)

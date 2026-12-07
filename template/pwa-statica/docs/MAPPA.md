@@ -16,6 +16,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/i18n.js` | R08: ogni testo visibile passa da t("chiave"). Testi in locales/<sigla>.json, riserva: en. | `LINGUE`, `lang`, `setLang`, `chooseLang`, `t`, `apply`, `preferred` |
 | `js/install.js` | R05: pulsante «Installa» quando il browser lo permette; su iPhone/iPad spiega come aggiungere alla Home. | `setupInstall` |
 | `js/legal.js` | R14: privacy e condizioni d'uso da accettare al primo avvio e a ogni nuova versione del testo (POLICY_VERSION). | `POLICY_VERSION`, `accepted`, `gate`, `showLegal` |
+| `js/lista.js` | R21 Aggiornamenti in pagina: una lista si aggiorna elemento per elemento (per chiave), senza ricostruire | `aggiornaLista`, `focusDopo` |
 | `js/logic/backup.js` | R18: esporta e importa i dati da file (copia di sicurezza, passaggio a un altro dispositivo). Logica pura. | `makeBackup`, `readBackup` |
 | `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
 | `js/mascot-fx.js` | R02: effetti della mascotte (scintille, cuori, coriandoli) in un livello sopra la pagina. Solo transform e opacity; | `burst` |
@@ -25,6 +26,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `FILE_VOLUME`, `setMusic` |
 | `js/share.js` | R07: pulsante Condividi con icona standard. Condivisione di sistema, altrimenti copia il link. | `share` |
 | `js/store.js` | Dati solo sul dispositivo. Per molti dati passa a IndexedDB (vedi Ottoteca). | `load`, `save` |
+| `js/tastiera.js` | R21 Tastiera del telefono: si apre solo quando l'utente tocca un campo e si chiude a fine azione. | `scrivibile`, `touch`, `chiudiTastiera`, `focusDialogo` |
 | `js/theme.js` | R10: temi auto (segue il sistema), chiaro, scuro, alto contrasto, daltonici. | `THEMES`, `systemTheme`, `getTheme`, `setTheme` |
 | `js/tour.js` | R13: wizard. Al primo avvio tutti i passi, dopo un aggiornamento solo quelli nuovi (v = versione di arrivo). | `STEPS`, `cmp`, `pick`, `place`, `topBars`, `seen`, `markSeen`, `runTour` |
 | `js/ui.js` | Piccoli aiuti di interfaccia condivisi. | `toast`, `esc`, `reducedMotion` |
@@ -60,9 +62,11 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/colors.test.mjs` |  |  |
 | `tests/i18n.test.mjs` |  |  |
 | `tests/items.test.mjs` |  |  |
+| `tests/lista.test.mjs` | R21: aggiornaLista riusa i nodi esistenti (niente lista ricostruita) e mette i nuovi al posto giusto. |  |
 | `tests/loudness.test.mjs` |  |  |
 | `tests/mascot.test.mjs` |  |  |
 | `tests/sw.test.mjs` | R06: la cache offline elenca solo file che esistono (altrimenti l'installazione del service worker fallisce |  |
+| `tests/tastiera.test.mjs` | R21: tastiera solo quando serve. |  |
 | `tests/tour.test.mjs` | Al primo avvio della versione attuale compaiono tutti i passi veri. |  |
 | `tests/ui-geometria.test.mjs` | Controllo del wizard (tools/ui-audit.mjs): quale elemento circonda il riquadro e di quanto è sfalsato. |  |
 | `tests/verifica.test.mjs` | tools/verifica.mjs (skill verifica): ogni controllo è ok, fallito o non eseguito, mai «ok» per sbaglio. |  |
