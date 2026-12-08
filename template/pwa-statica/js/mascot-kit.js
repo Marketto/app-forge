@@ -184,7 +184,7 @@ ${nose}
 ${tail ? `<g class="m-tail" style="transform-origin:80px 102px">${tail}</g>` : ""}
 ${body()}
 <g class="m-feet">${foot(47)}${foot(73)}</g>
-${acc}
+${acc ? `<g class="m-acc">${acc}</g>` : ""}
 <g class="m-paws">${paw(48, -18)}${paw(72, 18)}</g>
 <g class="m-head" style="transform-origin:60px 80px">${crown()}${ear(-1)}${ear(1)}${head()}${tuft}${face()}</g>
 ${fx}

@@ -7,10 +7,17 @@
 
 export const ICONA = { alt: 0.82, larMax: 0.86, rx: 0.22, maskAlt: 0.62, accessorio: 0.25, inchiostro: 0.016 };
 
-/** Trasformazione che porta l'ingombro della mascotte {x, y, width, height} al centro dell'icona di lato `lato`. */
-export function adatta(box, lato = 120, { maskable = false } = {}) {
+/**
+ * Trasformazione che porta l'ingombro della mascotte {x, y, width, height} al centro dell'icona di lato `lato`.
+ * occhi: x del punto tra gli occhi (unità del disegno). Mascotte frontale: si centra in orizzontale sugli occhi,
+ * non sull'ingombro (una coda o un oggetto di lato non la spostano), senza uscire dal bordo (margine 4%).
+ */
+export function adatta(box, lato = 120, { maskable = false, occhi } = {}) {
   const k = Math.min((maskable ? ICONA.maskAlt : ICONA.alt) * lato / box.height, (maskable ? ICONA.maskAlt : ICONA.larMax) * lato / box.width);
-  const tx = lato / 2 - (box.x + box.width / 2) * k, ty = lato / 2 - (box.y + box.height / 2) * k;
+  let tx = lato / 2 - (occhi ?? box.x + box.width / 2) * k;
+  const m = 0.04 * lato, sx = box.x * k, dx = (box.x + box.width) * k;
+  tx = Math.min(Math.max(tx, m - sx), lato - m - dx);
+  const ty = lato / 2 - (box.y + box.height / 2) * k;
   return { k, tx, ty, transform: `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(4)})` };
 }
 
@@ -30,8 +37,8 @@ export function rifinitura(id, inchiostro, lato = 120) {
  * SVG completo dell'icona. stops: tre tinte del gradiente; sfondo: markup già pronto (lo sfondo attuale dell'app);
  * inchiostro: colore del contorno (attiva la rifinitura); extra: markup in unità dell'icona sopra la mascotte (logo).
  */
-export function iconaSVG({ inner, box, stops, sfondo, inchiostro, extra = "", defs = "", maskable = false, lato = 120 }) {
-  const { k, ty, transform } = adatta(box, lato, { maskable });
+export function iconaSVG({ inner, box, stops, sfondo, inchiostro, extra = "", defs = "", maskable = false, lato = 120, occhi }) {
+  const { k, ty, transform } = adatta(box, lato, { maskable, occhi });
   const rx = maskable ? 0 : Math.round(ICONA.rx * lato);
   const [a, b, c] = stops?.length === 3 ? stops : [stops?.[0], stops?.[0], stops?.[0]];
   const p = (x, y, r) => `<circle cx="${(x * lato).toFixed(1)}" cy="${(y * lato).toFixed(1)}" r="${(r * lato).toFixed(1)}"/>`;
@@ -47,3 +54,19 @@ export function iconaSVG({ inner, box, stops, sfondo, inchiostro, extra = "", de
 
 /** Via scintille e stati animati: nell'icona restano solo mascotte e accessorio. */
 export const togliEffetti = svg => svg.replace(/<g class="m-fx m-twinkles">[\s\S]*?<\/g>/g, "");
+
+/** Due riquadri {x, y, width, height} si toccano? */
+export const copre = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/**
+ * Accessorio tenuto in una mano, di lato (scelta del proprietario, 2026-12-08): mai davanti a occhi, naso e bocca.
+ * corpo e viso in unità dell'icona; w = larghezza dell'accessorio. Restituisce il riquadro e il lato scelto.
+ * Se un oggetto non serve a dire cosa fa l'app, meglio nessun accessorio.
+ */
+export function diLato(corpo, viso, w, lato = 120, verso = "destra") {
+  const m = 0.04 * lato, y = Math.min(Math.max(viso.y + viso.height + 0.08 * lato, corpo.y + corpo.height * 0.5), corpo.y + corpo.height - w * 0.55);
+  const x = verso === "destra" ? Math.min(corpo.x + corpo.width - w * 0.45, lato - m - w) : Math.max(corpo.x - w * 0.55, m);
+  let r = { x, y, width: w, height: w };
+  if (copre(r, viso)) r = { ...r, y: viso.y + viso.height + 0.02 * lato };
+  return r;
+}

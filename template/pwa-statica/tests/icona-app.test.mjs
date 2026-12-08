@@ -1,7 +1,7 @@
 // R04: proporzioni dell'icona prese da Ottoteca.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adatta, iconaSVG, ICONA, togliEffetti } from "../tools/icona-app.mjs";
+import { adatta, iconaSVG, ICONA, togliEffetti, copre, diLato } from "../tools/icona-app.mjs";
 import { iconGradient, contrast } from "../tools/colors.mjs";
 import { palette } from "../js/mascot-kit.js";
 
@@ -42,4 +42,20 @@ test("icona: gradiente, puntini, niente scintille animate", () => {
   const r = iconaSVG({ inner: "<circle r='5'/>", box: { x: 0, y: 0, width: 10, height: 10 }, sfondo: '<rect id="mio"/>', inchiostro: "#2a1f3d", extra: '<g id="logo"/>' });
   assert.match(r, /<rect id="mio"\/>/); assert.doesNotMatch(r, /linearGradient id="ibg"/);
   assert.match(r, /filter id="irif"[\s\S]*feMorphology/); assert.match(r, /filter="url\(#irif\)"/); assert.match(r, /id="logo"/);
+});
+
+test("centratura sugli occhi: una coda di lato non sposta la mascotte, senza uscire dal bordo", () => {
+  const box = { x: 0, y: 0, width: 60, height: 100 };
+  const { k, tx } = adatta(box, 120, { occhi: 25 });
+  assert.ok(Math.abs(25 * k + tx - 60) < 0.01, "occhi al centro");
+  const t2 = adatta(box, 120, { occhi: 2 });
+  assert.ok(t2.tx + 60 * t2.k <= 120 * 0.96 + 1e-9, "non esce dal bordo");
+});
+
+test("accessorio di lato: mai sopra il viso", () => {
+  const corpo = { x: 20, y: 12, width: 80, height: 96 }, viso = { x: 40, y: 30, width: 40, height: 30 };
+  const r = diLato(corpo, viso, 30);
+  assert.ok(!copre(r, viso)); assert.ok(r.x + r.width <= 120 * 0.96 + 1e-9);
+  assert.ok(copre({ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 5, width: 10, height: 10 }));
+  assert.ok(!copre({ x: 0, y: 0, width: 10, height: 10 }, { x: 10, y: 0, width: 5, height: 5 }));
 });

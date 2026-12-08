@@ -43,7 +43,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tools/hooks/before-commit.mjs` | Hook di Claude Code (PreToolUse su Bash): prima di git commit o git push controlla i dati sensibili | `words`, `gitCalls`, `commitInfo` |
 | `tools/i18n-check.mjs` | R08: ogni lingua in locales/ ha le stesse chiavi e gli stessi segnaposto {…} di en.json. |  |
 | `tools/i18n-merge.mjs` | R08: testi in tutte le lingue con UNA patch, senza aprire 42 file. | `mergeLang` |
-| `tools/icona-app.mjs` | R04 Icona dell'app, sul modello di Ottoteca (l'icona più riuscita, misurata il 2026-12-07) con le scelte del | `ICONA`, `adatta`, `rifinitura`, `iconaSVG`, `togliEffetti` |
+| `tools/icona-app.mjs` | R04 Icona dell'app, sul modello di Ottoteca (l'icona più riuscita, misurata il 2026-12-07) con le scelte del | `ICONA`, `adatta`, `rifinitura`, `iconaSVG`, `togliEffetti`, `copre`, `diLato` |
 | `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni di Ottoteca (tools/icona-app.mjs): |  |
 | `tools/icons/icons.mjs` | Icone dell'interfaccia: SVG 24×24 a tratti tondi (stile morbido, kawaii). Simboli standard e riconoscibili. | `ICONS` |
 | `tools/legal-check.mjs` | R14: ogni lingua dell'app ha privacy e condizioni con la stessa struttura dell'inglese, lo scarico di |  |

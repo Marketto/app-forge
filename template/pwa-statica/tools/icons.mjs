@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { mascotSVG, COLORS } from "../js/mascot.js";
 import { palette } from "../js/mascot-kit.js";
 import { iconBackground, iconGradient, contrast } from "./colors.mjs";
-import { iconaSVG, togliEffetti } from "./icona-app.mjs";
+import { iconaSVG, togliEffetti, copre } from "./icona-app.mjs";
 
 const stops = COLORS.iconBg ? (COLORS.iconBg.includes(",") ? COLORS.iconBg.split(",").map(x => x.trim()) : [COLORS.iconBg]) : iconGradient(COLORS.body, palette(COLORS).line);
 const bg = stops[Math.floor(stops.length / 2)];
@@ -21,10 +21,17 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const page = await browser.newPage();
 // Ingombro vero della mascotte (con accessorio, senza scintille), misurato nel browser.
 await page.setContent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><g id="m">${inner}</g></svg>`);
-const box = await page.evaluate(() => { const b = document.getElementById("m").getBBox(); return { x: b.x, y: b.y, width: b.width, height: b.height }; });
+const { box, occhi, viso, acc } = await page.evaluate(() => {
+  const bb = el => { if (!el) return null; const b = el.getBBox(); return { x: b.x, y: b.y, width: b.width, height: b.height }; };
+  const eyes = bb(document.querySelector("#m .m-eyes-open")), mouth = bb(document.querySelector("#m .m-mouth"));
+  const viso = eyes && mouth ? { x: Math.min(eyes.x, mouth.x), y: eyes.y, width: Math.max(eyes.x + eyes.width, mouth.x + mouth.width) - Math.min(eyes.x, mouth.x), height: mouth.y + mouth.height - eyes.y } : eyes;
+  return { box: bb(document.getElementById("m")), occhi: eyes ? eyes.x + eyes.width / 2 : undefined, viso, acc: bb(document.querySelector("#m .m-acc")) };
+});
+// R04: un oggetto non copre mai occhi, naso e bocca (meglio di lato, in una mano, o nessun oggetto).
+if (acc && viso && copre(acc, viso)) { console.error("L'accessorio copre il viso della mascotte: mettilo di lato, in una mano (SPEC.accessory), o toglilo."); process.exit(1); }
 const inchiostro = palette(COLORS).line;
-const icon = iconaSVG({ inner, box, stops, inchiostro });
-const maskable = iconaSVG({ inner, box, stops, inchiostro, maskable: true });
+const icon = iconaSVG({ inner, box, stops, inchiostro, occhi });
+const maskable = iconaSVG({ inner, box, stops, inchiostro, occhi, maskable: true });
 fs.writeFileSync("icons/icon.svg", icon);
 // R17: icona piccola della barra di stato per le notifiche: sagoma bianca della versione mini (Android la vuole così).
 const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" style="filter:brightness(0) invert(1)">${miniInner}</svg>`;
