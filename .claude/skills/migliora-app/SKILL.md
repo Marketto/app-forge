@@ -17,7 +17,7 @@ Carica la skill `regole-app` (R00–R21) e, se serve, `docs/APP.md` (da dove cop
 
 ## 2. Proposta (aspetta la scelta)
 Al massimo **7 miglioramenti**, in quest'ordine di importanza:
-1. privacy e sicurezza (R14, R20); nome dell'app ancora originale (regole-app › «Metodo»: se nel frattempo è uscita un'app di nome uguale o simile nello stesso campo, segnalalo);
+1. privacy e sicurezza (R14, R20: `legale controlla` per i testi legali rispetto a ciò che fa l'app e alle norme dei paesi, skill `legale`); nome dell'app ancora originale (regole-app › «Metodo»: se nel frattempo è uscita un'app di nome uguale o simile nello stesso campo, segnalalo);
 2. offline, aggiornamenti, installazione (R05, R06);
 3. accessibilità, temi, layout (R09, R10, R11);
 4. lingue (R08);

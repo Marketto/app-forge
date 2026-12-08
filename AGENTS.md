@@ -38,6 +38,7 @@ In breve:
 | bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
 | schermata con un problema («guarda qui») | `dottore-app` | `ui-kawaii` se è grafica | sonnet · medium |
 | «quel pulsante lì», indicare un punto sull'immagine | `segna-punto` | — | sonnet · low |
+| privacy, condizioni, GDPR e norme dei paesi, «la privacy è a posto?» | `legale` | — | sonnet · medium |
 | privacy, condizioni o testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` | opus · high |
 | app su Android / Play Store (solo se chiesto) | `android` | `rilascio` | sonnet · medium |
 | lavoro lungo con molte attività | `avanzamento` | — | — |
@@ -64,6 +65,7 @@ tools/regole.mjs         regole R00–R21 a pezzi (regole R08 R14), anche da CLI
 tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
 tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
 tools/proposte-esiti.mjs esiti del prompt di risposta scritti nella spec, senza leggerla
+tools/legale.mjs         privacy, condizioni e norme: funzioni dell'app che contano (profilo) e testi che le dicono (controlla)
 tools/annunci.mjs        pubblicità AdSense: punti misurati con mockup (proponi) e riquadri solo dove approvati (applica)
 tools/segna.mjs          pagina per indicare un punto disegnando su un'immagine (skill segna-punto)
 tools/docs-check.mjs     percorsi e comandi sbagliati nei documenti per gli agenti (in npm test; eccezioni in tools/docs-check.ignore)

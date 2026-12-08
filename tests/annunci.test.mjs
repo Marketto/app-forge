@@ -69,10 +69,10 @@ test("legaleAds: riassunto, paragrafo 1 senza «non professionale», AdSense nei
     assert.ok(!out.summary.some(s => /non ci sono pubblicità|no ads/i.test(s)), "niente più «nessuna pubblicità»");
     assert.doesNotMatch(out.privacy[1][1], /professional|2016\/679/);
     assert.match(out.privacy[1][1], /\. (Lo|The) /);
-    const i = out.privacy.findIndex(([, v]) => /^(L.app mostra|The app shows)/.test(v)), h = out.privacy.findIndex(([k, v]) => k === "h" && /^3\./.test(v));
+    const i = out.privacy.findIndex(([, v]) => /^(L.app mostra|The app shows)/.test(v)), h = out.privacy.findIndex(b => b[0] === "h" && b[2] === "destinatari");
     assert.ok(i > h && h >= 0, "dentro i servizi esterni");
     for (const re of [/adssettings\.google\.com/, /aboutads\.info/, /(Fornitori|Vendors)/, /(revocare|withdraw)/]) assert.match(out.privacy[i][1], re);
-    const h4 = out.privacy.findIndex(([k, v]) => k === "h" && /^4\./.test(v));
+    const h4 = out.privacy.findIndex(b => b[0] === "h" && b[2] === "diritti");
     assert.ok(out.privacy.slice(h4).some(([, v]) => /(Impostazioni privacy e cookie|Privacy and cookie settings)/.test(v)));
     assert.deepEqual(legaleAds(out, lang).legal, out);
     assert.match(legaleAds(legal, lang, { age: 1 }).legal.privacy.find(([, v]) => /^(L.app mostra|The app shows)/.test(v))[1], /(non sono personalizzati|not personalised)/);

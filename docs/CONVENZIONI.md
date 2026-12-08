@@ -19,7 +19,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova) o in un
 | R11 Responsive | `tools/ui-audit.mjs` (320–1920 px) | Turnotto |
 | R12 Semplice | una scheda, un'azione principale | Hari Hari Puzzle |
 | R13 Wizard | `js/tour.js` (focus che segue l'elemento a ogni fotogramma, barre fisse, scheda che non copre; novità per versione; controllo in `npm run ui`) | Kapibo `js/tour.js`, Lunibù `src/data/tour.js` |
-| R14 Privacy e condizioni | `js/legal.js`, `locales/legal/`, `tools/legal-check.mjs`; testi verificati con la skill `verifica-testi`; licenze di terzi in `docs/LICENZE.md` | Kapibo `js/legal.js`, Lunibù (verificatore indipendente), Tako Maker (licenze) |
+| R14 Privacy e condizioni | `js/legal.js`, `locales/legal/` (GDPR art. 13 completo, sezioni con chiave), `tools/legal-check.mjs`; norme e funzioni dell'app con la skill `legale` (`tools/legale.mjs`); testi verificati con la skill `verifica-testi`; licenze di terzi in `docs/LICENZE.md` | Kapibo `locales/legal/` (testi più completi), Hoppy (testi in Markdown nel suo repo, app native), Lunibù (verificatore indipendente), Tako Maker (licenze) |
 | R15 Statistiche anonime | `js/usage.js` (GoatCounter con consenso) | Hari Hari Puzzle `src/core/usage.js` |
 | R16 Musica | `js/music.js` (WebAudio, interruttore); volume: `tools/audio-check.mjs` + `tools/loudness.mjs` (`npm run audio`) | Hari Hari Puzzle `src/core/fx.js`, Lunibù `src/lib/audio/` (skill audio-loudness) |
 | R17 Background | `js/work.js` (Worker) + `js/background.js` (app nascosta/schermo spento: tono muto, riquadro del lettore, notifiche) | Schiaccia PDF `sfondo.js` (R-APP-05…08, 23); Kapibo lo richiama da `/pdf-tiny-tools/sfondo.js` |

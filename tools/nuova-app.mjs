@@ -60,9 +60,9 @@ if (fs.existsSync(dest) && fs.readdirSync(dest).filter(f => f !== ".git").length
 const desc = opt.descrizione || `${opt.nome}, con ${opt.mascotte}.`;
 const vars = {
   __ID__: opt.id, __NOME__: opt.nome, __MASCOTTE__: opt.mascotte, __ANIMALE__: opt.animale,
-  __COLORE__: opt.colore, __DESCRIZIONE__: desc, __ANNO__: String(new Date().getFullYear()), __REPO__: `${cat.autore}/${opt.id}`,
+  __COLORE__: opt.colore, __DESCRIZIONE__: desc, __ANNO__: String(new Date().getFullYear()), __REPO__: `${cat.autore}/${opt.id}`, __LICENZA__: opt.licenza === "polyform-nc" ? "PolyForm Noncommercial 1.0.0" : "MIT",
 };
-const fill = s => s.replace(/__(ID|NOME|MASCOTTE|ANIMALE|COLORE|DESCRIZIONE|ANNO|REPO)__/g, m => vars[m]);
+const fill = s => s.replace(/__(ID|NOME|MASCOTTE|ANIMALE|COLORE|DESCRIZIONE|ANNO|REPO|LICENZA)__/g, m => vars[m]);
 
 function copy(src, dst) {
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {

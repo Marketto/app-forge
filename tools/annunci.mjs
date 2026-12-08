@@ -81,7 +81,7 @@ const TESTI = {
     summary: "L'app mostra annunci di Google AdSense: in Europa, nel Regno Unito e in Svizzera è Google a chiederti il consenso, e puoi cambiarlo da «Impostazioni privacy e cookie».",
     privacy: "L'app mostra annunci di Google AdSense. Fornitori terzi, tra cui Google, usano cookie per mostrare annunci in base alle visite precedenti a questa e ad altre app o siti; i cookie pubblicitari permettono a Google e ai suoi partner di mostrare annunci in base a queste visite. Puoi disattivare gli annunci personalizzati da Impostazioni annunci di Google (adssettings.google.com) e i cookie di altri fornitori su www.aboutads.info/choices. I fornitori e le reti pubblicitarie terze che possono mostrare annunci sono elencati, con i link ai loro siti, nel messaggio di consenso di Google («Gestisci opzioni» → «Fornitori»). Nello Spazio economico europeo, nel Regno Unito e in Svizzera cookie e annunci personalizzati si usano solo con il tuo consenso, chiesto con il messaggio di Google, che puoi rivedere o revocare quando vuoi da «Impostazioni privacy e cookie» in fondo all'app. Google può trattare questi dati anche fuori dall'UE, ad esempio negli Stati Uniti; come li usa è spiegato su policies.google.com/technologies/partner-sites.",
     bambini: "L'app mostra annunci di Google AdSense adatti ai minori: gli annunci non sono personalizzati e non si basano sulle visite precedenti. Google può usare dati tecnici del dispositivo (es. indirizzo IP) e cookie per mostrare gli annunci, limitare la frequenza e prevenire frodi; come li usa è spiegato su policies.google.com/technologies/partner-sites. Nello Spazio economico europeo, nel Regno Unito e in Svizzera il consenso è chiesto con il messaggio di Google, che puoi rivedere o revocare da «Impostazioni privacy e cookie» in fondo all'app.",
-    chi: [[/ a titolo non professionale/, ""], [/[^.]*finalità personali o domestiche[\s\S]*?2016\/679\)\.?/, " Lo sviluppatore non riceve e non conserva i dati che inserisci, che restano sul tuo dispositivo. L'app è sostenuta dalla pubblicità di Google AdSense (punto 3)."]],
+    chi: [[/ a titolo non professionale/, ""], [/[^.]*finalità personali o domestiche[\s\S]*?2016\/679[^)]*\)\.?/, " Lo sviluppatore non riceve e non conserva i dati che inserisci, che restano sul tuo dispositivo. L'app è sostenuta dalla pubblicità di Google AdSense (vedi «A chi possono arrivare i dati»)."]],
     diritti: "Il consenso alla pubblicità lo rivedi o lo revochi da «Impostazioni privacy e cookie» in fondo all'app.",
     piede: "I dati che inserisci restano su questo dispositivo.",
   },
@@ -89,7 +89,7 @@ const TESTI = {
     summary: "The app shows Google AdSense ads: in Europe, the UK and Switzerland Google asks for your consent, and you can change it from «Privacy and cookie settings».",
     privacy: "The app shows Google AdSense ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other apps or websites; advertising cookies enable Google and its partners to serve ads based on those visits. You can opt out of personalised advertising in Google Ads Settings (adssettings.google.com) and out of other vendors' cookies at www.aboutads.info/choices. The third-party vendors and ad networks that may serve ads are listed, with links to their websites, in Google's consent message («Manage options» → «Vendors»). In the European Economic Area, the UK and Switzerland cookies and personalised ads are used only with your consent, collected through Google's message, which you can review or withdraw at any time from «Privacy and cookie settings» at the bottom of the app. Google may process this data outside the EU, for example in the United States; how it uses it is explained at policies.google.com/technologies/partner-sites.",
     bambini: "The app shows Google AdSense ads suitable for children: ads are not personalised and are not based on prior visits. Google may use technical device data (e.g. IP address) and cookies to serve ads, cap frequency and prevent fraud; how it uses it is explained at policies.google.com/technologies/partner-sites. In the European Economic Area, the UK and Switzerland consent is collected through Google's message, which you can review or withdraw from «Privacy and cookie settings» at the bottom of the app.",
-    chi: [[/ on a non-professional basis/, ""], [/[^.]*personal or household[\s\S]*?2016\/679\)\.?/, " The developer does not receive or keep the data you enter, which stays on your device. The app is supported by Google AdSense ads (section 3)."]],
+    chi: [[/ on a non-professional basis/, ""], [/[^.]*personal or household[\s\S]*?2016\/679[^)]*\)\.?/, " The developer does not receive or keep the data you enter, which stays on your device. The app is supported by Google AdSense ads (see \"Who may receive data\")."]],
     diritti: "You can review or withdraw your advertising consent from «Privacy and cookie settings» at the bottom of the app.",
     piede: "The data you enter stays on this device.",
   },
@@ -109,17 +109,18 @@ export function legaleAds(legal, lang, { age = 0 } = {}) {
   const out = structuredClone(legal), avvisi = [];
   const i = out.summary.findIndex(s => /pubblicit|\bads\b|advert/i.test(s));
   if (i >= 0) out.summary[i] = t.summary; else out.summary.push(t.summary);
-  const sez = n => out.privacy.findIndex(([k, v]) => k === "h" && new RegExp(`^${n}\\.`).test(v));
-  const h1 = sez(1);
+  // Sezioni per chiave (modello dal 2026-12-08: "titolare", "destinatari", "diritti"…), altrimenti per numero (testi vecchi).
+  const sez = (n, chiave) => { const i = out.privacy.findIndex(b => b[0] === "h" && b[2] === chiave); return i >= 0 ? i : out.privacy.findIndex(([k, v]) => k === "h" && new RegExp(`^${n}\\.`).test(v)); };
+  const h1 = sez(1, "titolare");
   if (h1 >= 0 && out.privacy[h1 + 1]?.[0] === "p") {
     let p = out.privacy[h1 + 1][1];
     for (const [re, by] of t.chi) p = p.replace(re, by);
     out.privacy[h1 + 1][1] = p;
     if (/non professional|non-professional|art\. 2|Art\. 2\(2\)/i.test(p)) avvisi.push(`${lang}: paragrafo 1 ancora «non professionale» o con l'esenzione domestica: riscrivilo a mano`);
   } else avvisi.push(`${lang}: paragrafo 1 non trovato`);
-  const h3 = sez(3);
+  const h3 = sez(3, "destinatari");
   out.privacy.splice(h3 >= 0 ? h3 + 2 : out.privacy.length, 0, ["p", age > 0 ? t.bambini : t.privacy]);
-  const h4 = sez(4);
+  const h4 = sez(4, "diritti");
   if (h4 >= 0) out.privacy.splice(h4 + 2, 0, ["p", t.diritti]); else avvisi.push(`${lang}: sezione 4 (diritti) non trovata: aggiungi la revoca del consenso alla pubblicità`);
   if (h3 < 0) avvisi.push(`${lang}: sezione 3 non trovata: paragrafo AdSense messo in fondo`);
   return { legal: out, avvisi };

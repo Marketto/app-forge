@@ -3,6 +3,7 @@
 //   node tools/controlla-app.mjs [cartella] [--json] [--tutto]   (di base solo ⚠️ e ❔: costa meno token)
 // Controllo veloce sui file, senza browser: ✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve per quest'app.
 // È il punto di partenza delle skill migliora-app, verifica e revisione: ogni ⚠️ va confermato leggendo il codice.
+import { leggiApp, testiLegali, rileva, controlla as controllaLegale } from "./legale.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -147,6 +148,14 @@ export function controlla(dir) {
   add(legal.length > 0, 14, "Privacy e condizioni d'uso", legal[0] || "");
   add(legal.some(f => /disclaimer|responsabilit|liability|garanzi/i.test(text(f))), 14, "Scarico di responsabilità", "");
   add(any(code, /POLICY_VERSION|policyVersion|legal.*version|accepted/i), 14, "Accettazione con versione del testo", "");
+  // Contenuto dei testi legali rispetto a ciò che fa l'app (GDPR art. 13, condizioni, IA, cloud, minori…): tools/legale.mjs.
+  if (legal.length) {
+    // Il modello (ancora con __NOME__) ha le parti […] da adattare di proposito.
+    const fl = leggiApp(dir), modello = legal.some(f => text(f).includes("__NOME__"));
+    const r = controllaLegale(testiLegali(fl), rileva(fl), fl).filter(x => x.livello === "⚠️" && !(modello && /non ancora adattate/.test(x.cosa)));
+    const cosa = [...new Set(r.map(x => x.cosa))];
+    add(!cosa.length, 14, "Testi legali completi (GDPR art. 13, condizioni, funzioni dell'app)", cosa.length ? `${cosa.length} mancanze, es. ${cosa.slice(0, 2).join("; ")} — skill legale (npx github:Marketto/app-forge legale controlla)` : "");
+  }
   // Pubblicità (skill pubblicita): solo se c'è; la privacy deve dirlo (cookie di terze parti, come disattivarli).
   if (any(code, /\bca-pub-\d{10,}/)) {
     const okAds = legal.some(f => /adsense|adssettings/i.test(text(f)));

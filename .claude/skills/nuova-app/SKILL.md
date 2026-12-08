@@ -22,6 +22,8 @@ Usa AskUserQuestion (o una lista numerata se non c'è). Non andare avanti senza 
 7. **Firme dei commit (R20)**: «Vuoi una regola sulle firme dei commit?» → «Nessuna regola» / «Autore noreply, niente righe di co-autore» (`--firma noreply`) / «Autore noreply, solo Assisted-by» (`noreply-assisted`, es. progetti GPL) / «Autore noreply, Co-Authored-By ammessa» (`noreply-coautore`). Gli hook la fanno rispettare.
 8. **Licenza**: «Uso libero, anche commerciale (MIT)» / «Gratis solo per uso non commerciale; per il resto mi si contatta (PolyForm Noncommercial)» (`--licenza mit|polyform-nc`). Con PolyForm il contatto è la pagina delle issue del repo dell'app.
 9. **Sostegno**: «Niente» / «Link "Sostieni il progetto" (donazione)» (`--sostegno https://…`, chiedi l'indirizzo) / «Pubblicità Google AdSense» (`--pubblicita`: voce in `docs/TODO.md`; dopo la prima versione funzionante skill `pubblicita`, che propone i punti con i mockup nella pagina di proposte e applica solo quelli scelti). Un'app con pubblicità è uso commerciale: per chi non è l'autore di app-forge serve la [licenza commerciale](https://github.com/Marketto/app-forge/blob/main/COMMERCIALE.md).
+10. **Pubblico**: «Adulti» / «Tutti, anche ragazzi» / «Bambini» (con bambini: niente statistiche né annunci personalizzati, sezione «minori» con il consenso dei genitori, COPPA se anche negli Stati Uniti; skill `legale` con `--bambini`).
+
 Android/Play Store non si chiede: si fa solo se il proprietario lo chiede (skill `android`).
 
 ## 3. Repo
@@ -41,7 +43,7 @@ Il modello ha già: icone in font (R03), installazione (R05), offline e aggiorna
 - Requisiti del piano in `docs/REQUISITI.md` (ogni cambio futuro parte da lì).
 - Mascotte vera in `js/mascot.js` e icone (skill `mascotte-e-icone`, R01, R04).
 - Con Dropbox o Google Drive: **chiedi** se vuole l'icona per registrare l'app presso il servizio; solo se sì, skill `icona-cloud`. Senza servizio cloud non se ne parla.
-- Privacy e condizioni adattate a quello che fa l'app in `locales/legal/` (R14): dati trattati, servizi esterni, cloud scelto. Togli le parti tra [parentesi].
+- Privacy e condizioni adattate a quello che fa l'app in `locales/legal/` (R14), con la skill `legale`: `legale profilo` per le norme che si applicano, poi sezioni adattate (dati trattati, servizi esterni, cloud scelto, IA, minori), niente parti tra [parentesi], `legale controlla` senza ⚠️.
 
 ## 6. Funzioni
 Una alla volta. Per ogni schermata o funzione visibile, prima la skill `proposte` (pagina prima/dopo da scegliere). Logica pura in `js/logic/` con test, interfaccia in moduli piccoli (R19). Se esiste già in un'altra app: richiamala o portala (`porta-funzione`). Funzione visibile = passo nel wizard (`js/tour.js`, R13). Elaborazioni pesanti in un Worker con `js/work.js` (R17). Testi nuovi → skill `traduzioni`.
