@@ -1,7 +1,7 @@
 // R04: proporzioni dell'icona prese da Ottoteca.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adatta, iconaSVG, ICONA, togliEffetti, copre, diLato } from "../tools/icona-app.mjs";
+import { adatta, iconaSVG, ICONA, togliEffetti, copre, diLato, nelCerchio, CERCHIO } from "../tools/icona-app.mjs";
 import { iconGradient, contrast } from "../tools/colors.mjs";
 import { palette } from "../js/mascot-kit.js";
 
@@ -19,11 +19,16 @@ test("mascotte larga: limitata all'86% in larghezza", () => {
   assert.ok(Math.abs(120 * k / 120 - ICONA.larMax) < 0.001);
 });
 
-test("maskable: dentro la zona sicura (cerchio centrale dell'80%)", () => {
-  const box = { x: 12, y: 14, width: 96, height: 102 };
-  const { k, tx, ty } = adatta(box, 120, { maskable: true });
-  const corners = [[box.x, box.y], [box.x + box.width, box.y + box.height]].map(([x, y]) => [x * k + tx - 60, y * k + ty - 60]);
-  for (const [x, y] of corners) assert.ok(Math.abs(x) <= 48 && Math.abs(y) <= 48, `${x},${y}`);
+test("maskable e adattiva: tutto l'ingombro dentro il cerchio sicuro, anche largo e centrato sugli occhi", () => {
+  // Il vecchio controllo guardava un quadrato: gli angoli (orecchie, accessorio) uscivano dal cerchio del telefono.
+  const boxes = [{ x: 12, y: 14, width: 96, height: 102 }, { x: 122, y: 210, width: 860, height: 690 }, { x: 0, y: 0, width: 300, height: 120 }];
+  for (const box of boxes) for (const forma of ["maskable", "adattiva"]) {
+    const t = adatta(box, 120, { [forma]: true, occhi: box.x + box.width * 0.42 });
+    assert.ok(nelCerchio(box, 120, forma, t), `${forma} ${JSON.stringify(box)}`);
+  }
+  // Una maskable usata come primo piano adattivo di Android esce dal cerchio (il caso di SuriClean).
+  const box = boxes[1], m = adatta(box, 120, { maskable: true });
+  assert.ok(!nelCerchio(box, 120, "adattiva", m));
 });
 
 test("gradiente pastello di tre tinte: contorno ≥ 3:1, corpo distinguibile", () => {
