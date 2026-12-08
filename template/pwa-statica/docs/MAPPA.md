@@ -36,14 +36,14 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/work.js` | R17: lavoro in background. Le elaborazioni pesanti girano in un Web Worker (l'interfaccia non si blocca) e, | `runInWorker`, `busy` |
 | `tools/audio-check.mjs` | R16: volume di musica ed effetti misurato (LUFS) e uniforme tra le app. Serve Chrome (Playwright). |  |
 | `tools/build-font.mjs` | Font di icone "app-icons" da tools/icons/icons.mjs (metodo di Kapibo: tratti → contorni pieni con potrace). |  |
-| `tools/colors.mjs` | Colori: contrasto WCAG e sfondo dell'icona che esalta la mascotte (R04). Funzioni pure, testate. | `hex2rgb`, `contrast`, `iconBackground`, `iconGradient` |
+| `tools/colors.mjs` | Colori: contrasto WCAG e sfondo dell'icona che esalta la mascotte (R04). Funzioni pure, testate. | `hex2rgb`, `contrast`, `rgb2hsl`, `hsl2hex`, `iconBackground`, `iconGradient` |
 | `tools/commit-policy.mjs` | R20, regola sulle firme dei commit (scelta alla creazione: tools/commit-policy.json; senza file nessun controllo). | `NOREPLY`, `checkCommit`, `readPolicy` |
 | `tools/docs-check.mjs` | I percorsi scritti tra apici inversi nei documenti per gli agenti devono esistere (file spostati o rinominati). | `candidates`, `commands`, `checkDocs` |
 | `tools/hooks/after-edit.mjs` | Hook di Claude Code (PostToolUse su Edit/Write): dopo una modifica parte il controllo giusto, nella cartella |  |
 | `tools/hooks/before-commit.mjs` | Hook di Claude Code (PreToolUse su Bash): prima di git commit o git push controlla i dati sensibili | `words`, `gitCalls`, `commitInfo` |
 | `tools/i18n-check.mjs` | R08: ogni lingua in locales/ ha le stesse chiavi e gli stessi segnaposto {…} di en.json. |  |
 | `tools/i18n-merge.mjs` | R08: testi in tutte le lingue con UNA patch, senza aprire 42 file. | `mergeLang` |
-| `tools/icona-app.mjs` | R04 Icona dell'app, proporzioni prese da Ottoteca (l'icona più riuscita, misurata il 2026-12-07): | `ICONA`, `adatta`, `iconaSVG`, `togliEffetti` |
+| `tools/icona-app.mjs` | R04 Icona dell'app, sul modello di Ottoteca (l'icona più riuscita, misurata il 2026-12-07) con le scelte del | `ICONA`, `adatta`, `rifinitura`, `iconaSVG`, `togliEffetti` |
 | `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni di Ottoteca (tools/icona-app.mjs): |  |
 | `tools/icons/icons.mjs` | Icone dell'interfaccia: SVG 24×24 a tratti tondi (stile morbido, kawaii). Simboli standard e riconoscibili. | `ICONS` |
 | `tools/legal-check.mjs` | R14: ogni lingua dell'app ha privacy e condizioni con la stessa struttura dell'inglese, lo scarico di |  |

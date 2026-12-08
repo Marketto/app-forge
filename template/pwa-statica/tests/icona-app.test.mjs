@@ -5,12 +5,12 @@ import { adatta, iconaSVG, ICONA, togliEffetti } from "../tools/icona-app.mjs";
 import { iconGradient, contrast } from "../tools/colors.mjs";
 import { palette } from "../js/mascot-kit.js";
 
-test("mascotte alta 82%, appoggiata in basso, centrata", () => {
+test("mascotte alta 82%, centrata: margini uguali sopra e sotto, a destra e a sinistra", () => {
   const box = { x: 12, y: 14, width: 96, height: 102 };
   const { k, tx, ty } = adatta(box);
   const top = box.y * k + ty, bottom = (box.y + box.height) * k + ty, cx = (box.x + box.width / 2) * k + tx;
   assert.ok(Math.abs((bottom - top) / 120 - ICONA.alt) < 0.001);
-  assert.ok(Math.abs(bottom - 120 * (1 - ICONA.basso)) < 0.01);
+  assert.ok(Math.abs(top - (120 - bottom)) < 0.01);
   assert.ok(Math.abs(cx - 60) < 0.01);
 });
 
@@ -39,4 +39,7 @@ test("icona: gradiente, puntini, niente scintille animate", () => {
   const svg = iconaSVG({ inner: '<g class="m-fx m-twinkles"><path d="M1 1"/></g><circle r="5"/>', box: { x: 0, y: 0, width: 100, height: 100 }, stops: ["#111111", "#222222", "#333333"] });
   assert.match(svg, /linearGradient/); assert.match(svg, /rx="26"/); assert.doesNotMatch(svg, /m-twinkles/);
   assert.equal(togliEffetti('<g class="m-fx m-twinkles"><path/></g>x'), "x");
+  const r = iconaSVG({ inner: "<circle r='5'/>", box: { x: 0, y: 0, width: 10, height: 10 }, sfondo: '<rect id="mio"/>', inchiostro: "#2a1f3d", extra: '<g id="logo"/>' });
+  assert.match(r, /<rect id="mio"\/>/); assert.doesNotMatch(r, /linearGradient id="ibg"/);
+  assert.match(r, /filter id="irif"[\s\S]*feMorphology/); assert.match(r, /filter="url\(#irif\)"/); assert.match(r, /id="logo"/);
 });

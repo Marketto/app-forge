@@ -1,5 +1,5 @@
 // R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni di Ottoteca (tools/icona-app.mjs):
-// mascotte grande appoggiata in basso, accessorio dell'app tra le zampe (SPEC.accessory), gradiente pastello.
+// mascotte grande e centrata, rifinita (contorno, ombre, lucido), accessorio dell'app tra le zampe (SPEC.accessory), gradiente pastello.
 // Sfondo: COLORS.iconBg se impostato (una tinta o tre separate da virgola), altrimenti calcolato (contrasto ≥ 3:1 col corpo).
 //   node tools/icons.mjs        CHROMIUM_PATH=/percorso/chrome se Playwright non trova il browser
 import fs from "node:fs";
@@ -22,8 +22,9 @@ const page = await browser.newPage();
 // Ingombro vero della mascotte (con accessorio, senza scintille), misurato nel browser.
 await page.setContent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><g id="m">${inner}</g></svg>`);
 const box = await page.evaluate(() => { const b = document.getElementById("m").getBBox(); return { x: b.x, y: b.y, width: b.width, height: b.height }; });
-const icon = iconaSVG({ inner, box, stops });
-const maskable = iconaSVG({ inner, box, stops, maskable: true });
+const inchiostro = palette(COLORS).line;
+const icon = iconaSVG({ inner, box, stops, inchiostro });
+const maskable = iconaSVG({ inner, box, stops, inchiostro, maskable: true });
 fs.writeFileSync("icons/icon.svg", icon);
 // R17: icona piccola della barra di stato per le notifiche: sagoma bianca della versione mini (Android la vuole così).
 const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" style="filter:brightness(0) invert(1)">${miniInner}</svg>`;
