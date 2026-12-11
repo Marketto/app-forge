@@ -1,6 +1,6 @@
 ---
 name: porta-funzione
-description: Copiare una funzione già fatta da un progetto a un altro (es. un tour di benvenuto, una sync Dropbox, un export Excel), adattandola. Usala per «porta X da Y», «come in quell'altra app».
+description: Copiare una funzione da un progetto a un altro, adattandola. Usala per «porta X da Y».
 ---
 # Porta una funzione da un'app all'altra
 

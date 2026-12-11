@@ -1,6 +1,6 @@
 ---
 name: revisore-correttezza
-description: Revisore indipendente di alto livello per la correttezza. Cerca bug, casi limite, codice che non fa quello che dice, sicurezza e privacy, test che non provano niente. Lavora in parallelo con revisore (skill revisione). Non modifica i file.
+description: Revisore indipendente della correttezza: bug, sicurezza, test deboli (skill revisione). Non modifica i file.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high

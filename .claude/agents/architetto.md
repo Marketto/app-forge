@@ -1,6 +1,6 @@
 ---
 name: architetto
-description: Trasforma un'idea in piano di app (requisiti, dati, schermate, stack, mascotte, domande da fare) seguendo le regole R00–R21. Decide se serve una build.
+description: Trasforma un'idea in piano di app (requisiti, dati, schermate, stack, mascotte, domande) secondo R00–R21.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: opus
 effort: high

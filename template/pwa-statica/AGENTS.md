@@ -5,10 +5,9 @@ Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in 
 Creata con [app-forge](https://github.com/Marketto/app-forge).
 
 ## Regole
-**Verifica, non indovinare**: niente ipotesi presentate come cause o fatti; prima si controlla (codice, test, browser, documentazione, prova), altrimenti si dice «non verificato» e si chiede il dato che manca.
-**Solo lettura**: se la richiesta dice «solo lettura», «solo elenco», «non modificare», niente scritture nel repo (nemmeno documenti).
+**Verifica, non indovinare**: prima si controlla (codice, test, browser), altrimenti si dice «non verificato» e si chiede il dato. **Solo lettura** se la richiesta lo dice.
 **Per risparmiare token**: parti da `docs/MAPPA.md`, poi `grep -n`, poi leggi solo le righe utili; mai file interi né `vendor/`, `icons/`, lingue diverse da it/en.
-**Regole comuni R00–R21: `.claude/skills/regole-app/SKILL.md` — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
+**Regole comuni R00–R21: skill `regole-app` del plugin app-forge — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
 Specifiche di quest'app:
 1. Scelte fatte alla creazione (mascotte, musica, cloud, statistiche, pubblicità) in `js/config.js`: cambiale lì.
 2. Prima i requisiti (`docs/REQUISITI.md`), poi il codice. Lavoro in sospeso in `docs/TODO.md`.
@@ -21,53 +20,29 @@ Specifiche di quest'app:
 | Se la richiesta parla di… | Skill | Agente | Modello · effort |
 |---|---|---|---|
 | dati, architettura, sicurezza, funzione complessa | — | `architetto` | opus · high |
-| modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
-| realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
-| icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` (plugin app-forge, o copiata nell'app con il cloud) | `ui-kawaii` | sonnet · medium |
+| interfaccia, funzione nuova, qualsiasi alternativa grafica | `proposte` | `architetto` / `ui-kawaii` + `revisore` | opus · high |
+| realizzare mascotte e icone scelte; verificarle | `mascotte-e-icone`, `verifica-mascotte` | `ui-kawaii` | sonnet · medium |
 | testi, lingue | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
 | bug, «non funziona», errore | `indaga-bug` | — | sonnet · medium |
-| «quel pulsante lì», indicare un punto | `segna-punto` | — | sonnet · low |
-| schermata con un problema | `dottore-app` | `ui-kawaii` se è grafica | sonnet · medium |
-| privacy, condizioni, testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` | opus · high |
+| schermata con un problema, «quel pulsante lì» | `dottore-app`, `segna-punto` | `ui-kawaii` se è grafica | sonnet · medium |
+| privacy, condizioni, norme dei paesi | `legale`, `verifica-testi` | `verificatore-testi` | opus · high |
 | «funziona?», prima del commit | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione | `rilascio` | `rilascio` | haiku · low |
-| revisione completa | `revisione` (plugin app-forge) | `revisore` + `revisore-correttezza` in parallelo ([istruzioni](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md) e [correttezza](https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore-correttezza.md) per gli agenti senza plugin) | opus · high |
+| revisione completa | `revisione` | `revisore` + `revisore-correttezza` in parallelo | opus · high |
 | richiesta ambigua | — | `router` | haiku · low |
 
-Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`, comandi rapidi (`/funzione`, `/traduci`, `/verifica`, `/bug`) in `.claude/commands/`. Agenti diversi da Claude Code: leggi quei file e seguili (ignora `model`/`effort`).
+Skill, agenti e comandi (`/app-forge:funzione`, `/app-forge:verifica`…) arrivano dal plugin app-forge, attivo da `.claude/settings.json`; skill proprie dell'app in `.claude/skills/`. Agenti diversi da Claude Code: leggi `https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/<nome>/SKILL.md` (agenti: `.claude/agents/<nome>.md`) e seguilo, ignorando `model`/`effort`.
 Una riga o un controllo noto: fallo direttamente.
 
 ## Mappa
+File → cosa fa → funzioni: `docs/MAPPA.md` (generata da `npm run mappa`). Da sapere prima:
 ```
-index.html             shell: barra (Installa, Condividi, Musica, ?, Impostazioni), contenuto, piè con versione
-css/style.css          token e temi (chiaro, scuro, alto contrasto, daltonici), componenti, animazioni
-css/mascot.css         animazioni della mascotte (unica fonte, la usa anche il catalogo di app-forge)
-css/icons.css          GENERATO da npm run font (non toccare)
-js/app.js              avvio e collegamenti dell'interfaccia
-js/config.js           scelte dell'app (R01, R15, R16, R18)
-js/logic/              logica pura, testata (items, backup = esporta/importa)
-js/i18n.js             t(), LINGUE (le 42 obbligatorie)
-js/mascot.js           mascotte: scheda e unica fonte (funzione pura)
-js/mascot-kit.js       kit della mascotte: occhi a strati, 8 stati, stili soft/cel, mini
-js/mascot-live.js      mascotte viva: sguardo, tocco, carezza, abbraccio, react(), frasi, sonno
-js/mascot-fx.js        effetti della mascotte: scintille, cuori, coriandoli
-js/theme.js            temi        js/share.js   Condividi       js/install.js  Installa
-js/update.js           aggiornamenti automatici             js/tour.js     wizard (passi con versione)
-js/legal.js            consenso + scarico di responsabilità js/usage.js    statistiche anonime
-js/music.js            musica facoltativa                    js/work.js     Worker per lavori lunghi
-js/store.js            salvataggio locale                    js/version.js  versione
-js/ads.js              pubblicità AdSense facoltativa (CONFIG.ads, riquadri .ad-slot; skill pubblicita)
-js/lista.js            R21: liste aggiornate per chiave (niente pagina ricostruita), focus dopo l'eliminazione
-js/tastiera.js         R21: tastiera solo quando serve (focus dei dialoghi sui touch, chiudiTastiera a fine azione)
-sw.js                  cache offline
-locales/, locales/legal/   testi e testi legali (42 lingue)
-CHANGELOG.md           novità per versione
-tools/                 i18n-check/merge, legal-check, privacy-check, docs-check, mappa, ui-audit + ui-geometria, icons + icona-app (R04, proporzioni misurate), build-font,
-                       colors, audio-check + loudness, mascotte-check, mascotte-anteprima, versione, verifica, test-reporter,
-                       commit-policy, hooks/
-.githooks/             controlli git prima del commit (attivati da npm install)
-docs/                  REQUISITI, TODO, MAPPA (generata), CASISTICA, COMPLETATE, LICENZE, decisioni/, proposte/
-tests/                 node --test
+js/config.js           scelte fatte alla creazione (mascotte, musica, cloud, statistiche, pubblicità)
+js/logic/              logica pura e testata; interfaccia nel resto di js/
+js/mascot.js           mascotte: scheda e fonte unica (kit in js/mascot-kit.js, vita in js/mascot-live.js)
+locales/, locales/legal/   testi e testi legali, 42 lingue
+css/icons.css, icons/, docs/MAPPA.md   GENERATI: non toccare a mano
+docs/                  REQUISITI, TODO, CASISTICA, COMPLETATE, LICENZE, decisioni/, proposte/
 ```
 
 ## Comandi

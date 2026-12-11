@@ -1,6 +1,6 @@
 ---
 name: revisione
-description: Revisione completa di un progetto (regole, coerenza, struttura, correttezza, sicurezza) con due revisori indipendenti in parallelo, in 2 giri con correzioni. Usala per «revisiona il progetto», «controlla che sia tutto coerente».
+description: Revisione completa con due revisori indipendenti, in 2 giri. Usala per «revisiona il progetto».
 ---
 # Revisione in 2 giri, con due revisori in parallelo
 

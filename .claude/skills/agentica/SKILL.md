@@ -1,6 +1,6 @@
 ---
 name: agentica
-description: Impostare o migliorare la soluzione agentica di un progetto (AGENTS.md e CLAUDE.md, router, skill, agenti, strumenti, documentazione) per la massima resa con il minimo consumo di token. Usala alla creazione di un progetto e per «ottimizza gli agenti», «consuma troppi token», «sistema router e skill».
+description: Impostare o migliorare guida, router, skill e agenti di un progetto: massima resa, pochi token. Usala per «ottimizza gli agenti», nuovi progetti.
 ---
 # Soluzione agentica: massima resa, pochi token
 

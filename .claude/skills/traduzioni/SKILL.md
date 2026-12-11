@@ -1,6 +1,6 @@
 ---
 name: traduzioni
-description: Aggiungere o cambiare testi visibili e portarli in tutte le 42 lingue obbligatorie (R08), compresi i testi legali.
+description: Aggiungere o cambiare testi visibili e portarli in tutte le 42 lingue obbligatorie (R08), compresi i testi legali. Usala per «traduci».
 ---
 # Traduzioni (R08)
 

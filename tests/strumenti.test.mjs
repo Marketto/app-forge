@@ -72,7 +72,8 @@ test("nuova-app crea un'app che passa i suoi test", () => {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
   const t = spawnSync("node", ["--test", "--test-reporter=./tools/test-reporter.mjs", ...fs.readdirSync(path.join(dest, "tests")).map(f => "tests/" + f)], { cwd: dest, encoding: "utf8", env });
   assert.equal(t.status, 0, t.stdout + t.stderr);
-  assert.ok(fs.existsSync(path.join(dest, ".claude/skills/verifica/SKILL.md")));
+  assert.ok(!fs.existsSync(path.join(dest, ".claude/skills")), "skill e agenti arrivano dal plugin: niente copie doppie");
+  assert.match(fs.readFileSync(path.join(dest, "AGENTS.md"), "utf8"), /raw\.githubusercontent\.com\/Marketto\/app-forge\/main\/\.claude\/skills/);
   const cfg = fs.readFileSync(path.join(dest, "js/config.js"), "utf8");
   assert.match(cfg, /"mascot": true/);
   for (const f of ["tools/legal-check.mjs", "tools/ui-audit.mjs", "fonts/app-icons.woff2", "locales/legal/en.json"]) assert.ok(fs.existsSync(path.join(dest, f)), f);

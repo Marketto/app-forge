@@ -1,6 +1,6 @@
 ---
 name: indaga-bug
-description: Portare un bug dalla segnalazione alla causa vera, con la prova, prima di correggerlo. Usala per «non funziona…», «si rompe quando…», errori in console, comportamenti strani.
+description: Dal bug alla causa vera, con la prova, prima di correggere. Usala per «non funziona», errori, comportamenti strani.
 ---
 # Indagare un bug fino alla causa
 

@@ -1,6 +1,6 @@
 ---
 name: revisore
-description: Revisore indipendente di alto livello per regole e struttura. Legge il progetto con occhi nuovi e trova incoerenze, regole R00–R21 non rispettate, parti da semplificare o ottimizzare. Lavora in parallelo con revisore-correttezza (skill revisione). Non modifica i file.
+description: Revisore indipendente di regole e struttura (skill revisione). Non modifica i file.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high

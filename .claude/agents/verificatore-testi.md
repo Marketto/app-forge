@@ -1,6 +1,6 @@
 ---
 name: verificatore-testi
-description: Verificatore indipendente e severo dei testi di un'app (privacy, condizioni, descrizioni, novità, frasi). Confronta ogni affermazione con il codice e dice cosa è vero, cosa no e cosa non è verificabile. Non modifica i file.
+description: Verificatore severo dei testi contro il codice. Non modifica i file.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high

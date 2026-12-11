@@ -1,6 +1,6 @@
 ---
 name: dottore-app
-description: Diagnosi di un problema da una schermata o da una descrizione del proprietario (layout rotto, wizard sfalsato, icona sbagliata, testo tagliato, tema illeggibile). Usala quando arriva una foto/schermata con «guarda qui», «c'è questo problema».
+description: Diagnosi da una schermata (layout rotto, testo tagliato, tema illeggibile). Usala per «guarda qui».
 ---
 # Dottore delle app
 

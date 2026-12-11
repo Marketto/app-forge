@@ -1,6 +1,6 @@
 ---
 name: legale
-description: Privacy, condizioni d'uso e norme dei paesi in cui l'app può essere usata (GDPR, ePrivacy, UK, Svizzera, Brasile, minori, AI Act, pubblicità, uso commerciale). Usala alla creazione di un'app, quando una funzione tocca dati, rete, cloud, IA, fotocamera o pubblicità, prima di pubblicare su uno store, e per «la privacy è a posto?».
+description: Privacy, condizioni e norme dei paesi (GDPR, minori, IA, pubblicità). Usala per app nuove, funzioni su dati o rete, «la privacy è a posto?».
 ---
 
 # Testi legali e norme (R14)

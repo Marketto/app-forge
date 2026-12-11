@@ -1,6 +1,6 @@
 ---
 name: rilascio
-description: Pubblicare una nuova versione di un'app su GitHub Pages e controllare che i telefoni la ricevano (R06, R13, R14, R20).
+description: Pubblicare una nuova versione di un'app su GitHub Pages e controllare che i telefoni la ricevano (R06, R13, R14, R20). Usala per «pubblica».
 ---
 # Rilascio
 

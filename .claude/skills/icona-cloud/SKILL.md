@@ -1,6 +1,6 @@
 ---
 name: icona-cloud
-description: Icona per registrare l'app presso un servizio cloud (Dropbox 64 e 256 px, Google 120 px) - scatola isometrica nei colori dell'app e della mascotte, con la mascotte (o il simbolo dell'app) che esce. Solo se l'app ha la condivisione su un servizio cloud e il proprietario la chiede (R18).
+description: Icona per registrare l'app presso Dropbox o Google, solo se chiesta. Usala per «icona per Dropbox».
 ---
 # Icona cloud (registrazione dell'app presso i servizi cloud)
 

@@ -1,6 +1,6 @@
 ---
 name: segna-punto
-description: Far indicare al proprietario un punto disegnando su una schermata (dal telefono o dal PC) e leggere i segni come coordinate. Usala quando una richiesta su UI o grafica è ambigua («quel pulsante lì», «sposta questo») o quando conviene che lui indichi la zona.
+description: Far indicare un punto disegnando su una schermata. Usala per richieste ambigue («quel pulsante lì»).
 ---
 # Segna sull'immagine
 

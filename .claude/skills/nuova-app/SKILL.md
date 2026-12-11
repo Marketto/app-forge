@@ -1,6 +1,6 @@
 ---
 name: nuova-app
-description: Crea una nuova app dall'idea al primo deploy su GitHub Pages, rispettando le regole R00–R21 (mascotte, 42 lingue, temi, wizard, privacy…). Usala per «fammi un'app che…».
+description: Nuova app dall'idea al primo deploy, con le regole R00–R21. Usala per «fammi un'app che…».
 ---
 # Nuova app
 

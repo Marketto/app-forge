@@ -92,27 +92,9 @@ if (noMascot) fs.rmSync(path.join(dest, "tests/mascot.test.mjs"), { force: true 
 if (opt.pubblicita) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Pubblicità Google AdSense, dopo la prima versione funzionante: skill pubblicita (punti con mockup nella pagina di proposte, poi `annunci applica`).\n");
 if (noMascot) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Senza mascotte: disegna in `js/mascot.js` il simbolo dell'app (usato per le icone) e togli i passi del wizard sulla mascotte.\n");
 
-// Agenti e skill comuni (non quelli che servono solo ad app-forge).
-const claudeSrc = path.join(ROOT, ".claude");
-for (const sub of ["agents", "skills"]) fs.mkdirSync(path.join(dest, ".claude", sub), { recursive: true });
-// Copie locali (servono anche agli agenti diversi da Claude): i rimandi ad app-forge diventano comandi npx e link.
-const local = t => t
-  .replace(/node \$\{CLAUDE_PLUGIN_ROOT\}\/tools\/controlla-app\.mjs \.?/g, "npx -y github:Marketto/app-forge controlla")
-  .replace(/node \$\{CLAUDE_PLUGIN_ROOT\}\/tools\/proposte\.mjs/g, "npx -y github:Marketto/app-forge proposte")
-  .replace(/^> \*\*Percorsi\*\*.*$/gm, "> Fa parte delle regole comuni di [app-forge](https://github.com/Marketto/app-forge): `docs/CONVENZIONI.md` e il profilo (`profilo/`) sono in quel repo; `docs/REQUISITI.md` e `docs/proposte/` sono di quest'app.")
-  .replace(/ \(`?\$\{CLAUDE_PLUGIN_ROOT\}`? se usi il plugin\)/g, " di [app-forge](https://github.com/Marketto/app-forge)")
-  .replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/?/g, "https://github.com/Marketto/app-forge/blob/main/");
-const PLUGIN_ONLY = ["revisore.md", "revisore-correttezza.md"]; // i revisori arrivano dal plugin
-for (const f of fs.readdirSync(path.join(claudeSrc, "agents")).filter(f => !PLUGIN_ONLY.includes(f)))
-  fs.writeFileSync(path.join(dest, ".claude/agents", f), local(fs.readFileSync(path.join(claudeSrc, "agents", f), "utf8")));
-const cloud = sync.some(s => s !== "webdav"); // servizi che chiedono l'icona dell'app (Dropbox, Google Drive)
-for (const s of ["regole-app", "proposte", "mascotte-e-icone", ...(cloud ? ["icona-cloud"] : []), "traduzioni", "verifica", "rilascio", "indaga-bug", "dottore-app", "verifica-testi", "segna-punto"]) {
-  fs.mkdirSync(path.join(dest, ".claude/skills", s), { recursive: true });
-  fs.writeFileSync(path.join(dest, ".claude/skills", s, "SKILL.md"), local(fs.readFileSync(path.join(claudeSrc, "skills", s, "SKILL.md"), "utf8")));
-}
-// Comandi rapidi (/funzione, /traduci, /verifica, /bug) e regola sulle firme dei commit, se scelta.
-fs.mkdirSync(path.join(dest, ".claude/commands"), { recursive: true });
-for (const f of fs.readdirSync(path.join(claudeSrc, "commands"))) fs.writeFileSync(path.join(dest, ".claude/commands", f), local(fs.readFileSync(path.join(claudeSrc, "commands", f), "utf8")));
+// Skill, agenti e comandi NON si copiano: arrivano dal plugin app-forge (attivo da .claude/settings.json). Una copia
+// locale entrerebbe due volte nel contesto di ogni sessione e invecchierebbe (skill agentica). Gli agenti diversi
+// da Claude Code li leggono dai link nel router di AGENTS.md. Una skill propria dell'app si aggiunge a mano.
 // Licenza: il modello ha la MIT; con polyform-nc l'app è gratis solo per uso non commerciale (contatto: issue del repo).
 if (opt.licenza === "polyform-nc") {
   fs.writeFileSync(path.join(dest, "LICENSE"), polyformNC({ anno: new Date().getFullYear(), autore, progetto: opt.nome, contatto: `https://github.com/${autore}/${opt.id}/issues` }));
@@ -121,6 +103,7 @@ if (opt.licenza === "polyform-nc") {
   fs.writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
 }
 if (opt.firma) fs.writeFileSync(path.join(dest, "tools/commit-policy.json"), JSON.stringify({ autore: "noreply", firme: FIRME[opt.firma] }, null, 2) + "\n");
+fs.mkdirSync(path.join(dest, ".claude"), { recursive: true });
 fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
   model: "sonnet",
   // Il plugin app-forge viene proposto a chi apre il repo (anche nelle sessioni cloud).

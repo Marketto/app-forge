@@ -1,6 +1,6 @@
 ---
 name: router
-description: Classifica una richiesta ambigua e restituisce skill, agente, modello ed effort. Da usare solo quando la tabella in AGENTS.md non basta.
+description: Classifica una richiesta ambigua: skill, agente, modello, effort.
 tools: Read, Grep, Glob
 model: haiku
 effort: low

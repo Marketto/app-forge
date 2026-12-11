@@ -88,7 +88,7 @@ test("nuova-app: firme, sostegno, hook, comandi e mappa", async () => {
   assert.match(fs.readFileSync(path.join(dest, "js/config.js"), "utf8"), /"url": "https:\/\/ko-fi\.com\/esempio"/);
   const s = JSON.parse(fs.readFileSync(path.join(dest, ".claude/settings.json"), "utf8"));
   assert.ok(s.hooks.PreToolUse && s.hooks.PostToolUse);
-  assert.ok(fs.existsSync(path.join(dest, ".claude/commands/funzione.md")));
+  assert.ok(!fs.existsSync(path.join(dest, ".claude/commands")), "comandi dal plugin");
   assert.match(fs.readFileSync(path.join(dest, ".gitignore"), "utf8"), /node_modules/); // npm scarta i .gitignore: nel modello è «gitignore»
   assert.ok(!fs.existsSync(path.join(dest, "gitignore")));
   assert.ok(s.hooks.SessionStart);

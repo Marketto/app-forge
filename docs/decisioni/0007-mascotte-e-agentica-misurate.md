@@ -14,3 +14,7 @@ Il proprietario vuole che app-forge, su conferma, verifichi e corregga mascotte 
 **Misure.** I token sono una stima (≈ 3,5 caratteri per token): servono a confrontare prima e dopo, non come conto. Le soglie (2500 consigliati, 4000 massimo) lasciano spazio al lavoro: una guida con regole, router, mappa e comandi ci sta comodamente.
 
 **Limiti.** I criteri di stile (originalità, kawaii, viso libero, cose che calzano) restano da guardare: lo strumento dà il foglio e i numeri, non il giudizio.
+
+## Applicata ad app-forge e al modello (2026-12-11)
+- Guida di app-forge: da ≈5060 a ≈2400 token per sessione (AGENTS.md e CLAUDE.md più corti, router con righe accorpate, descrizioni di skill e agenti di una frase con «Usala per…»).
+- App nuove: skill, agenti e comandi non si copiano più (arrivano dal plugin attivo; gli altri agenti li leggono dai link nel router); AGENTS.md del modello rimanda alla mappa generata. Un'app appena creata: ≈2550 token, prima ≈3600 con le copie doppie.

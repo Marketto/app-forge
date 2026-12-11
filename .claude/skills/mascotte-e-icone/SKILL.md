@@ -1,6 +1,6 @@
 ---
 name: mascotte-e-icone
-description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/2000, animata e interattiva), le icone dell'interfaccia in font e l'icona dell'app. Regole R01–R04.
+description: Disegnare mascotte kawaii, icone in font e icona dell'app (R01–R04). Usala per realizzare mascotte e icone scelte.
 ---
 # Mascotte e icone
 

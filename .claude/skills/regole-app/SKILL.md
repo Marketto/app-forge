@@ -1,6 +1,6 @@
 ---
 name: regole-app
-description: Regole comuni delle app (R00–R21: mascotte, icone, installazione, lingue, accessibilità, temi, wizard, privacy, statistiche, musica, sync…). Caricala prima di creare, modificare o verificare un'app. Nelle app esistenti le regole del loro CLAUDE.md/AGENTS.md vincono.
+description: Regole comuni R00–R21 delle app. Caricala prima di creare, modificare o verificare un'app.
 ---
 # Regole comuni delle app
 

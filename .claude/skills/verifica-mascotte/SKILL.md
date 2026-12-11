@@ -1,6 +1,6 @@
 ---
 name: verifica-mascotte
-description: Verificare e correggere mascotte e personaggi di un'app secondo i criteri R01–R04, rigenerando icona, maskable, icona Android e favicon se la mostrano. Usala per «controlla la mascotte», «l'icona taglia la mascotte», «X è storto», dopo aver cambiato un personaggio.
+description: Verificare e correggere mascotte e personaggi (R01–R04) e le icone che li mostrano. Usala per «controlla la mascotte», «l'icona la taglia».
 ---
 # Verifica e correzione di mascotte e personaggi
 

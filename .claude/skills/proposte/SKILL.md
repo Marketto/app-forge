@@ -1,6 +1,6 @@
 ---
 name: proposte
-description: Ogni volta che ci sono alternative grafiche (palette, varianti di interfaccia, mascotte, icone, stile) o si progetta una funzione nuova - analisi, revisione e una pagina HTML con le varianti da scegliere (anche dal telefono) che genera da sola il prompt di risposta. Usala per «cambia la schermata…», «nuova funzione…», «che colori?», «proponi una mascotte…».
+description: Pagina di alternative da scegliere (grafica, interfaccia, funzioni) con prompt di risposta. Usala per «cambia la schermata», «nuova funzione», «che colori?».
 ---
 # Proposte da scegliere
 

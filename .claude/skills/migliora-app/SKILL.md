@@ -1,6 +1,6 @@
 ---
 name: migliora-app
-description: Migliorare un'app già esistente confrontandola con le regole comuni R00–R21, un miglioramento alla volta. Usala per «migliora questa app», «allinea questa app alle regole», «cosa manca?».
+description: Migliorare un'app esistente secondo R00–R21, un passo alla volta. Usala per «migliora questa app», «cosa manca?».
 ---
 # Migliora un'app esistente
 

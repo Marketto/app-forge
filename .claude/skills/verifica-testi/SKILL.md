@@ -1,6 +1,6 @@
 ---
 name: verifica-testi
-description: Verifica indipendente che i testi dicano il vero - privacy, condizioni, descrizioni, novità, frasi della mascotte - confrontandoli con il codice. Usala dopo modifiche ai testi legali (R14), alle funzioni che toccano dati o rete, e prima di un rilascio importante.
+description: Verifica che privacy, condizioni e novità dicano il vero rispetto al codice. Usala dopo modifiche a testi legali o funzioni su dati.
 ---
 # Verifica indipendente dei testi
 

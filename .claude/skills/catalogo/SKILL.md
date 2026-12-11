@@ -1,6 +1,6 @@
 ---
 name: catalogo
-description: Aggiungere, aggiornare o nascondere un'app nel catalogo del profilo del proprietario (pagina GitHub Pages) e rigenerare icone e schermate. Usala per «metti l'app nel catalogo», «aggiorna le schermate».
+description: Catalogo del profilo del proprietario: aggiungi app, icone, schermate. Usala per «metti l'app nel catalogo».
 ---
 
 > **Percorsi**: `profilo/`, `tools/` sono nella radice di app-forge; il catalogo esiste solo con il profilo del proprietario (`profilo/README.md`). Se lavori da un altro repo con il plugin, app-forge è in `${CLAUDE_PLUGIN_ROOT}`.

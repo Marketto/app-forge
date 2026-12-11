@@ -1,6 +1,6 @@
 ---
 name: pubblicita
-description: Pubblicità con Google AdSense in un'app (solo se il proprietario la vuole) - regole di AdSense, punti proposti con mockup nella pagina di proposte, consenso, privacy e ads.txt. Usala quando alla domanda «Sostegno» si sceglie la pubblicità, o per «metti la pubblicità», «AdSense».
+description: Pubblicità AdSense, solo se voluta: punti con mockup, consenso, privacy. Usala per «metti la pubblicità».
 ---
 
 # Pubblicità (AdSense)

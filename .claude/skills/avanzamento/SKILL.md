@@ -1,6 +1,6 @@
 ---
 name: avanzamento
-description: Rapporto di avanzamento a tabella per i lavori lunghi (app nuova, revisione completa, molte voci da portare). Usala quando il lavoro ha più di 5 attività o dura più di una sessione.
+description: Tabella di avanzamento per lavori lunghi. Usala con più di 5 attività o più sessioni.
 ---
 # Avanzamento dei lavori lunghi
 

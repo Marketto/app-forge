@@ -1,6 +1,6 @@
 ---
 name: android
-description: Pubblicare un'app anche su Android (Play Store) come TWA dalla PWA già online, solo se il proprietario lo chiede. Usala per «mettila sul Play Store», «fammi l'APK».
+description: App anche su Android (Play Store, TWA), solo se chiesto. Usala per «mettila sul Play Store».
 ---
 # Android (TWA) — solo su richiesta
 
