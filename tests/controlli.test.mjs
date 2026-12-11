@@ -51,6 +51,13 @@ test("documenti: percorsi candidati e percorsi sbagliati", () => {
   assert.deepEqual(checkDocs(dir), ["AGENTS.md: `tools/via.mjs` non esiste"]); // `altro/` non è di questo repo: ignorato
   fs.writeFileSync(path.join(dir, "tools/docs-check.ignore"), "tools/via.mjs # creato più tardi\n");
   assert.deepEqual(checkDocs(dir), []);
+  fs.mkdirSync(path.join(dir, "public"));
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), "`public/data/places` `public/manca.js`");
+  fs.writeFileSync(path.join(dir, ".gitignore"), "# build\npublic/data/\n");
+  assert.deepEqual(checkDocs(dir), ["AGENTS.md: `public/manca.js` non esiste"], "ciò che è in .gitignore è generato: si può citare");
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), "`connector/x.local` `tools/list` `tools/call`");
+  fs.writeFileSync(path.join(dir, ".gitignore"), "*.local\n");
+  assert.deepEqual(checkDocs(dir), [], "glob di .gitignore e metodi MCP non sono file mancanti");
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

@@ -3,14 +3,15 @@
 // il primo pezzo deve esistere nella cartella principale (es. `tools/x.mjs`, `docs/CONVENZIONI.md`).
 // In app-forge vale anche un percorso del modello (template/pwa-statica/…): è un file delle app.
 // Anche i comandi, pure nei blocchi di codice: `node tools/x.mjs` deve esistere, `npm run x` deve essere in package.json.
-// Riferimenti voluti ad altri repo o a file creati più tardi: uno per riga in tools/docs-check.ignore (anche «npm run x»).
+// Riferimenti voluti ad altri repo o a file creati più tardi: uno per riga in tools/docs-check.ignore (anche «npm run x»);
+// ciò che è in .gitignore (cartelle generate) vale da solo.
 //   node tools/docs-check.mjs [cartella]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Documenti storici o che citano altri repo: non si controllano.
-const SKIP_DOC = /(^|\/)(docs\/(proposte|decisioni)\/|docs\/(TODO|COMPLETATE|CASISTICA)\.md$|CHANGELOG\.md$|node_modules\/)/;
+const SKIP_DOC = /(^|\/)(docs\/(proposte|decisioni)\/|docs\/(TODO|COMPLETATE|COMPLETED|CASISTICA)\.md$|CHANGELOG\.md$|node_modules\/)/;
 const EXT = /\.(md|mjs|js|json|ya?ml|css|html|svg|png|jpg|sh|py|webmanifest)$/;
 
 /** Percorsi candidati in un testo markdown (fuori dai blocchi di codice). */
@@ -50,6 +51,13 @@ export function checkDocs(root = ".") {
   }
   const ignore = new Set((fs.existsSync(path.join(root, "tools/docs-check.ignore")) ? fs.readFileSync(path.join(root, "tools/docs-check.ignore"), "utf8") : "")
     .split("\n").map(l => l.replace(/#.*/, "").trim()).filter(Boolean));
+  // Cartelle e file in .gitignore (generati dal build, es. public/data): si possono citare anche se nel repo non ci sono.
+  const generati = (fs.existsSync(path.join(root, ".gitignore")) ? fs.readFileSync(path.join(root, ".gitignore"), "utf8") : "")
+    .split("\n").map(l => l.trim()).filter(l => l && !/^[#!]/.test(l)).map(l => l.replace(/^\/|\/$/g, ""));
+  const glob = g => new RegExp(`^${g.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]")}$`);
+  const generato = p => generati.some(g => /[*?[]/.test(g) ? (g.includes("/") ? glob(g).test(p) : p.split("/").some(x => glob(g).test(x))) : p === g || p.startsWith(g + "/"));
+  // Metodi del protocollo MCP (tools/list, resources/read…) citati nei documenti: non sono file.
+  const mcp = p => /^(tools|resources|prompts)\/(list|call|read|get|templates\/list)$/.test(p);
   const app = path.join(root, "template/pwa-statica");
   const pkgScripts = f => { try { return Object.keys(JSON.parse(fs.readFileSync(f, "utf8")).scripts || {}); } catch { return []; } };
   // In app-forge i documenti parlano anche degli script delle app (quelli del modello).
@@ -59,7 +67,7 @@ export function checkDocs(root = ".") {
     for (const p of candidates(fs.readFileSync(path.join(root, doc), "utf8"))) {
       const first = p.split("/")[0];
       if (!(top.has(first) || isForge && fs.existsSync(path.join(app, first))) || first === ".claude" && !isForge) continue;
-      if (ignore.has(p) || isForge && fs.existsSync(path.join(app, p))) continue;
+      if (ignore.has(p) || generato(p) || mcp(p) || isForge && fs.existsSync(path.join(app, p))) continue;
       if (!fs.existsSync(path.join(root, p))) bad.push(`${doc}: \`${p}\` non esiste`);
     }
     // Comandi (anche nei blocchi di codice): lo strumento deve esistere, lo script npm deve esserci in package.json.

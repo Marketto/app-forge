@@ -188,7 +188,7 @@ export function controlla(dir) {
   if (dop.length) add("❔", `${dop.length} righe ripetute tra la guida e altre parti (es. «${dop[0].riga.slice(0, 70)}…» in ${dop[0].file.join(", ")})`, "tieni il testo in un posto solo e negli altri un rimando");
 
   const grandi = sorgentiGrandi(dir);
-  const mappa = /mappa|map\b|architettura|architecture/i.test(testoSempre + (agentsMd || "")) || fs.existsSync(path.join(dir, "docs/MAPPA.md"));
+  const mappa = /mappa|map\b|repo-map|architettura|architecture|struttura|structure/i.test(testoSempre + (agentsMd || "")) || ["docs/MAPPA.md", "docs/STRUTTURA.md", "docs/repo-map.md"].some(f => fs.existsSync(path.join(dir, f)));
   if (grandi.length && !mappa) add("⚠️", `file grandi senza mappa: ${grandi.slice(0, 3).map(g => `${g.file} (${g.kb} KB)`).join(", ")}`, "aggiungi una mappa file → funzioni (docs/MAPPA.md, generata se si può) e la regola «grep -n, poi leggi solo le righe utili»");
   else if (grandi.length && !/grep|offset|righe utili|solo (quella|le righe)/i.test(testoSempre + (agentsMd || ""))) add("❔", `file grandi (${grandi[0].file}, ${grandi[0].kb} KB): la guida non dice di leggerli a pezzi`, "aggiungi «cerca con grep -n e leggi solo la sezione che serve»");
 
