@@ -1,17 +1,19 @@
-// Genera il catalogo statico in _site/ a partire da catalog/apps.json.
+// Genera il catalogo statico in _site/ dal profilo del proprietario (profilo/apps.json, profilo/site/).
 // Nessuna dipendenza: node tools/build-catalog.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileProfilo, haProfilo } from "./profilo.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "_site");
-const { lionSVG, iconSVG, FRASI, NOME } = await import(pathToFileURL(path.join(ROOT, "site/mascot.mjs")).href);
+if (!haProfilo()) { console.log("Catalogo: nessun profilo (profilo/apps.json), niente da generare"); process.exit(0); }
+const { lionSVG, iconSVG, FRASI, NOME } = await import(pathToFileURL(fileProfilo("site/mascot.mjs")).href);
 const VERSIONE = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin/plugin.json"), "utf8")).version;
-const data = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/apps.json"), "utf8"));
+const data = JSON.parse(fs.readFileSync(fileProfilo("apps.json"), "utf8"));
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const exists = p => fs.existsSync(path.join(ROOT, "site", p));
+const exists = p => fs.existsSync(fileProfilo("site", p));
 
 const errors = [];
 const ids = new Set();
@@ -20,7 +22,7 @@ for (const a of data.apps) {
   if (ids.has(a.id)) errors.push(`${a.id}: id duplicato`);
   ids.add(a.id);
   if (!/^https:\/\//.test(a.url ?? "")) errors.push(`${a.id}: url non https`);
-  if (!exists(`icons/${a.id}.png`) && ["attiva", "prova"].includes(a.stato)) errors.push(`${a.id}: manca site/icons/${a.id}.png (npm run schermate -- ${a.id})`);
+  if (!exists(`icons/${a.id}.png`) && ["attiva", "prova"].includes(a.stato)) errors.push(`${a.id}: manca profilo/site/icons/${a.id}.png (npm run schermate -- ${a.id})`);
 }
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 
@@ -142,11 +144,11 @@ ${categorie.length > 1 ? `<nav class="chips" aria-label="Categorie">
 `;
 
 fs.rmSync(OUT, { recursive: true, force: true });
-fs.cpSync(path.join(ROOT, "site"), OUT, { recursive: true, filter: f => !f.endsWith("mascot.mjs") }); // mascot.mjs serve solo qui, in Node
+fs.cpSync(fileProfilo("site"), OUT, { recursive: true, filter: f => !f.endsWith("mascot.mjs") }); // mascot.mjs serve solo qui, in Node
 // R01–R02: stesse animazioni della mascotte delle app (unica fonte nel modello), in coda allo stile del catalogo.
 fs.appendFileSync(path.join(OUT, "style.css"), "\n" + fs.readFileSync(path.join(ROOT, "template/pwa-statica/css/mascot.css"), "utf8"));
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "favicon.svg"), iconSVG()); // R04: favicon dal leone
-fs.copyFileSync(path.join(ROOT, "catalog/apps.json"), path.join(OUT, "apps.json"));
+fs.copyFileSync(fileProfilo("apps.json"), path.join(OUT, "apps.json"));
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 console.log(`Catalogo OK: ${apps.length} app → _site/`);

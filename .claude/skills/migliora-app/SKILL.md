@@ -1,6 +1,6 @@
 ---
 name: migliora-app
-description: Migliorare un'app già esistente di Marketto confrontandola con le regole comuni R00–R21, un miglioramento alla volta. Usala per «migliora questa app», «allinea Kapibo alle regole», «cosa manca a Turnotto?».
+description: Migliorare un'app già esistente confrontandola con le regole comuni R00–R21, un miglioramento alla volta. Usala per «migliora questa app», «allinea questa app alle regole», «cosa manca?».
 ---
 # Migliora un'app esistente
 
@@ -13,7 +13,7 @@ description: Migliorare un'app già esistente di Marketto confrontandola con le 
 node ${CLAUDE_PLUGIN_ROOT}/tools/controlla-app.mjs .        # da app-forge: node tools/controlla-app.mjs ../<app>
 ```
 ✅ ok · ⚠️ manca · ❔ da controllare a mano · ➖ non serve. Conferma ogni ⚠️ con `grep -n` mirati prima di proporlo.
-Carica la skill `regole-app` (R00–R21) e, se serve, `docs/APP.md` (da dove copiare).
+Carica la skill `regole-app` (R00–R21) e, se serve e c'è il profilo, `profilo/APP.md` (da dove copiare).
 
 ## 2. Proposta (aspetta la scelta)
 Al massimo **7 miglioramenti**, in quest'ordine di importanza:

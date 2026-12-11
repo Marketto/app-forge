@@ -1,4 +1,4 @@
-// R04: proporzioni dell'icona prese da Ottoteca.
+// R04: proporzioni dell'icona (tools/icona-app.mjs).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { adatta, iconaSVG, ICONA, togliEffetti, copre, diLato, nelCerchio, CERCHIO } from "../tools/icona-app.mjs";
@@ -26,7 +26,7 @@ test("maskable e adattiva: tutto l'ingombro dentro il cerchio sicuro, anche larg
     const t = adatta(box, 120, { [forma]: true, occhi: box.x + box.width * 0.42 });
     assert.ok(nelCerchio(box, 120, forma, t), `${forma} ${JSON.stringify(box)}`);
   }
-  // Una maskable usata come primo piano adattivo di Android esce dal cerchio (il caso di SuriClean).
+  // Una maskable usata come primo piano adattivo di Android esce dal cerchio (un caso reale).
   const box = boxes[1], m = adatta(box, 120, { maskable: true });
   assert.ok(!nelCerchio(box, 120, "adattiva", m));
 });

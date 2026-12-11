@@ -1,7 +1,7 @@
 // Forgino, il leone di app-forge (R01). UNICA fonte: la usano tools/build-catalog.mjs (pagina, favicon) e la pagina.
 // Disegnato con il kit delle app (template/pwa-statica/js/mascot-kit.js), stile soft scelto nella pagina di proposte
 // del 2026-12-05. Gruppi animati dal CSS del catalogo: m-body, m-lids, m-head, m-ear, m-tail, m-crown, m-look, m-shine.
-import { buildMascot } from "../template/pwa-statica/js/mascot-kit.js";
+import { buildMascot } from "../../template/pwa-statica/js/mascot-kit.js";
 export const ICON_BG = "#3d6fb6"; // R04: blu che esalta l'arancio (contrasto ≥ 3:1)
 export const NOME = "Forgino";
 export const FRASI = [

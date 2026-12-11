@@ -1,4 +1,4 @@
-// Font di icone "app-icons" da tools/icons/icons.mjs (metodo di Kapibo: tratti → contorni pieni con potrace).
+// Font di icone "app-icons" da tools/icons/icons.mjs (tratti → contorni pieni con potrace).
 // Uscita: fonts/app-icons.woff2, css/icons.css, fonts/anteprima.html. Uso: npm install && npm run font
 // Uso in pagina: <i class="ic ic-share" aria-hidden="true"></i> dentro un pulsante con aria-label.
 import fs from "node:fs";

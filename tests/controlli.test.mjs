@@ -18,10 +18,10 @@ test("firme dei commit: senza regola tutto va; con la regola autore noreply e ri
   assert.deepEqual(checkCommit({ email: personal, message: msg }, null), []);
   const nessuna = { autore: "noreply", firme: "nessuna" };
   assert.equal(checkCommit({ email: personal, message: "ok" }, nessuna).length, 1);
-  assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: msg }, nessuna).length, 1);
-  assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: "Fix\n\nAssisted-by: Claude" }, { autore: "noreply", firme: "assisted-by" }).length, 0);
-  assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: msg }, { autore: "noreply", firme: "assisted-by" }).length, 1);
-  assert.equal(checkCommit({ email: "Marketto@users.noreply.github.com", message: msg }, { autore: "noreply", firme: "co-autore" }).length, 0);
+  assert.equal(checkCommit({ email: "utente@users.noreply.github.com", message: msg }, nessuna).length, 1);
+  assert.equal(checkCommit({ email: "utente@users.noreply.github.com", message: "Fix\n\nAssisted-by: Claude" }, { autore: "noreply", firme: "assisted-by" }).length, 0);
+  assert.equal(checkCommit({ email: "utente@users.noreply.github.com", message: msg }, { autore: "noreply", firme: "assisted-by" }).length, 1);
+  assert.equal(checkCommit({ email: "utente@users.noreply.github.com", message: msg }, { autore: "noreply", firme: "co-autore" }).length, 0);
 });
 
 test("privacy: segreti, email e termini protetti (solo impronte, parole intere)", () => {
@@ -30,11 +30,11 @@ test("privacy: segreti, email e termini protetti (solo impronte, parole intere)"
   assert.equal(scanText("token " + tok)[0].what, "token GitHub");
   assert.equal(scanText("-----BEGIN RSA " + "PRIVATE KEY-----")[0].what, "chiave privata");
   assert.equal(scanText("IBAN " + ["IT60", "X054", "2811", "1010", "0000", "0123", "456"].join(" "))[0].what, "IBAN");
-  assert.deepEqual(scanText("git clone git@github.com:Marketto/x.git, icon@2x.png"), []);
+  assert.deepEqual(scanText("git clone git@github.com:utente/x.git, icon@2x.png"), []);
   assert.equal(scanText("cf " + "rssmra" + "85t10a562s")[0].what, "codice fiscale");             // anche minuscolo
   assert.equal(scanText("k=" + "sk-" + "proj-" + "a".repeat(40))[0].what, "chiave API");
   assert.equal(scanText("scrivi a Mario" + "@" + "Gmail.COM")[0].what, "email");
-  assert.deepEqual(scanText("scrivi a Marketto@users.noreply.github.com"), []);
+  assert.deepEqual(scanText("scrivi a utente@users.noreply.github.com"), []);
   assert.equal(scanText("Ciao D'Angelo", new Set([hash("D'Angelo")]))[0].what, "termine protetto");
   const terms = new Set([hash("Mario  Rossi")]);
   assert.equal(scanText("Ciao mario rossi!", terms)[0].what, "termine protetto");

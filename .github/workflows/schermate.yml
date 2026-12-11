@@ -3,7 +3,7 @@ on:
   schedule: [{ cron: "17 5 * * 1" }]   # ogni lunedì: tutte le app
   push:                                  # app aggiunta al catalogo: solo quelle senza icona o schermata
     branches: [main]
-    paths: [catalog/apps.json]
+    paths: [profilo/apps.json]
   workflow_dispatch:
     inputs:
       app: { description: "id dell'app (vuoto = tutte)", required: false }
@@ -26,6 +26,6 @@ jobs:
         run: |
           git config user.name "Marketto"
           git config user.email "Marketto@users.noreply.github.com"
-          git add site/icons site/screenshots
+          git add profilo/site/icons profilo/site/screenshots
           # Un push fatto con GITHUB_TOKEN non avvia altri workflow: la ripubblicazione va chiesta a mano.
           git diff --cached --quiet || (git commit -m "Catalogo: icone e schermate aggiornate" && git push && gh workflow run pages.yml)

@@ -1,6 +1,6 @@
 // I percorsi scritti tra apici inversi nei documenti per gli agenti devono esistere (file spostati o rinominati).
 // Identico in app-forge e nel modello. Si controlla solo ciò che sembra un percorso di questo repo:
-// il primo pezzo deve esistere nella cartella principale (es. `tools/x.mjs`, `docs/APP.md`).
+// il primo pezzo deve esistere nella cartella principale (es. `tools/x.mjs`, `docs/CONVENZIONI.md`).
 // In app-forge vale anche un percorso del modello (template/pwa-statica/…): è un file delle app.
 // Anche i comandi, pure nei blocchi di codice: `node tools/x.mjs` deve esistere, `npm run x` deve essere in package.json.
 // Riferimenti voluti ad altri repo o a file creati più tardi: uno per riga in tools/docs-check.ignore (anche «npm run x»).
@@ -39,7 +39,7 @@ export function commands(md) {
 
 export function checkDocs(root = ".") {
   const top = new Set(fs.readdirSync(root));
-  const isForge = fs.existsSync(path.join(root, "catalog/apps.json"));
+  const isForge = fs.existsSync(path.join(root, "template/pwa-statica")) && fs.existsSync(path.join(root, ".claude-plugin"));
   const docs = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md", ".github/copilot-instructions.md"]
     .concat(fs.existsSync(path.join(root, "docs")) ? fs.readdirSync(path.join(root, "docs")).filter(f => f.endsWith(".md")).map(f => "docs/" + f) : []);
   // Le skill e gli agenti sono di app-forge: nelle app sono copie che citano app-forge, si controllano là.

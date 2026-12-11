@@ -5,6 +5,7 @@
 // È il punto di partenza delle skill migliora-app, verifica e revisione: ogni ⚠️ va confermato leggendo il codice.
 import { leggiApp, testiLegali, rileva, controlla as controllaLegale } from "./legale.mjs";
 import fs from "node:fs";
+import { appProfilo } from "./profilo.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP = new Set(["node_modules", "vendor", "dist", "build", ".git", "_site", "coverage", ".next", "target", "Pods", "DerivedData"]);
 import { LINGUE as LINGUE_MAP } from "../template/pwa-statica/js/i18n.js";
 export const LINGUE = Object.keys(LINGUE_MAP); // fonte unica: LINGUE del modello (R08)
-const catalogo = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/apps.json"), "utf8")).apps; } catch { return []; } };
+const catalogo = () => appProfilo(); // facoltativo: senza profilo è vuoto
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function controlla(dir) {
@@ -176,7 +177,7 @@ export function controlla(dir) {
   if (heavy || worker) {
     add(worker, 17, "Elaborazioni in un Web Worker", worker ? "" : "l'app elabora file ma non usa Worker");
     const alive = any(code, /mediaSession|humWav|Sfondo\.|sfondo\.js|background\.js/);
-    add(alive, 17, "Continua con app nascosta o schermo spento (tono muto + riquadro del lettore)", alive ? "" : "porta js/background.js dal modello (tecnica di Schiaccia PDF)");
+    add(alive, 17, "Continua con app nascosta o schermo spento (tono muto + riquadro del lettore)", alive ? "" : "porta js/background.js dal modello");
   }
   else add(NA, 17, "Lavoro in background", "nessuna elaborazione pesante trovata");
   // Indirizzi e SDK dei servizi cloud, non la sola parola (es. in un commento) né Google Fonts.

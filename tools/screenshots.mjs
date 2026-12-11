@@ -1,23 +1,24 @@
 // Aggiorna icone e schermate del catalogo aprendo le app pubblicate.
 //   node tools/screenshots.mjs            → tutte le app
-//   node tools/screenshots.mjs Kapibo     → solo quella
+//   node tools/screenshots.mjs <id>       → solo quella
 //   --solo-icone / --solo-schermate
 // Serve Playwright: `npm install` (dev) e `npx playwright install chromium`,
 // oppure CHROMIUM_PATH=/percorso/di/chrome.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fileProfilo } from "./profilo.mjs";
 import { chromium } from "playwright";
 import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { apps } = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/apps.json"), "utf8"));
+const { apps } = JSON.parse(fs.readFileSync(fileProfilo("apps.json"), "utf8"));
 const args = process.argv.slice(2);
 const only = args.filter(a => !a.startsWith("--"));
 const doIcons = !args.includes("--solo-schermate");
 const doShots = !args.includes("--solo-icone");
 // --mancanti: solo le app senza icona o schermata (appena aggiunte al catalogo).
-const missing = a => !fs.existsSync(path.join(ROOT, "site/icons", `${a.id}.png`)) || !fs.existsSync(path.join(ROOT, "site/screenshots", `${a.id}.jpg`));
+const missing = a => !fs.existsSync(fileProfilo("site/icons", `${a.id}.png`)) || !fs.existsSync(fileProfilo("site/screenshots", `${a.id}.jpg`));
 const pick = a => (!only.length || only.includes(a.id)) && (!args.includes("--mancanti") || missing(a));
 
 // Pulsanti dei benvenuti/consensi più comuni nelle app (se un'app non ha "passi" propri).
@@ -64,7 +65,7 @@ async function icon(browser, app) {
   // Scarica il file e lo ridimensiona (contain, sfondo trasparente): niente fotografie della pagina, che ritagliavano.
   const buf = await (await pg.request.get(src)).body();
   await sharp(buf, { density: 300 }).resize(256, 256, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png().toFile(path.join(ROOT, "site/icons", `${app.id}.png`));
+    .png().toFile(fileProfilo("site/icons", `${app.id}.png`));
   await ctx.close();
   return "icona ok";
 }
@@ -80,7 +81,7 @@ async function shot(browser, app) {
   for (const p of passi || []) { await clickText(pg, p); await pg.waitForTimeout(700); }
   if (app.screenshot?.generico !== false) await genericClear(pg);
   await pg.waitForTimeout(1500);
-  await pg.screenshot({ path: path.join(ROOT, "site/screenshots", `${app.id}.jpg`), type: "jpeg", quality: 80 });
+  await pg.screenshot({ path: fileProfilo("site/screenshots", `${app.id}.jpg`), type: "jpeg", quality: 80 });
   await ctx.close();
   return "schermata ok";
 }

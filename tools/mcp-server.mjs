@@ -14,17 +14,18 @@ import { creaPagina, stiliApp, incorporaImmagini } from "./proposte.mjs";
 import { iconaCloud } from "./icona-cloud.mjs";
 import { segnaDaFile } from "./segna.mjs";
 import { checkDocs } from "./docs-check.mjs";
+import { profilo, fileProfilo } from "./profilo.mjs";
 import * as agentica from "./agentica.mjs";
 import * as mascotte from "./mascotte.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const catalog = () => JSON.parse(read("catalog/apps.json"));
+const catalog = () => profilo(); // profilo del proprietario: vuoto se non c'è
 
 const TOOLS = [
   {
     name: "elenco_app",
-    description: "Elenco delle app di Marketto nel catalogo: nome, url, repo, descrizione, mascotte, stack, stato.",
+    description: "Elenco delle app del profilo del proprietario (profilo/apps.json, se c'è): nome, url, repo, descrizione, mascotte, stack, stato.",
     inputSchema: { type: "object", properties: {} },
     run: () => JSON.stringify(catalog().apps.map(({ screenshot, iconaManuale, ...a }) => a), null, 2),
   },
@@ -36,7 +37,7 @@ const TOOLS = [
   },
   {
     name: "regole",
-    description: "Regole comuni delle app di Marketto (R00–R21: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
+    description: "Regole comuni delle app (R00–R21: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
     inputSchema: { type: "object", properties: { codici: { type: "array", items: { type: "string" }, description: "regole da leggere, es. R08; vuoto = tutte" } } },
     run: a => regole(a?.codici || []),
   },
@@ -44,7 +45,7 @@ const TOOLS = [
     name: "da_dove_copiare",
     description: "Tabella: per ogni funzione già fatta (sync cloud, OCR, tour, export Excel…) da quale app e file copiarla.",
     inputSchema: { type: "object", properties: {} },
-    run: () => read("docs/APP.md"),
+    run: () => { try { return fs.readFileSync(fileProfilo("APP.md"), "utf8"); } catch { return "Nessun profilo con APP.md: niente app da cui copiare, usa il modello template/pwa-statica."; } },
   },
   {
     name: "nuova_app",
@@ -58,6 +59,7 @@ const TOOLS = [
         mascotte: { type: "string", description: "nome della mascotte" },
         animale: { type: "string", description: "animale non ancora usato (vedi mascotte_usate)" },
         colore: { type: "string", description: "colore principale #rrggbb" },
+        autore: { type: "string", description: "utente GitHub del proprietario (repo, licenza, testi legali, commit); di base quello del profilo" },
         categoria: { type: "string" },
         descrizione: { type: "string", description: "una riga" },
         dest: { type: "string", description: "cartella di destinazione (assoluta), vuota o inesistente; la cartella che la contiene deve esistere" },
@@ -83,6 +85,7 @@ const TOOLS = [
       if (a.goatcounter) args.push("--goatcounter", a.goatcounter);
       if (a.categoria) args.push("--categoria", a.categoria);
       if (a.descrizione) args.push("--descrizione", a.descrizione);
+      if (a.autore) args.push("--autore", a.autore);
       if (a.firma) args.push("--firma", a.firma);
       if (a.sostegno) args.push("--sostegno", a.sostegno);
       if (a.pubblicita) args.push("--pubblicita");

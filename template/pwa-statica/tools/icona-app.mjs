@@ -1,8 +1,8 @@
-// R04 Icona dell'app, sul modello di Ottoteca (l'icona più riuscita, misurata il 2026-12-07) con le scelte del
+// R04 Icona dell'app, con proporzioni misurate su un'icona riuscita (2026-12-07) e le scelte del
 // proprietario (2026-12-08): mascotte alta ~82% e **centrata** sull'ingombro vero (margini uguali sopra e sotto,
 // come nelle icone di prima); accessorio dell'app (il «logo») tenuto davanti, largo ~25% dell'icona; sfondo a gradiente
 // pastello con 4 puntini di luce, oppure lo sfondo attuale dell'app se è più curato; angoli 22%.
-// Rifinitura come Ottoteca: contorno d'inchiostro spesso attorno alla sagoma, ombra a bande sul lato destro,
+// Rifinitura: contorno d'inchiostro spesso attorno alla sagoma, ombra a bande sul lato destro,
 // lucido sul lato sinistro, ombra a terra. Funzioni pure: tools/icons.mjs misura l'ingombro nel browser.
 
 export const ICONA = { alt: 0.82, larMax: 0.86, rx: 0.22, maskAlt: 0.62, accessorio: 0.25, inchiostro: 0.016, margineCerchio: 1 };
@@ -11,7 +11,7 @@ export const ICONA = { alt: 0.82, larMax: 0.86, rx: 0.22, maskAlt: 0.62, accesso
  * Raggio del cerchio sicuro, in frazioni del lato, per le icone che il telefono ritaglia (a cerchio, goccia, squircle):
  * maskable = icona del manifest (PWA, cerchio dell'80%); adattiva = primo piano delle icone adattive di Android
  * nativo (tela di 108 dp, se ne vedono 72, zona sicura di 66 dp). Una maskable usata come adattiva esce di 1,2 volte
- * (SuriClean, 2026-12-08: orecchie e scopa tagliate).
+ * (caso reale del 2026-12-08: orecchie e accessorio tagliati).
  */
 export const CERCHIO = { maskable: 0.4, adattiva: 33 / 108 };
 

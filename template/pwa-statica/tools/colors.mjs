@@ -19,8 +19,8 @@ export function iconBackground(body) {
 
 
 /**
- * R04 Sfondo a gradiente (modello Ottoteca): tre tinte piene in diagonale, centrate sulla complementare del corpo (±55°).
- * Con un contorno scuro (contorno/sfondo ≥ 3:1, Ottoteca ~9:1) basta che il corpo si distingua (≥ 1.1:1): pastello chiaro.
+ * R04 Sfondo a gradiente (proporzioni misurate): tre tinte piene in diagonale, centrate sulla complementare del corpo (±55°).
+ * Con un contorno scuro (contorno/sfondo ≥ 3:1, meglio ~9:1) basta che il corpo si distingua (≥ 1.1:1): pastello chiaro.
  * Senza contorno (line = body) è il corpo a staccare la sagoma: corpo/sfondo ≥ 3:1, quindi tinte più profonde.
  * Si prova dal pastello più chiaro verso tinte più scure; ultima scelta: iconBackground in tinta unica.
  */

@@ -1,4 +1,4 @@
-// R01–R02: mascotte viva e interattiva, come Hari e Otto. Il disegno si crea una volta: umori e gesti cambiano
+// R01–R02: mascotte viva e interattiva. Il disegno si crea una volta: umori e gesti cambiano
 // con data-mood e con classi (niente ridisegno, niente scatti). Sguardo e riflessi seguono il dito con attenuazione.
 // Gesti: tocco = salto o un trucco a turno; trascinare sopra = carezza (fusa, cuori); tenere premuto = abbraccio.
 // Eventi dell'app (react): start, good, half, almost, oops, done → umore, gesto, frase ed effetti.

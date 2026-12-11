@@ -2,7 +2,7 @@
 Stato: accettata
 Data: 2026-12-03
 ## Contesto
-Dropbox e Google chiedono un'icona dell'app; le app di Mochi Spesa e Tako Maker ne avevano una a scatola.
+Dropbox e Google chiedono un'icona dell'app; due app ne avevano già una a scatola.
 ## Decisione
 - Scatola cubica isometrica nei colori dell'app; mascotte che esce (senza mascotte esce il simbolo dell'app); simbolo su un adesivo coperto in parte dall'aletta.
 - Colori proposti dai colori dell'app e della mascotte, scelti nella pagina di proposte (R00).

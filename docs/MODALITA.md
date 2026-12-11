@@ -22,13 +22,13 @@ Cosa può fare ogni modalità:
 | 7 MCP | ✅ (`nuova_app`) | ✅ (`controlla_app`, prompt `migliora_app`) | regole e tabelle | ❌ |
 
 ## Migliorare un'app esistente
-Nel repo dell'app (Kapibo, Turnotto…):
+Nel repo dell'app:
 1. una volta: `npx github:Marketto/app-forge attiva-plugin` e fai commit di `.claude/settings.json`;
 2. apri Claude Code e chiedi «usa app-forge:migliora-app» oppure «cosa manca a quest'app?»;
 3. Claude lancia il controllo, ti propone al massimo 7 miglioramenti in ordine di importanza e aspetta che scegli;
 4. poi ne fa uno alla volta, con test e un commit ciascuno.
 
-Per prendere una funzione da un'altra app: «usa app-forge:porta-funzione: il tour di Kapibo qui».
+Per prendere una funzione da un'altra app: «usa app-forge:porta-funzione: il tour di <app> qui».
 Solo il controllo, senza AI: `npx github:Marketto/app-forge controlla`.
 
 ## Revisione di un progetto (qualsiasi repo)
@@ -43,7 +43,7 @@ Revisiona questo progetto seguendo https://raw.githubusercontent.com/Marketto/ap
 Il comando apre Claude Code con il modello opus e il plugin caricato al volo, e lancia la skill `revisione`: 2 giri di un revisore indipendente, correzioni sicure applicate e testate, decisioni lasciate a te. Con il plugin già installato basta `claude --model opus "/app-forge:revisione"`.
 Le regole scritte nel `CLAUDE.md`/`AGENTS.md` dell'app vincono sempre su quelle comuni.
 
-Il catalogo si aggiorna solo dal repo app-forge, perché è l'unico posto con `catalog/apps.json` vero: plugin, `npx` e MCP lavorano su una copia.
+Il catalogo (facoltativo, del profilo del proprietario) si aggiorna solo dal repo app-forge, perché è l'unico posto con `profilo/apps.json` vero: plugin, `npx` e MCP lavorano su una copia.
 
 ---
 

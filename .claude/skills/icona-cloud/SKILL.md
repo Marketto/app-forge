@@ -14,7 +14,6 @@ description: Icona per registrare l'app presso un servizio cloud (Dropbox 64 e 2
 - **Luce come la mascotte** (dall'alto a sinistra): fianchi sfumati, sinistro più chiaro; alette che fanno ombra sui fianchi; interno scuro con ombra; riflessi su fianco sinistro, spigolo anteriore, adesivo e zampette; ombra a terra sfumata verso destra.
 - **Colori proposti dai colori dell'app e della mascotte**: scatola = un colore dell'app o un colore secondario della mascotte, mai i suoi colori principali (sparirebbe); sfondo = lo sfondo dell'icona dell'app (R04) o tinte dei colori dell'app. Scatola e sfondo devono staccarsi. Si sceglie sempre nella pagina di proposte (R00).
 - **Mai loghi o nomi di servizi o marchi altrui** (le loro regole lo vietano): nemmeno nei nomi di file e skill. Leggibile a 64 px.
-- Prima di questa regola: Mochi Spesa (`branding/app-icon-iso.svg`) e Tako Maker (`tools/mascot/branding/backup-icon.svg`).
 
 ## Strumento (uno solo, in app-forge)
 `npx -y github:Marketto/app-forge icona-cloud …` (da app-forge: `node tools/icona-cloud.mjs …`; MCP: `icona_cloud`, percorsi assoluti).

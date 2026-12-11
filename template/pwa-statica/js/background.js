@@ -1,4 +1,4 @@
-// R17: lavoro in secondo piano (tecnica di Schiaccia PDF, `sfondo.js`, R-APP-05…08 e 23).
+// R17: lavoro in secondo piano (tono muto e riquadro del lettore).
 // Chrome su Android non congela una pagina che riproduce audio: durante i lavori lunghi suona un <audio> in loop
 // (tono a 17 kHz, −50 dB: non si sente; niente basse frequenze, che alcuni telefoni trasformano in vibrazione).
 // Il tono porta anche il riquadro del lettore (Media Session) con l'avanzamento e i pulsanti per fermare.

@@ -11,7 +11,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `manifest.webmanifest` |  |  |
 | `js/ads.js` | Pubblicità AdSense facoltativa (skill pubblicita). Spenta se CONFIG.ads.client è vuoto. | `inner`, `size`, `unit`, `allowed`, `showAds` |
 | `js/app.js` | Avvio dell'app: lingue, tema, mascotte, consenso, wizard, strumenti. La logica vive in js/logic/. |  |
-| `js/background.js` | R17: lavoro in secondo piano (tecnica di Schiaccia PDF, `sfondo.js`, R-APP-05…08 e 23). | `ios`, `humWav`, `enabled`, `state`, `ask`, `begin`, `update`, `end`, `active` |
+| `js/background.js` | R17: lavoro in secondo piano (tono muto e riquadro del lettore). | `ios`, `humWav`, `enabled`, `state`, `ask`, `begin`, `update`, `end`, `active` |
 | `js/config.js` | Scelte fatte alla creazione dell'app (tools/nuova-app.mjs le riscrive). Cambiale qui, non sparse nel codice. | `CONFIG` |
 | `js/i18n.js` | R08: ogni testo visibile passa da t("chiave"). Testi in locales/<sigla>.json, riserva: en. | `LINGUE`, `lang`, `setLang`, `chooseLang`, `t`, `apply`, `preferred` |
 | `js/install.js` | R05: pulsante «Installa» quando il browser lo permette; su iPhone/iPad spiega come aggiungere alla Home. | `setupInstall` |
@@ -20,12 +20,12 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/logic/backup.js` | R18: esporta e importa i dati da file (copia di sicurezza, passaggio a un altro dispositivo). Logica pura. | `makeBackup`, `readBackup` |
 | `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
 | `js/mascot-fx.js` | R02: effetti della mascotte (scintille, cuori, coriandoli) in un livello sopra la pagina. Solo transform e opacity; | `burst` |
-| `js/mascot-kit.js` | Kit della mascotte (R01): parti kawaii già curate come Hari (Hari Hari Puzzle) e Otto (Ottoteca). | `MOODS`, `GROUPS`, `PARTS`, `isColor`, `tint`, `star4`, `rnd`, `palette`, `buildMascot` |
-| `js/mascot-live.js` | R01–R02: mascotte viva e interattiva, come Hari e Otto. Il disegno si crea una volta: umori e gesti cambiano | `REACT`, `mountMascot` |
+| `js/mascot-kit.js` | Kit della mascotte (R01): parti kawaii già curate e provate. | `MOODS`, `GROUPS`, `PARTS`, `isColor`, `tint`, `star4`, `rnd`, `palette`, `buildMascot` |
+| `js/mascot-live.js` | R01–R02: mascotte viva e interattiva. Il disegno si crea una volta: umori e gesti cambiano | `REACT`, `mountMascot` |
 | `js/mascot.js` | R01: __MASCOTTE__ (__ANIMALE__). UNICA fonte della mascotte: la usano la pagina (js/mascot-live.js), tools/icons.mjs, | `COLORS`, `SPEC`, `mascotSVG` |
 | `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `FILE_VOLUME`, `setMusic` |
 | `js/share.js` | R07: pulsante Condividi con icona standard. Condivisione di sistema, altrimenti copia il link. | `share` |
-| `js/store.js` | Dati solo sul dispositivo. Per molti dati passa a IndexedDB (vedi Ottoteca). | `load`, `save` |
+| `js/store.js` | Dati solo sul dispositivo. Per molti dati passa a IndexedDB . | `load`, `save` |
 | `js/tastiera.js` | R21 Tastiera del telefono: si apre solo quando l'utente tocca un campo e si chiude a fine azione. | `scrivibile`, `touch`, `chiudiTastiera`, `focusDialogo` |
 | `js/theme.js` | R10: temi auto (segue il sistema), chiaro, scuro, alto contrasto, daltonici. | `THEMES`, `systemTheme`, `getTheme`, `setTheme` |
 | `js/tour.js` | R13: wizard. Al primo avvio tutti i passi, dopo un aggiornamento solo quelli nuovi (v = versione di arrivo). | `STEPS`, `cmp`, `pick`, `place`, `topBars`, `seen`, `markSeen`, `runTour` |
@@ -35,7 +35,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/version.js` | Unica fonte della versione. pages.yml la copia nel nome della cache del service worker. | `APP_VERSION` |
 | `js/work.js` | R17: lavoro in background. Le elaborazioni pesanti girano in un Web Worker (l'interfaccia non si blocca) e, | `runInWorker`, `busy` |
 | `tools/audio-check.mjs` | R16: volume di musica ed effetti misurato (LUFS) e uniforme tra le app. Serve Chrome (Playwright). |  |
-| `tools/build-font.mjs` | Font di icone "app-icons" da tools/icons/icons.mjs (metodo di Kapibo: tratti → contorni pieni con potrace). |  |
+| `tools/build-font.mjs` | Font di icone "app-icons" da tools/icons/icons.mjs (tratti → contorni pieni con potrace). |  |
 | `tools/colors.mjs` | Colori: contrasto WCAG e sfondo dell'icona che esalta la mascotte (R04). Funzioni pure, testate. | `hex2rgb`, `contrast`, `rgb2hsl`, `hsl2hex`, `iconBackground`, `iconGradient` |
 | `tools/commit-policy.mjs` | R20, regola sulle firme dei commit (scelta alla creazione: tools/commit-policy.json; senza file nessun controllo). | `NOREPLY`, `checkCommit`, `readPolicy` |
 | `tools/docs-check.mjs` | I percorsi scritti tra apici inversi nei documenti per gli agenti devono esistere (file spostati o rinominati). | `candidates`, `commands`, `checkDocs` |
@@ -43,14 +43,14 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tools/hooks/before-commit.mjs` | Hook di Claude Code (PreToolUse su Bash): prima di git commit o git push controlla i dati sensibili | `words`, `gitCalls`, `commitInfo` |
 | `tools/i18n-check.mjs` | R08: ogni lingua in locales/ ha le stesse chiavi e gli stessi segnaposto {…} di en.json. |  |
 | `tools/i18n-merge.mjs` | R08: testi in tutte le lingue con UNA patch, senza aprire 42 file. | `mergeLang` |
-| `tools/icona-app.mjs` | R04 Icona dell'app, sul modello di Ottoteca (l'icona più riuscita, misurata il 2026-12-07) con le scelte del | `ICONA`, `CERCHIO`, `adatta`, `nelCerchio`, `rifinitura`, `iconaSVG`, `togliEffetti`, `copre`, `diLato` |
-| `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni di Ottoteca (tools/icona-app.mjs): |  |
+| `tools/icona-app.mjs` | R04 Icona dell'app, con proporzioni misurate su un'icona riuscita (2026-12-07) e le scelte del | `ICONA`, `CERCHIO`, `adatta`, `nelCerchio`, `rifinitura`, `iconaSVG`, `togliEffetti`, `copre`, `diLato` |
+| `tools/icons.mjs` | R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni misurate di tools/icona-app.mjs: |  |
 | `tools/icons/icons.mjs` | Icone dell'interfaccia: SVG 24×24 a tratti tondi (stile morbido, kawaii). Simboli standard e riconoscibili. | `ICONS` |
 | `tools/legal-check.mjs` | R14: ogni lingua dell'app ha privacy e condizioni con la stessa struttura dell'inglese, lo scarico di |  |
 | `tools/loudness.mjs` | Volume percepito (LUFS integrato, ITU-R BS.1770-4: filtro K e soglie) e picco di un segnale. Funzioni pure, testate. | `lufs`, `peakDb`, `TARGET` |
 | `tools/mappa.mjs` | docs/MAPPA.md: file → cosa fa → funzioni esportate. Serve agli agenti per leggere solo ciò che serve | `describe`, `buildMap` |
 | `tools/mascotte-anteprima.mjs` | R00/R01: anteprima della mascotte per la pagina di proposte: 240, 96 e 48 px (anche la mini), su chiaro e su scuro, | `sheet` |
-| `tools/mascotte-check.mjs` | R01: controllo automatico della mascotte (kit come Hari e Otto). Errori = cose che rompono animazioni, stati o leggibilità. | `checkMascot` |
+| `tools/mascotte-check.mjs` | R01: controllo automatico della mascotte (kit della mascotte). Errori = cose che rompono animazioni, stati o leggibilità. | `checkMascot` |
 | `tools/privacy-check.mjs` | Blocca commit e pubblicazione se nei file finiscono dati sensibili (R20). Identico in app-forge e nel modello. | `MAX_BYTES`, `RULES`, `norm`, `hash`, `scanText` |
 | `tools/test-reporter.mjs` | Reporter compatto per node --test: costa pochi token agli agenti che leggono l'output di npm test. |  |
 | `tools/ui-audit.mjs` | R09–R11: controllo dell'interfaccia con Playwright + axe-core (WCAG 2.2 AA). |  |
@@ -62,7 +62,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/backup.test.mjs` |  |  |
 | `tests/colors.test.mjs` |  |  |
 | `tests/i18n.test.mjs` |  |  |
-| `tests/icona-app.test.mjs` | R04: proporzioni dell'icona prese da Ottoteca. |  |
+| `tests/icona-app.test.mjs` | R04: proporzioni dell'icona (tools/icona-app.mjs). |  |
 | `tests/items.test.mjs` |  |  |
 | `tests/lista.test.mjs` | R21: aggiornaLista riusa i nodi esistenti (niente lista ricostruita) e mette i nuovi al posto giusto. |  |
 | `tests/loudness.test.mjs` |  |  |

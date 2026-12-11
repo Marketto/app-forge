@@ -16,7 +16,7 @@ export const COLORS = {
 export const SPEC = {
   name: "__MASCOTTE__",
   character: "curiosa, gentile, incoraggiante", // tre parole: guidano frasi e animazioni
-  style: "soft",          // "soft" (sfumature, come Hari) o "cel" (bande nette, come Otto): uno solo, su tutte le parti
+  style: "soft",          // "soft" (sfumature) o "cel" (bande nette): uno solo, su tutte le parti
   ears: "round",          // "round" | "pointy" | "long" | "none"
   tail: "puff",           // "puff" | "long" | "none"
   crown: "none",          // "none" | "spikes" (aculei) | "mane" (criniera) | "tuft" (ciuffo)

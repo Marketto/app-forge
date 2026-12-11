@@ -1,13 +1,16 @@
-// Crea una nuova app dal modello template/pwa-statica e la aggiunge al catalogo.
+// Crea una nuova app dal modello template/pwa-statica e, se c'è il profilo del proprietario, la aggiunge al suo catalogo.
 // npm run nuova-app -- --id volpe-note --nome "Volpe Note" --mascotte Kitsu --animale volpe \
 //   --colore "#ffd6a5" --categoria Casa --descrizione "Note veloci offline." [--dest ../volpe-note] [--prova]
-// --prova: crea i file ma non tocca catalog/apps.json (automatico fuori dal repo app-forge).
+// --prova: crea i file ma non tocca il catalogo del profilo (automatico fuori dal repo app-forge o senza profilo).
+// --autore <utente GitHub>: autore di repo, licenza, testi legali e commit (di base quello del profilo, poi git config user.name).
 // Scelte (R01, R16, R17, R18, R15): --senza-mascotte  --musica  --background  --sync dropbox,gdrive,webdav  --goatcounter <codice>
 // Facoltative, da chiedere: --firma noreply|noreply-assisted|noreply-coautore (regola sulle firme dei commit, R20)
 //                           --sostegno https://… (link «Sostieni il progetto»)  --pubblicita (voce in TODO: skill pubblicita)
 //                           --licenza mit|polyform-nc (mit = uso libero; polyform-nc = gratis solo non commerciale)
 import fs from "node:fs";
 import { LICENZE, polyformNC } from "./licenze.mjs";
+import { profilo, haProfilo, fileProfilo } from "./profilo.mjs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -22,7 +25,7 @@ for (let i = 0; i < argv.length; i++) {
 
 const noMascot = !!opt["senza-mascotte"];
 if (noMascot) { opt.mascotte ||= opt.nome; opt.animale ||= "—"; }
-for (const k of ["sync", "goatcounter", "firma", "sostegno", "licenza", "nome", "mascotte", "animale", "colore", "descrizione", "categoria", "dest", "id"]) {
+for (const k of ["autore", "sync", "goatcounter", "firma", "sostegno", "licenza", "nome", "mascotte", "animale", "colore", "descrizione", "categoria", "dest", "id"]) {
   if (opt[k] === true) { console.error(`--${k}: manca il valore`); process.exit(1); }
 }
 // I testi finiscono in JSON, HTML e nelle frasi di t() (dove «|» separa le varianti): niente caratteri che li rompono.
@@ -35,8 +38,11 @@ if (missing.length) { console.error(`Mancano: ${missing.map(k => "--" + k).join(
 if (!/^[a-z0-9][a-z0-9-]*$/.test(opt.id)) { console.error("--id: solo minuscole, numeri e trattini"); process.exit(1); }
 if (!/^#[0-9a-f]{6}$/i.test(opt.colore)) { console.error("--colore: formato #rrggbb"); process.exit(1); }
 
-const catPath = path.join(ROOT, "catalog/apps.json");
-const cat = JSON.parse(fs.readFileSync(catPath, "utf8"));
+const catPath = fileProfilo("apps.json");
+const cat = profilo();
+const gitUtente = () => { try { return execFileSync("git", ["config", "user.name"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
+const autore = String(opt.autore || cat.autore || gitUtente()).trim();
+if (!/^[A-Za-z0-9-]+$/.test(autore)) { console.error("--autore: il tuo nome utente GitHub (serve per repo, licenza, testi legali e commit)"); process.exit(1); }
 const norm = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 const used = !noMascot && cat.apps.find(a => a.mascotte && norm(a.mascotte.animale) === norm(opt.animale));
 if (used) { console.error(`L'animale «${opt.animale}» è già usato da ${used.nome}. Scegline un altro.`); process.exit(1); }
@@ -44,7 +50,7 @@ if (cat.apps.some(a => a.id.toLowerCase() === opt.id.toLowerCase())) { console.e
 
 const rel = path.relative(ROOT, path.resolve(process.cwd()));
 const inForge = !rel.startsWith("..") && !path.isAbsolute(rel) && fs.existsSync(path.join(ROOT, ".git"));
-if (!inForge && !opt.catalogo) opt.prova = true; // copia del plugin o di npx: il catalogo si aggiorna solo da app-forge
+if ((!inForge && !opt.catalogo) || !haProfilo()) opt.prova = true; // copia del plugin o di npx, o nessun profilo: niente catalogo
 // Scelte fatte con il proprietario (controllate prima di creare qualsiasi file)
 const sync = typeof opt.sync === "string" ? opt.sync.split(",").map(x => x.trim()).filter(Boolean) : [];
 const bad = sync.filter(x => !["dropbox", "gdrive", "webdav"].includes(x));
@@ -60,9 +66,9 @@ if (fs.existsSync(dest) && fs.readdirSync(dest).filter(f => f !== ".git").length
 const desc = opt.descrizione || `${opt.nome}, con ${opt.mascotte}.`;
 const vars = {
   __ID__: opt.id, __NOME__: opt.nome, __MASCOTTE__: opt.mascotte, __ANIMALE__: opt.animale,
-  __COLORE__: opt.colore, __DESCRIZIONE__: desc, __ANNO__: String(new Date().getFullYear()), __REPO__: `${cat.autore}/${opt.id}`, __LICENZA__: opt.licenza === "polyform-nc" ? "PolyForm Noncommercial 1.0.0" : "MIT",
+  __COLORE__: opt.colore, __DESCRIZIONE__: desc, __ANNO__: String(new Date().getFullYear()), __REPO__: `${autore}/${opt.id}`, __AUTORE__: autore, __LICENZA__: opt.licenza === "polyform-nc" ? "PolyForm Noncommercial 1.0.0" : "MIT",
 };
-const fill = s => s.replace(/__(ID|NOME|MASCOTTE|ANIMALE|COLORE|DESCRIZIONE|ANNO|REPO|LICENZA)__/g, m => vars[m]);
+const fill = s => s.replace(/__(ID|NOME|MASCOTTE|ANIMALE|COLORE|DESCRIZIONE|ANNO|REPO|LICENZA|AUTORE)__/g, m => vars[m]);
 
 function copy(src, dst) {
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
@@ -81,7 +87,7 @@ if (fs.existsSync(path.join(dest, "gitignore"))) fs.renameSync(path.join(dest, "
 fs.writeFileSync(path.join(dest, "js/config.js"), `// Scelte fatte alla creazione dell'app (tools/nuova-app.mjs). Cambiale qui, non sparse nel codice.
 export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__, support: opt.sostegno ? { type: "donazione", url: opt.sostegno } : null, ads: null }, null, 2)};
 `);
-if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta la sync da Kapibo (\`js/sync/\`) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Chiedi al proprietario se vuole l'icona per registrare l'app presso il servizio (skill icona-cloud): si fa solo se la vuole." : ""}\n`);
+if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta una sync già fatta (\`js/sync/\`, vedi il profilo) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Chiedi al proprietario se vuole l'icona per registrare l'app presso il servizio (skill icona-cloud): si fa solo se la vuole." : ""}\n`);
 if (noMascot) fs.rmSync(path.join(dest, "tests/mascot.test.mjs"), { force: true }); // il simbolo dell'app non ha stati né occhi
 if (opt.pubblicita) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Pubblicità Google AdSense, dopo la prima versione funzionante: skill pubblicita (punti con mockup nella pagina di proposte, poi `annunci applica`).\n");
 if (noMascot) fs.appendFileSync(path.join(dest, "docs/TODO.md"), "- [ ] Senza mascotte: disegna in `js/mascot.js` il simbolo dell'app (usato per le icone) e togli i passi del wizard sulla mascotte.\n");
@@ -93,7 +99,7 @@ for (const sub of ["agents", "skills"]) fs.mkdirSync(path.join(dest, ".claude", 
 const local = t => t
   .replace(/node \$\{CLAUDE_PLUGIN_ROOT\}\/tools\/controlla-app\.mjs \.?/g, "npx -y github:Marketto/app-forge controlla")
   .replace(/node \$\{CLAUDE_PLUGIN_ROOT\}\/tools\/proposte\.mjs/g, "npx -y github:Marketto/app-forge proposte")
-  .replace(/^> \*\*Percorsi\*\*.*$/gm, "> Fa parte delle regole comuni di [app-forge](https://github.com/Marketto/app-forge): `catalog/`, `docs/APP.md` e `docs/CONVENZIONI.md` sono in quel repo; `docs/REQUISITI.md` e `docs/proposte/` sono di quest'app.")
+  .replace(/^> \*\*Percorsi\*\*.*$/gm, "> Fa parte delle regole comuni di [app-forge](https://github.com/Marketto/app-forge): `docs/CONVENZIONI.md` e il profilo (`profilo/`) sono in quel repo; `docs/REQUISITI.md` e `docs/proposte/` sono di quest'app.")
   .replace(/ \(`?\$\{CLAUDE_PLUGIN_ROOT\}`? se usi il plugin\)/g, " di [app-forge](https://github.com/Marketto/app-forge)")
   .replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/?/g, "https://github.com/Marketto/app-forge/blob/main/");
 const PLUGIN_ONLY = ["revisore.md", "revisore-correttezza.md"]; // i revisori arrivano dal plugin
@@ -109,7 +115,7 @@ fs.mkdirSync(path.join(dest, ".claude/commands"), { recursive: true });
 for (const f of fs.readdirSync(path.join(claudeSrc, "commands"))) fs.writeFileSync(path.join(dest, ".claude/commands", f), local(fs.readFileSync(path.join(claudeSrc, "commands", f), "utf8")));
 // Licenza: il modello ha la MIT; con polyform-nc l'app è gratis solo per uso non commerciale (contatto: issue del repo).
 if (opt.licenza === "polyform-nc") {
-  fs.writeFileSync(path.join(dest, "LICENSE"), polyformNC({ anno: new Date().getFullYear(), autore: cat.autore, progetto: opt.nome, contatto: `https://github.com/${cat.autore}/${opt.id}/issues` }));
+  fs.writeFileSync(path.join(dest, "LICENSE"), polyformNC({ anno: new Date().getFullYear(), autore, progetto: opt.nome, contatto: `https://github.com/${autore}/${opt.id}/issues` }));
   const pkgFile = path.join(dest, "package.json"), pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
   pkg.license = LICENZE[opt.licenza];
   fs.writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
@@ -140,7 +146,7 @@ fs.writeFileSync(path.join(dest, ".claude/settings.json"), JSON.stringify({
 
 if (!opt.prova) {
   cat.apps.push({
-    id: opt.id, nome: opt.nome, repo: `${cat.autore}/${opt.id}`, url: `https://${cat.autore.toLowerCase()}.github.io/${opt.id}/`,
+    id: opt.id, nome: opt.nome, repo: `${autore}/${opt.id}`, url: `https://${autore.toLowerCase()}.github.io/${opt.id}/`,
     descrizione: desc, categoria: opt.categoria || "Strumenti",
     mascotte: noMascot ? { nome: "—", animale: "nessuna" } : { nome: opt.mascotte, animale: opt.animale },
     piattaforme: ["Web"], stack: "PWA, JavaScript senza build", colore: opt.colore, stato: "in sviluppo",
@@ -151,8 +157,8 @@ if (!opt.prova) {
 console.log(`Creata in ${dest}${opt.prova ? "" : " e aggiunta al catalogo (stato: in sviluppo)"}.
 Prossimi passi:
   cd ${path.relative(process.cwd(), dest) || "."} && git init -b main && npm install && npm run icons && npm test   (npm install attiva anche i controlli git in .githooks/)${opt.firma ? `
-  git config user.name ${cat.autore} && git config user.email ${cat.autore}@users.noreply.github.com   (regola sulle firme: autore e committer noreply)` : ""}
+  git config user.name ${autore} && git config user.email ${autore}@users.noreply.github.com   (regola sulle firme: autore e committer noreply)` : ""}
   Prima del push: traduci in tutte le 42 lingue (skill traduzioni) e adatta i testi legali (niente parti tra [parentesi]),
   altrimenti il primo deploy si ferma: node tools/i18n-check.mjs --tutte && node tools/legal-check.mjs --tutte
-  git remote add origin https://github.com/${cat.autore}/${opt.id}.git && git add -A && git commit -m "Prima versione" && git push -u origin main
+  git remote add origin https://github.com/${autore}/${opt.id}.git && git add -A && git commit -m "Prima versione" && git push -u origin main
   Su GitHub: Settings → Pages → Source: GitHub Actions.`);

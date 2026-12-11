@@ -7,7 +7,7 @@ import fs from "node:fs";
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const core = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
 const here = p => new URL("../" + p, import.meta.url);
-// Tutti i file di una cartella e delle sottocartelle (es. js/sync/ portato da Kapibo) con quell'estensione.
+// Tutti i file di una cartella e delle sottocartelle (es. js/sync/ portato da un'altra app) con quell'estensione.
 const files = (dir, ext) => !fs.existsSync(here(dir)) ? [] : fs.readdirSync(here(dir), { withFileTypes: true })
   .flatMap(e => e.isDirectory() ? files(`${dir}/${e.name}`, ext) : e.name.endsWith(ext) ? [`${dir}/${e.name}`] : []);
 // File o cartelle (con «/» finale) che non vanno in cache perché grandi o caricati a richiesta, es. "vendor/ocr/", col motivo.

@@ -1,10 +1,12 @@
 # app-forge — guida per agenti (Claude, Codex, Cursor, Copilot, Gemini…)
 
-Fabbrica delle app di Marketto. Serve a quattro cose:
+Fabbrica di app con regole comuni, per qualsiasi progetto. Serve a quattro cose:
 1. **Creare una nuova app** con le stesse regole delle app già fatte (skill `nuova-app`).
 2. **Migliorare le app esistenti** con le stesse regole (skill `migliora-app`, `porta-funzione`).
 3. **Revisionare un progetto** in 2 giri con due revisori indipendenti in parallelo (skill `revisione`).
-4. **Tenere aggiornato il catalogo** su GitHub Pages: https://marketto.github.io/app-forge/ (skill `catalogo`).
+4. **Tenere aggiornato il catalogo** del proprietario su GitHub Pages (skill `catalogo`, solo con il profilo).
+
+Ciò che dipende dal proprietario (autore, sue app, catalogo, da dove copiare) sta solo in `profilo/` (`profilo/README.md`); il resto non cita app specifiche.
 
 Lingua di lavoro: italiano semplice. Tono conciso. Identificatori del codice in inglese.
 
@@ -56,8 +58,8 @@ Una riga di modifica o un controllo noto: fallo direttamente, senza agenti.
 
 ## Mappa
 ```
-catalog/apps.json        elenco delle app (fonte unica del catalogo e delle mascotte usate)
-site/                    stile, favicon, icons/<id>.png, screenshots/<id>.jpg
+profilo/                 profilo del proprietario, facoltativo: apps.json (autore, app, catalogo), APP.md (da dove copiare),
+                         site/ (pagina del catalogo); tools/profilo.mjs lo legge, APP_FORGE_PROFILO per un altro
 tools/build-catalog.mjs  genera _site/ (pagina del catalogo), nessuna dipendenza
 tools/screenshots.mjs    aggiorna icone e schermate aprendo le app online (Playwright)
 tools/nuova-app.mjs      crea una nuova app dal modello in template/pwa-statica
@@ -81,7 +83,7 @@ tools/cli.mjs            riga di comando (npx github:Marketto/app-forge …)
 tools/mcp-server.mjs     server MCP (strumenti per qualsiasi client)
 template/pwa-statica/    modello di app che rispetta R00–R21 (temi, wizard, legale, statistiche, font di icone, audit UI,
                          hook automatici, mappa del codice, audio misurato, tag automatici)
-docs/                    CONVENZIONI (regole comuni), APP (da dove copiare), MODALITA (tutti i modi d'uso),
+docs/                    CONVENZIONI (regole comuni), MODALITA (tutti i modi d'uso),
                          CASISTICA (problemi già risolti), COMPLETATE (fatto e perché), decisioni/ (scelte durature)
 .github/workflows/       pages.yml (catalogo), schermate.yml (app nuove subito, tutte ogni lunedì)
 .claude-plugin/          plugin e marketplace di Claude Code

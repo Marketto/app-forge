@@ -8,13 +8,13 @@ description: Privacy, condizioni d'uso e norme dei paesi in cui l'app può esser
 Non è un parere legale. App-forge scrive testi di buon livello e controlla che dicano il vero; per un uso commerciale (pubblicità, licenza a pagamento, store) i testi vanno fatti rivedere da un professionista, e lo si dice al proprietario.
 
 ## Da dove si parte
-- **Modello**: `template/pwa-statica/locales/legal/{it,en}.json`, sul livello di Kapibo (la più completa tra le app): 12 sezioni di privacy (GDPR art. 13) e 12 di condizioni. Ogni titolo ha una **chiave di sezione** (terzo elemento: `titolare`, `dati`, `dove`, `finalita`, `destinatari`, `trasferimenti`, `conservazione`, `diritti`, `obbligo`, `sicurezza`, `minori`, `modifiche`; condizioni: `oggetto`, `licenza`, `uso`, `consulenza`, `servizi`, `copie`, `disponibilita`, `garanzie`, `responsabilita`, `modifiche`, `legge`, `contatti`). Gli strumenti trovano le sezioni per chiave: non toglierle.
+- **Modello**: `template/pwa-statica/locales/legal/{it,en}.json`: 12 sezioni di privacy (GDPR art. 13) e 12 di condizioni. Ogni titolo ha una **chiave di sezione** (terzo elemento: `titolare`, `dati`, `dove`, `finalita`, `destinatari`, `trasferimenti`, `conservazione`, `diritti`, `obbligo`, `sicurezza`, `minori`, `modifiche`; condizioni: `oggetto`, `licenza`, `uso`, `consulenza`, `servizi`, `copie`, `disponibilita`, `garanzie`, `responsabilita`, `modifiche`, `legge`, `contatti`). Gli strumenti trovano le sezioni per chiave: non toglierle.
 - Le parti `[da adattare …]` si riscrivono con ciò che fa l'app (`legal-check --tutte` e `legale controlla` le bloccano).
 - **Contatto**: la pagina delle segnalazioni del repo, mai un'email personale (R14, R20).
 
 ## Passi
 1. **Profilo**: `node ${CLAUDE_PLUGIN_ROOT}/tools/legale.mjs profilo --app .` → funzioni che contano (statistiche, cloud, IA, pubblicità, fotocamera, microfono, posizione, rete locale, CDN, Google Fonts, Android, bambini, uso commerciale) e norme che fanno scattare. `--bambini` se l'app è per bambini, `--commerciale` se c'è un ricavo.
-2. **Scrivi o adatta** le sezioni toccate, in it e en, partendo dal modello e da `docs/APP.md` (come l'hanno fatto le altre app). Per ogni servizio esterno: chi è, cosa riceve, perché (base giuridica), dove (trasferimenti), per quanto, come si spegne.
+2. **Scrivi o adatta** le sezioni toccate, in it e en, partendo dal modello. Per ogni servizio esterno: chi è, cosa riceve, perché (base giuridica), dove (trasferimenti), per quanto, come si spegne.
 3. **Controlla**: `node ${CLAUDE_PLUGIN_ROOT}/tools/legale.mjs controlla --app .` (⚠️ = manca o contraddice il codice, ❔ = da valutare). Poi skill `verifica-testi`: ogni frase contro il codice.
 4. **Versione**: `POLICY_VERSION` più alta (gli utenti riaccettano), poi skill `traduzioni` per le altre lingue nello stesso commit (`legal-check --tutte`).
 
@@ -33,8 +33,3 @@ Non è un parere legale. App-forge scrive testi di buon livello e controlla che 
 | Google Play / App Store | La sezione Sicurezza dei dati (o le etichette Apple) deve dire le stesse cose della privacy, con link pubblico all'informativa | skill `android` |
 
 Fonti: [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj), [direttiva 2024/2853](https://eur-lex.europa.eu/eli/dir/2024/2853/oj), [AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) (art. 50, Digital Omnibus 2026), Codice privacy italiano art. 2-quinquies (14 anni), [GoatCounter privacy](https://www.goatcounter.com/help/privacy). Se una data o una soglia serve per una decisione, ricontrollala: queste norme cambiano.
-
-## Visto nelle altre app (dicembre 2026)
-- **Kapibo**: il riferimento per la privacy (basi giuridiche, trasferimenti, conservazione, reclamo, decisioni automatizzate) e per le condizioni (nessuna consulenza, copie, legge e foro del consumatore). Da correggere: email personale nel testo.
-- **Hoppy**: buono anche per app native e rete locale (sideloading, componenti di terzi).
-- **Turnotto, Ottoteca, Schiaccia PDF, Tako, Mochi**: privacy brevi senza titolare, basi giuridiche, reclamo e minori → `legale controlla` sull'app, poi skill `migliora-app`.

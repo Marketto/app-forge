@@ -4,15 +4,15 @@ description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/
 ---
 # Mascotte e icone
 
-> **Percorsi**: `catalog/apps.json` è nella radice di app-forge (`${CLAUDE_PLUGIN_ROOT}` se usi il plugin).
+> **Percorsi**: `tools/` è nella radice di app-forge (`${CLAUDE_PLUGIN_ROOT}` se usi il plugin); animali già usati: `profilo/apps.json`, se c'è il profilo del proprietario.
 
 ## Mascotte (R01–R02)
-- **Chiedi prima**: 3 proposte + «nessuna mascotte» nella pagina di proposte (skill `proposte`), e fai scegliere. Animale mai già usato (`catalog/apps.json`).
+- **Chiedi prima**: 3 proposte + «nessuna mascotte» nella pagina di proposte (skill `proposte`), e fai scegliere. Animale mai già usato nelle altre app del proprietario (`profilo/apps.json`, se c'è).
 - **Originale**: non deve ricordare personaggi, mascotte di marchi o loghi esistenti (forma, colori e accessori tipici); se una proposta ci somiglia, cambiala prima di mostrarla.
 - **Stile kawaii giapponese anni '90/2000**: testa grande e corpo piccolo, occhioni lucidi con due riflessi, guance rosa, contorno morbido scuro (non nero puro), pastello, un accessorio riconoscibile. Leggibile a 48 px.
 - **Prima la scheda** (in `js/mascot.js`: forma e carattere in `SPEC`, colori in `COLORS`; da mostrare nella pagina di proposte):
   - nome e **carattere in tre parole** (guidano frasi, gesti e ritmo delle animazioni);
-  - **stile**: `soft` (sfumature, come Hari di Hari Hari Puzzle) o `cel` (bande nette, come Otto di Ottoteca), uno solo su tutte le parti;
+  - **stile**: `soft` (sfumature morbide) o `cel` (bande di colore nette, come nei cartoni), uno solo su tutte le parti;
   - **sagoma**: orecchie, coda, corona (aculei, criniera, ciuffo), muso, baffi, macchie; deve riconoscersi anche come silhouette;
   - **accessorio** che racconta l'app, tenuto tra le zampe;
   - **colori**: corpo, guance, iride; il contorno è una tinta scura del corpo, mai nero.
@@ -43,8 +43,8 @@ description: Disegnare o cambiare la mascotte kawaii (stile giapponese anni '90/
 
 ## Icona dell'app (R04)
 - Colori di sfondo o versioni alternative: prima la pagina di proposte (R00).
-- Riferimento: **Ottoteca** (lontra con il libro). Proporzioni in `tools/icona-app.mjs` (`ICONA`): mascotte ~82% dell'altezza, centrata in verticale sull'ingombro vero (misurato nel browser, accessorio compreso) e in orizzontale **sugli occhi** quando è di fronte (`occhi` in `adatta`: una coda o un oggetto di lato non la spostano); maskable al 62% e comunque con tutto l'ingombro (angoli, accessorio) nel cerchio sicuro dell'80% (`CERCHIO`, `nelCerchio`); per un'app Android nativa il primo piano adattivo si fa con `adattiva: true` (cerchio di 66 dp su 108), mai con la maskable. Rifinitura automatica (`inchiostro` in `iconaSVG`): contorno spesso attorno alla sagoma, ombra a bande a destra, lucido a sinistra, ombra a terra.
-- **Accessorio = logo dell'app** (facoltativo: solo se dice cosa fa l'app): un oggetto semplice con 2–3 dettagli di colore (le righe del libro di Ottoteca), `SPEC.accessory` in `js/mascot.js` (gruppo `.m-acc`). Si sceglie nella pagina di proposte (R00).
+- Proporzioni misurate in `tools/icona-app.mjs` (`ICONA`): mascotte ~82% dell'altezza, centrata in verticale sull'ingombro vero (misurato nel browser, accessorio compreso) e in orizzontale **sugli occhi** quando è di fronte (`occhi` in `adatta`: una coda o un oggetto di lato non la spostano); maskable al 62% e comunque con tutto l'ingombro (angoli, accessorio) nel cerchio sicuro dell'80% (`CERCHIO`, `nelCerchio`); per un'app Android nativa il primo piano adattivo si fa con `adattiva: true` (cerchio di 66 dp su 108), mai con la maskable. Rifinitura automatica (`inchiostro` in `iconaSVG`): contorno spesso attorno alla sagoma, ombra a bande a destra, lucido a sinistra, ombra a terra.
+- **Accessorio = logo dell'app** (facoltativo: solo se dice cosa fa l'app): un oggetto semplice con 2–3 dettagli di colore (es. le righe di un libro), `SPEC.accessory` in `js/mascot.js` (gruppo `.m-acc`). Si sceglie nella pagina di proposte (R00).
   - **Mai sopra occhi, naso e bocca**: davanti alla pancia solo se resta sotto il viso, altrimenti **di lato, in una mano** (o in un tentacolo), dentro l'ingombro misurato (`diLato`, `copre` in `tools/icona-app.mjs`). `npm run icons` si ferma se l'accessorio copre il viso.
   - **Ciò che si indossa calza**: cappelli, caschi e simili sono poco più larghi della parte che coprono, la avvolgono (tesa sopra il bordo) e non la attraversano.
 - **Sfondo dell'app tenuto** (`sfondo`): le sue decorazioni (stelline, puntini) restano visibili; se la mascotte più grande le copre si spostano negli angoli liberi.

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGIN = path.join(ROOT, ".claude-plugin/plugin.json"), STAMP = path.join(ROOT, ".claude-plugin/impronta.json");
 // Tutto ciò che il plugin distribuisce: skill, agenti, comandi, strumenti (MCP e CLI) e il modello che nuova_app copia.
-export const WATCH = [".claude/skills", ".claude/agents", ".claude/commands", "tools", "template/pwa-statica", "docs/CONVENZIONI.md", "docs/APP.md"];
+export const WATCH = [".claude/skills", ".claude/agents", ".claude/commands", "tools", "template/pwa-statica", "docs/CONVENZIONI.md"];
 const SKIP = /(^|\/)(node_modules|icons|docs\/proposte)(\/|$)|\.DS_Store$/; // generati o locali: non contano
 
 const walk = p => SKIP.test(p) ? [] : fs.statSync(p).isDirectory() ? fs.readdirSync(p).sort().flatMap(f => walk(path.join(p, f))) : [p];

@@ -18,7 +18,7 @@
     ],
     [
       "p",
-      "__NOME__ è un'app gratuita e open source sviluppata da Marketto a titolo non professionale. Lo sviluppatore non riceve, non vede e non conserva i dati che inserisci: per questi dati non è titolare del trattamento, perché il trattamento avviene sul tuo dispositivo per finalità personali o domestiche (art. 2, par. 2, lett. c del Regolamento UE 2016/679, «GDPR»). È invece titolare delle statistiche anonime facoltative (punto 4). Contatto per la privacy: github.com/__REPO__/issues (è una pagina pubblica: non scriverci dati personali)."
+      "__NOME__ è un'app gratuita e open source sviluppata da __AUTORE__ a titolo non professionale. Lo sviluppatore non riceve, non vede e non conserva i dati che inserisci: per questi dati non è titolare del trattamento, perché il trattamento avviene sul tuo dispositivo per finalità personali o domestiche (art. 2, par. 2, lett. c del Regolamento UE 2016/679, «GDPR»). È invece titolare delle statistiche anonime facoltative (punto 4). Contatto per la privacy: github.com/__REPO__/issues (è una pagina pubblica: non scriverci dati personali)."
     ],
     [
       "h",
@@ -128,7 +128,7 @@
     ],
     [
       "p",
-      "Queste condizioni regolano l'uso dell'app __NOME__, messa a disposizione gratuitamente da Marketto («sviluppatore»). Usando l'app dichiari di averle lette e accettate; se non le accetti, non usarla."
+      "Queste condizioni regolano l'uso dell'app __NOME__, messa a disposizione gratuitamente da __AUTORE__ («sviluppatore»). Usando l'app dichiari di averle lette e accettate; se non le accetti, non usarla."
     ],
     [
       "h",

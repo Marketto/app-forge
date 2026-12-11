@@ -19,7 +19,7 @@ description: Impostare o migliorare la soluzione agentica di un progetto (AGENTS
 
 ## Passi
 1. **Misura**: `node ${CLAUDE_PLUGIN_ROOT}/tools/agentica.mjs misura --app .` (token in ogni sessione, voce per voce) e `… controlla --app .` (⚠️ da correggere, ❔ da valutare). Leggi solo guida, router e frontmatter, non le skill intere.
-2. **Piano**: tabella problema → correzione → token risparmiati (stima) → rischio. Per un progetto nuovo: struttura del modello (`template/pwa-statica`: AGENTS.md, CLAUDE.md, mappa, hook, test-reporter) adattata allo stack; per altri stack prendi come esempio Hoppy (router con colonna «Verify with»).
+2. **Piano**: tabella problema → correzione → token risparmiati (stima) → rischio. Per un progetto nuovo: struttura del modello (`template/pwa-statica`: AGENTS.md, CLAUDE.md, mappa, hook, test-reporter) adattata allo stack; per altri stack stessa struttura, con nel router una colonna «come si verifica» per area.
 3. **Conferma**: elenco a caselle, una voce per correzione.
 4. **Applica** solo le voci scelte, nell'ordine: percorsi sbagliati → router → guida più corta → skill e agenti → strumenti e mappa → permessi e hook.
 5. **Rimisura e prova**: tabella prima/dopo dei token; 3–5 richieste tipiche passate al router devono finire sulla riga giusta. Se cambi uno strumento o un flusso, misura qualità, tempo e token (decisione 0004).

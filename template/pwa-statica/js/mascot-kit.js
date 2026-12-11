@@ -1,4 +1,4 @@
-// Kit della mascotte (R01): parti kawaii già curate come Hari (Hari Hari Puzzle) e Otto (Ottoteca).
+// Kit della mascotte (R01): parti kawaii già curate e provate.
 // Funzioni pure, niente DOM: le usano js/mascot.js (la mascotte dell'app), tools/icons.mjs e i controlli.
 // Proporzioni (viewBox 120×120): testa ~55% dell'altezza, occhi grandi e bassi sotto la metà del viso,
 // corpo piccolo seduto, zampe con cuscinetti, ombra a terra. Due stili: "soft" (sfumature) o "cel" (bande nette).

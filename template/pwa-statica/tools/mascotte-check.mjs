@@ -1,4 +1,4 @@
-// R01: controllo automatico della mascotte (kit come Hari e Otto). Errori = cose che rompono animazioni, stati o leggibilità.
+// R01: controllo automatico della mascotte (kit della mascotte). Errori = cose che rompono animazioni, stati o leggibilità.
 //   node tools/mascotte-check.mjs [modulo.js]    (default js/mascot.js; in npm test tramite tests/mascot.test.mjs)
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";

@@ -22,11 +22,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { profilo } from "./profilo.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [cmd, ...rest] = process.argv.slice(2);
 const node = (file, args) => process.exit(spawnSync(process.execPath, [path.join(ROOT, file), ...args], { stdio: "inherit" }).status ?? 1);
-const catalog = () => JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/apps.json"), "utf8"));
+const catalog = () => profilo(); // profilo del proprietario: vuoto se non c'è
 
 switch (cmd) {
   case "nuova-app": node("tools/nuova-app.mjs", rest); break;

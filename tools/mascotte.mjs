@@ -71,17 +71,6 @@ function risolvi(dir, manifest, src) {
   return null;
 }
 
-/** Nome e animale della mascotte dal catalogo di app-forge, se l'app c'è (cartella = id o nome del repo). */
-function mascotteCatalogo(dir) {
-  try {
-    const cat = JSON.parse(leggi(path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "catalog/apps.json")));
-    const base = path.basename(path.resolve(dir)).toLowerCase();
-    const a = (Array.isArray(cat) ? cat : cat.apps || []).find(x => [x.id, x.repo?.split("/")[1]].some(v => v?.toLowerCase() === base));
-    // Il nome della mascotte vale solo se non è dentro il nome dell'app (Suri in SuriClean prenderebbe tutto).
-    return a?.mascotte ? [a.mascotte.nome, a.mascotte.animale].filter(v => v && v.length > 2 && !`${a.id} ${a.nome}`.toLowerCase().includes(v.toLowerCase())).map(v => v.toLowerCase()) : [];
-  } catch { return []; }
-}
-
 /** Icone citate da index.html (rel="icon", rel="apple-touch-icon"). */
 function linkIcone(dir) {
   const out = [];
@@ -99,9 +88,8 @@ function linkIcone(dir) {
 /** Cosa c'è: sorgenti di mascotte e personaggi, icone del manifest, favicon, Android, iOS. */
 export function profilo(dir, extra = []) {
   dir = path.resolve(dir);
-  // Nomi da cercare: parole comuni più nome e animale della mascotte nel catalogo di app-forge (Suri, Otto, gufo…).
-  const parole = ["mascot", "mascotte", "character", "personagg", "sprite", ...mascotteCatalogo(dir)];
-  const re = new RegExp(`(${parole.map(p => p.replace(/\W/g, "")).filter(Boolean).join("|")})`, "i");
+  // Nomi da cercare: parole comuni; la fonte con un altro nome si passa con --sorgenti.
+  const re = /(mascot|mascotte|character|personagg|sprite)/i;
   const sorgenti = giro(dir, r => re.test(path.basename(r)) && /\.(m?js|ts|tsx|jsx|svg|py|json|kt|swift)$/.test(r) && !/\.(test|spec)\./.test(r) && !/(^|\/)(locales?|i18n|lang)\//.test(r));
   sorgenti.push(...extra.filter(f => fs.existsSync(path.join(dir, f)) && !sorgenti.includes(f)));
   const manifest = iconeManifest(dir);

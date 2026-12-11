@@ -1,10 +1,10 @@
 ---
 name: nuova-app
-description: Crea una nuova app di Marketto dall'idea al primo deploy su GitHub Pages, rispettando le regole R00–R21 (mascotte, 42 lingue, temi, wizard, privacy…). Usala per «fammi un'app che…».
+description: Crea una nuova app dall'idea al primo deploy su GitHub Pages, rispettando le regole R00–R21 (mascotte, 42 lingue, temi, wizard, privacy…). Usala per «fammi un'app che…».
 ---
 # Nuova app
 
-> **Percorsi**: `catalog/`, `docs/`, `tools/`, `template/` sono nella radice di app-forge. Da un altro repo con il plugin: `${CLAUDE_PLUGIN_ROOT}`.
+> **Percorsi**: `docs/`, `tools/`, `template/` (e il profilo facoltativo `profilo/`) sono nella radice di app-forge. Da un altro repo con il plugin: `${CLAUDE_PLUGIN_ROOT}`.
 
 Prima carica la skill `regole-app`: ogni passo qui sotto cita le sue regole.
 
@@ -36,7 +36,7 @@ npm run nuova-app -- --id <id> --nome "<Nome>" --mascotte <Nome> --animale <anim
   [--senza-mascotte] [--musica] [--background] [--sync dropbox,gdrive,webdav] [--goatcounter <codice>] \
   [--firma noreply|noreply-assisted|noreply-coautore] [--licenza mit|polyform-nc] [--sostegno https://…]
 ```
-Da un altro repo (plugin): `node ${CLAUDE_PLUGIN_ROOT}/tools/nuova-app.mjs … --dest .` (non tocca il catalogo: aggiornalo poi da app-forge con la skill `catalogo`).
+Da un altro repo (plugin): `node ${CLAUDE_PLUGIN_ROOT}/tools/nuova-app.mjs … --dest .` (non tocca il catalogo: se c'è il profilo, aggiornalo poi da app-forge con la skill `catalogo`; `--autore <utente GitHub>` se non c'è il profilo).
 Il modello ha già: icone in font (R03), installazione (R05), offline e aggiornamenti (R06), versione e Condividi (R07), temi chiaro/scuro/alto contrasto/daltonici (R10), wizard (R13), consenso con scarico di responsabilità (R14), statistiche con consenso (R15), musica facoltativa con volume misurato (R16), Worker (R17), audit dell'interfaccia (R09–R11), hook automatici e controlli git (R20), mappa del codice, decisioni, casistica, licenze, comandi rapidi, tag automatici. Le scelte vanno in `js/config.js`.
 
 ## 5. Prima dei contenuti
@@ -52,4 +52,4 @@ Una alla volta. Per ogni schermata o funzione visibile, prima la skill `proposte
 Skill `verifica` (tutte le regole: `npm run verifica`), `mascotte.mjs controlla` e `agentica.mjs controlla` senza ⚠️ (skill `verifica-mascotte` e `agentica`), poi skill `rilascio`. `pages.yml` non pubblica senza le 42 lingue e i testi legali adattati.
 
 ## 8. Catalogo
-Quando l'app è online: skill `catalogo` (stato `attiva`, icona e schermata).
+Quando l'app è online, se c'è il profilo: skill `catalogo` (stato `attiva`, icona e schermata).

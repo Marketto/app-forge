@@ -1,4 +1,4 @@
-// R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni di Ottoteca (tools/icona-app.mjs):
+// R04: icone dell'app dalla mascotte (js/mascot.js), con le proporzioni misurate di tools/icona-app.mjs:
 // mascotte grande e centrata, rifinita (contorno, ombre, lucido), accessorio dell'app tra le zampe (SPEC.accessory), gradiente pastello.
 // Sfondo: COLORS.iconBg se impostato (una tinta o tre separate da virgola), altrimenti calcolato (contrasto ≥ 3:1 col corpo).
 //   node tools/icons.mjs        CHROMIUM_PATH=/percorso/chrome se Playwright non trova il browser
