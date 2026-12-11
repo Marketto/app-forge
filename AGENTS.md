@@ -32,6 +32,7 @@ In breve:
 | portare una funzione da un'app a un'altra | `porta-funzione` | — | sonnet · medium |
 | modifica dell'interfaccia, funzione nuova, palette, mascotte o qualsiasi alternativa grafica | `proposte` (pagina prima/dopo da scegliere) | `architetto` / `ui-kawaii` + `revisore` | opus · high |
 | realizzare mascotte, icone e stile già scelti nella pagina di proposte | `mascotte-e-icone` | `ui-kawaii` | sonnet · medium |
+| verificare o correggere mascotte e personaggi di un'app, «l'icona taglia la mascotte» | `verifica-mascotte` | `ui-kawaii` | sonnet · medium |
 | icona per registrare l'app presso un servizio cloud (R18, solo se richiesta) | `icona-cloud` | `ui-kawaii` | sonnet · medium |
 | pubblicità, AdSense, «metti gli annunci» (solo se chiesta) | `pubblicita` (punti con mockup nella pagina di proposte) | `ui-kawaii` | sonnet · medium |
 | testi, traduzioni, nuova lingua | `traduzioni` (patch unica) | `traduttore` | sonnet · low |
@@ -41,6 +42,7 @@ In breve:
 | privacy, condizioni, GDPR e norme dei paesi, «la privacy è a posto?» | `legale` | — | sonnet · medium |
 | privacy, condizioni o testi da verificare contro il codice | `verifica-testi` | `verificatore-testi` | opus · high |
 | app su Android / Play Store (solo se chiesto) | `android` | `rilascio` | sonnet · medium |
+| soluzione agentica (guida, router, skill, agenti, strumenti), «consuma troppi token» | `agentica` | — | sonnet · medium |
 | lavoro lungo con molte attività | `avanzamento` | — | — |
 | test, «funziona?», controllo prima del push | `verifica` | `collaudatore` | haiku · low |
 | versione, pubblicazione, deploy | `rilascio` | `rilascio` | haiku · low |
@@ -66,6 +68,8 @@ tools/attiva-plugin.mjs  attiva il plugin in un repo esistente
 tools/proposte.mjs       pagina HTML delle proposte (prima/dopo, scelta, commenti, prompt di risposta; immagini locali incorporate)
 tools/proposte-esiti.mjs esiti del prompt di risposta scritti nella spec, senza leggerla
 tools/legale.mjs         privacy, condizioni e norme: funzioni dell'app che contano (profilo) e testi che le dicono (controlla)
+tools/mascotte.mjs       mascotte e icone di un'app: criteri, profilo, controlli (cerchio, icona vecchia), foglio PNG
+tools/agentica.mjs       soluzione agentica: token in ogni sessione e controlli (router, skill, agenti, doppioni)
 tools/annunci.mjs        pubblicità AdSense: punti misurati con mockup (proponi) e riquadri solo dove approvati (applica)
 tools/segna.mjs          pagina per indicare un punto disegnando su un'immagine (skill segna-punto)
 tools/docs-check.mjs     percorsi e comandi sbagliati nei documenti per gli agenti (in npm test; eccezioni in tools/docs-check.ignore)

@@ -14,6 +14,8 @@ import { creaPagina, stiliApp, incorporaImmagini } from "./proposte.mjs";
 import { iconaCloud } from "./icona-cloud.mjs";
 import { segnaDaFile } from "./segna.mjs";
 import { checkDocs } from "./docs-check.mjs";
+import * as agentica from "./agentica.mjs";
+import * as mascotte from "./mascotte.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -148,6 +150,32 @@ TOOLS.push(
     description: "Percorsi scritti tra apici inversi nei documenti per gli agenti (AGENTS.md, CLAUDE.md, docs/) che non esistono più.",
     inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo" } } },
     run: a => { const b = checkDocs(a.cartella); return b.length ? b.join("\n") : "Documenti OK"; },
+  },
+  {
+    name: "agentica",
+    description: "Skill agentica: token che entrano in ogni sessione (guida, descrizioni di skill e agenti, plugin) e controlli della soluzione agentica (router, skill, agenti, percorsi, doppioni, mappa, output dei test). ⚠️ da correggere, ❔ da valutare. Nessuna modifica: le correzioni si fanno su conferma.",
+    inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo" } } },
+    run: a => {
+      if (!path.isAbsolute(a.cartella)) throw new Error("cartella: serve un percorso assoluto");
+      const m = agentica.misura(a.cartella);
+      return JSON.stringify({ token: { totale: m.totale, voci: m.voci.filter(v => v.token) }, controlli: agentica.controlla(a.cartella) });
+    },
+  },
+  {
+    name: "mascotte_controlla",
+    description: "Skill verifica-mascotte: criteri delle mascotte (R01–R04), profilo (sorgenti, icone, Android, favicon) e controlli (manifest, versioni ritagliate fuori dal cerchio, icona più vecchia della mascotte, kit). Con foglio: PNG delle icone come le mostra il telefono. Nessuna modifica.",
+    inputSchema: { type: "object", required: ["cartella"], properties: {
+      cartella: { type: "string", description: "percorso assoluto del repo dell'app" },
+      sorgenti: { type: "string", description: "file della mascotte che il nome non fa trovare, separati da virgola (facoltativo)" },
+      foglio: { type: "string", description: "percorso assoluto del PNG da scrivere con le icone (facoltativo)" },
+    } },
+    run: async a => {
+      for (const k of ["cartella", "foglio"]) if (a[k] && !path.isAbsolute(a[k])) throw new Error(`${k}: serve un percorso assoluto`);
+      const sorgenti = (a.sorgenti || "").split(",").filter(Boolean);
+      const out = { criteri: mascotte.CRITERI, profilo: mascotte.profilo(a.cartella, sorgenti), controlli: await mascotte.controlla(a.cartella, { sorgenti }) };
+      if (a.foglio) out.foglio = await mascotte.foglio(a.cartella, a.foglio);
+      return JSON.stringify(out);
+    },
   },
   {
     name: "icona_cloud",

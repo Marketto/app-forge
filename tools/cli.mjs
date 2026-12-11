@@ -3,6 +3,8 @@
 //   nuova-app --id … --nome … --mascotte … --animale … --colore …   crea un'app in ./<id> (o --dest)
 //   app                                                              elenco delle app del catalogo
 //   mascotte                                                         animali già usati
+//   mascotte criteri | profilo|controlla --app . | foglio --app . --out f.png   verifica di mascotte e icone (skill verifica-mascotte)
+//   agentica misura|controlla --app .                                token e qualità della soluzione agentica (skill agentica)
 //   regole [R08 R14 …]                                               regole comuni R00–R21 (solo quelle indicate)
 //   controlla [cartella]                                             cosa manca a un'app esistente
 //   proposte <spec.json> [-o out.html] [--app .]                     pagina delle proposte da scegliere (prima/dopo)
@@ -41,6 +43,7 @@ switch (cmd) {
   case "esiti": node("tools/proposte-esiti.mjs", rest); break;
   case "annunci": node("tools/annunci.mjs", rest); break;
   case "legale": node("tools/legale.mjs", rest); break;
+  case "agentica": node("tools/agentica.mjs", rest); break;
   case "icona-cloud": node("tools/icona-cloud.mjs", rest); break;
   case "segna": node("tools/segna.mjs", rest); break;
   case "docs": node("tools/docs-check.mjs", rest.length ? rest : [process.cwd()]); break;
@@ -50,13 +53,14 @@ switch (cmd) {
     for (const a of catalog().apps) console.log(`${a.nome.padEnd(18)} ${a.url}`);
     break;
   case "mascotte":
+    if (rest.length) node("tools/mascotte.mjs", rest);
     for (const a of catalog().apps) console.log(`${a.mascotte.animale.padEnd(20)} ${a.mascotte.nome} (${a.nome})`);
     break;
   case "regole":
     node("tools/regole.mjs", rest); // regole [R08 R14 …]: solo quelle
     break;
   default:
-    console.log(`app-forge — comandi: nuova-app, controlla, proposte, esiti, annunci, legale, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
+    console.log(`app-forge — comandi: nuova-app, controlla, proposte, esiti, annunci, legale, agentica, icona-cloud, segna, docs, revisione, attiva-plugin, app, mascotte, regole, mcp, catalogo, schermate
 Esempio: npx github:Marketto/app-forge nuova-app --id volpe-note --nome "Volpe Note" --mascotte Kitsu --animale volpe --colore "#ffd6a5"`);
     process.exit(cmd ? 1 : 0);
 }

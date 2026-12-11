@@ -23,7 +23,7 @@ test("server MCP: inizializza, elenca e usa gli strumenti", async t => {
   const init = await c.call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
   assert.equal(init.result.serverInfo.name, "app-forge");
   const { result } = await c.call("tools/list", {});
-  assert.deepEqual(result.tools.map(t => t.name).sort(), ["attiva_plugin", "controlla_app", "controlla_documenti", "da_dove_copiare", "elenco_app", "icona_cloud", "mascotte_usate", "nuova_app", "proposte", "proposte_esiti", "regole", "segna"]);
+  assert.deepEqual(result.tools.map(t => t.name).sort(), ["agentica", "attiva_plugin", "controlla_app", "controlla_documenti", "da_dove_copiare", "elenco_app", "icona_cloud", "mascotte_controlla", "mascotte_usate", "nuova_app", "proposte", "proposte_esiti", "regole", "segna"]);
   const m = await c.call("tools/call", { name: "mascotte_usate", arguments: {} });
   assert.match(m.result.content[0].text, /capibara/);
 
