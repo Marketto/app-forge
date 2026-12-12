@@ -78,5 +78,7 @@ test("pulizia: guida senza regola, skill che crea file senza cancellarli, test c
     skill("prove", "Prove nel browser. Usala per «prova».", "Salva le schermate in /tmp/prove; alla fine cancellale."),
     ["tests/a.test.mjs", "const d = fs.mkdtempSync(x); fs.rmSync(d);"]]));
   assert.doesNotMatch(cosa(controlla(ok)), /temporane|cancellarl/);
+  const after = repo({ "CLAUDE.md": "x", "tests/b.test.js": "const tmpDirs = []; afterAll(() => { for (const d of tmpDirs) _rm(d); }); const t = () => _mkdtemp(p); mkdtempSync(a); mkdtempSync(b);" });
+  assert.doesNotMatch(cosa(controlla(after)), /test che creano/, "chi cancella in afterAll è a posto");
 });
 

@@ -209,7 +209,12 @@ export function controlla(dir) {
   for (const c of cartella(dir, ".claude/commands")) { const t = leggi(path.join(dir, ".claude/commands", c)) || ""; if (CREA.test(t) && !PULIZIA.test(t)) sporchi.push(`comando ${c.replace(/\.md$/, "")}`); }
   if (sporchi.length) add("❔", `creano report, schermate o file temporanei senza dire di cancellarli: ${sporchi.join(", ")}`, "aggiungi a fine passi «Pulizia: cancella ciò che hai creato e non serve più»");
   const testFiles = cartella(dir, "tests").filter(f => /\.m?[jt]s$/.test(f));
-  const perdono = testFiles.filter(f => { const t = leggi(path.join(dir, "tests", f)) || ""; return (t.match(/mkdtemp/g) || []).length > (t.match(/rmSync|rm\(|rimraf|rmdirSync/g) || []).length; });
+  // Un test è a posto se cancella in after/afterAll/afterEach/finally, o se ha almeno tante cancellazioni quante creazioni.
+  const perdono = testFiles.filter(f => {
+    const t = leggi(path.join(dir, "tests", f)) || "";
+    if (/(after(All|Each)?|finally)\b[\s\S]{0,300}?(rmSync|\brm\(|_rm\(|rimraf|rmdirSync)/.test(t)) return false;
+    return (t.match(/mkdtemp\w*\(/g) || []).length > (t.match(/rmSync\(|\brm\(|rimraf\(|rmdirSync\(/g) || []).length;
+  });
   if (perdono.length) add("❔", `test che creano cartelle temporanee senza cancellarle: ${perdono.join(", ")}`, "fs.rmSync(dir, { recursive: true, force: true }) alla fine del test (o in test.after)");
   try {
     const nuovi = execFileSync("git", ["-C", dir, "status", "--porcelain", "--untracked-files=all"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
