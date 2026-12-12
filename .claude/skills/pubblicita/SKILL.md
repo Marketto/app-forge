@@ -34,3 +34,5 @@ Apre l'app nel browser senza caricare annunci veri, prova un riquadro «Pubblici
 2. `node ${CLAUDE_PLUGIN_ROOT}/tools/annunci.mjs applica --app . --spec <spec> --client ca-pub-… [--eta 0|1|2]`: tutto o niente, si può rilanciare per aggiungere punti (i numeri già messi restano). Scrive `CONFIG.ads` in `js/config.js`, i riquadri `<aside class="ad-slot">` nei punti approvati (`index.html`), i testi legali e il piè, e stampa avvisi e cosa resta da fare (sito, `ads.txt` con la riga esatta, unità, messaggio di consenso, traduzioni). Solo app dal modello: le altre a mano con le stesse regole.
 3. In AdSense crea un'unità display «Responsive» per ogni punto e scrivi il suo numero in `CONFIG.ads.slots` (lo strumento lascia i nomi dei punti con valore vuoto).
 4. Skill `verifica`, poi `rilascio` (privacy cambiata → `POLICY_VERSION`, la gestisce `npm run versione`).
+
+**Pulizia**: i mockup restano solo nella pagina di proposte; cancella le schermate e le prove di lavoro.

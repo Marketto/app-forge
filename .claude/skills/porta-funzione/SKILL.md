@@ -19,3 +19,5 @@ description: Copiare una funzione da un progetto a un altro, adattandola. Usala 
 5. **Verifica** con la skill `verifica`; passo nel tour/novità se la funzione è visibile.
 6. **Commit** in italiano che cita l'origine: «Tour di benvenuto (da <progetto>)».
 7. Se c'è il profilo e la funzione ora è in un'app in più, aggiungila alla riga giusta di `profilo/APP.md`.
+
+**Pulizia**: a lavoro finito cancella il clone in `/tmp/<repo>` e ogni copia di prova.

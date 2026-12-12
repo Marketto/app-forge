@@ -6,8 +6,13 @@ import os from "node:os";
 import path from "node:path";
 import { misura, controlla, nomiRouter, frontmatter, doppioni, tok } from "../tools/agentica.mjs";
 
+// Cartelle temporanee dei test: si cancellano alla fine (chi le crea le toglie).
+const creati = [];
+test.after(() => { for (const d of creati) fs.rmSync(d, { recursive: true, force: true }); });
+
 function repo(files) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "agentica-"));
+  creati.push(d);
   for (const [f, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); }
   return d;
 }
@@ -60,3 +65,18 @@ test("frontmatter e doppioni", () => {
 test("app-forge stesso: il router non cita skill o agenti inesistenti", () => {
   assert.deepEqual(controlla(".").filter(x => /router cita|senza description|documenti:/.test(x.cosa)), []);
 });
+
+test("pulizia: guida senza regola, skill che crea file senza cancellarli, test che lasciano cartelle", () => {
+  const d = repo(Object.fromEntries([["CLAUDE.md", "| Se… | Skill |\n|---|---|\n| x | `prove` |"],
+    skill("prove", "Prove nel browser. Usala per «prova».", "Salva le schermate in /tmp/prove e il report.md."),
+    ["tests/a.test.mjs", "const d = fs.mkdtempSync(x);"]]));
+  const r = cosa(controlla(d));
+  assert.match(r, /❔ la guida non dice chi cancella i file temporanei/);
+  assert.match(r, /senza dire di cancellarli: skill prove/);
+  assert.match(r, /test che creano cartelle temporanee senza cancellarle: a\.test\.mjs/);
+  const ok = repo(Object.fromEntries([["CLAUDE.md", "Pulizia: i file temporanei li cancella chi li crea.\n| Se… | Skill |\n|---|---|\n| x | `prove` |"],
+    skill("prove", "Prove nel browser. Usala per «prova».", "Salva le schermate in /tmp/prove; alla fine cancellale."),
+    ["tests/a.test.mjs", "const d = fs.mkdtempSync(x); fs.rmSync(d);"]]));
+  assert.doesNotMatch(cosa(controlla(ok)), /temporane|cancellarl/);
+});
+

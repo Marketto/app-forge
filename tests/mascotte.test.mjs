@@ -6,8 +6,13 @@ import os from "node:os";
 import path from "node:path";
 import { CRITERI, profilo, controlla } from "../tools/mascotte.mjs";
 
+// Cartelle temporanee dei test: si cancellano alla fine (chi le crea le toglie).
+const creati = [];
+test.after(() => { for (const d of creati) fs.rmSync(d, { recursive: true, force: true }); });
+
 function repo(files) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "mascotte-"));
+  creati.push(d);
   for (const [f, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); }
   return d;
 }

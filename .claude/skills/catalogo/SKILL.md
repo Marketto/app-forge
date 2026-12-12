@@ -19,3 +19,5 @@ Facoltativi: `iconaManuale: true` (icona messa a mano in `profilo/site/icons/`, 
 Si aggiornano anche da sole (`schermate.yml`): quando cambia `profilo/apps.json` solo le app senza icona o schermata (`--mancanti`), ogni lunedì tutte. Se non puoi lanciare il passo 2 (niente browser o rete), basta il push: ci pensa il workflow in pochi minuti.
 
 La pagina ha la mascotte di app-forge, **Forgino il leone** (fonte unica `profilo/site/mascot.mjs`: pagina e favicon), la versione presa da `.claude-plugin/plugin.json`, Condividi e la striscia «Cos'è app-forge» con le modalità d'uso (array `MODI` in `tools/build-catalog.mjs`). Cambi visibili: prima la skill `proposte`.
+
+**Pulizia**: icone e schermate in `profilo/site/` sono il risultato e restano; cancella le prove e le copie scaricate per farle.

@@ -7,8 +7,9 @@ import { spawnSync } from "node:child_process";
 
 const run = (args, cwd = process.cwd()) => spawnSync("node", args, { cwd, encoding: "utf8" });
 
-test("nuova-app senza profilo: chiede --autore e lo scrive in licenza, testi legali e config", () => {
+test("nuova-app senza profilo: chiede --autore e lo scrive in licenza, testi legali e config", t => {
   const vuoto = fs.mkdtempSync(path.join(os.tmpdir(), "af-noprof-")), dest = path.join(vuoto, "app");
+  t.after(() => fs.rmSync(vuoto, { recursive: true, force: true })); // anche se il test fallisce
   const env = { ...process.env, APP_FORGE_PROFILO: vuoto, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
   const args = ["tools/nuova-app.mjs", "--id", "prova-gen", "--nome", "Prova", "--senza-mascotte", "--colore", "#cce5ff", "--dest", dest];
   assert.notEqual(spawnSync("node", [path.resolve(args[0]), ...args.slice(1)], { encoding: "utf8", env, cwd: vuoto }).status, 0, "senza profilo né --autore si ferma");
@@ -18,7 +19,6 @@ test("nuova-app senza profilo: chiede --autore e lo scrive in licenza, testi leg
   assert.match(fs.readFileSync(path.join(dest, "locales/legal/it.json"), "utf8"), /sviluppata da Esempio/);
   assert.match(fs.readFileSync(path.join(dest, "js/config.js"), "utf8"), /"repo": "Esempio\/prova-gen"/);
   assert.ok(!fs.existsSync(path.join(vuoto, "apps.json")), "niente catalogo senza profilo");
-  fs.rmSync(vuoto, { recursive: true, force: true });
 });
 
 test("il catalogo del profilo ha id unici e animali delle mascotte annotati", () => {

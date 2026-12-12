@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkDocs } from "./docs-check.mjs";
+import { execFileSync } from "node:child_process";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const tok = t => Math.round((t || "").length / 3.5);
@@ -195,6 +196,26 @@ export function controlla(dir) {
   const pkg = (() => { try { return JSON.parse(leggi(path.join(dir, "package.json")) || "null"); } catch { return null; } })();
   const test = pkg?.scripts?.test || "";
   if (/node --test(?![^&]*--test-reporter=(?!spec))/.test(test)) add("❔", "npm test con l'output completo di node --test (una riga per test)", "usa tools/test-reporter.mjs di app-forge: una riga se tutto passa, solo gli errori se no");
+
+  // Pulizia: chi crea file temporanei (report, schermate, prove, copie in /tmp) li cancella a fine attività.
+  const PULIZIA = /cancell|rimuov|elimin|delet|clean|pulisc|pulizia|rmSync|rm -rf|unlink/i;
+  const CREA = /\/tmp\/|mkdtemp|tmpdir|file temporane|cartell[ae] temporane|temporary (file|dir|folder)|screenshot|--shots|shots\/|--out |report\.(md|html|json|txt)|rapporto\.(md|html|json|txt)/i;
+  const testoTutto = testoSempre + (agentsMd || "");
+  if (!/(temporane|temporary|\/tmp|report|rapport)[^\n]{0,120}(cancell|rimuov|elimin|delet|clean|pulisc)|(cancell|rimuov|elimin|delet|clean|pulisc)[^\n]{0,120}(temporane|temporary|\/tmp|report|rapport)/i.test(testoTutto))
+    add("❔", "la guida non dice chi cancella i file temporanei (report, schermate, prove)", "aggiungi la regola: chi crea file temporanei li cancella a fine attività, quando non servono più (tranne archivi voluti, es. docs/proposte/)");
+  const sporchi = [];
+  for (const s of m.skill) { const t = leggi(path.join(dir, ".claude/skills", s.cartella, "SKILL.md")) || ""; if (CREA.test(t) && !PULIZIA.test(t)) sporchi.push(`skill ${s.nome}`); }
+  for (const a of m.agenti) { const t = leggi(path.join(dir, ".claude/agents", `${a.nome}.md`)) || ""; if (CREA.test(t) && !PULIZIA.test(t)) sporchi.push(`agente ${a.nome}`); }
+  for (const c of cartella(dir, ".claude/commands")) { const t = leggi(path.join(dir, ".claude/commands", c)) || ""; if (CREA.test(t) && !PULIZIA.test(t)) sporchi.push(`comando ${c.replace(/\.md$/, "")}`); }
+  if (sporchi.length) add("❔", `creano report, schermate o file temporanei senza dire di cancellarli: ${sporchi.join(", ")}`, "aggiungi a fine passi «Pulizia: cancella ciò che hai creato e non serve più»");
+  const testFiles = cartella(dir, "tests").filter(f => /\.m?[jt]s$/.test(f));
+  const perdono = testFiles.filter(f => { const t = leggi(path.join(dir, "tests", f)) || ""; return (t.match(/mkdtemp/g) || []).length > (t.match(/rmSync|rm\(|rimraf|rmdirSync/g) || []).length; });
+  if (perdono.length) add("❔", `test che creano cartelle temporanee senza cancellarle: ${perdono.join(", ")}`, "fs.rmSync(dir, { recursive: true, force: true }) alla fine del test (o in test.after)");
+  try {
+    const nuovi = execFileSync("git", ["-C", dir, "status", "--porcelain", "--untracked-files=all"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+      .split("\n").filter(l => l.startsWith("??")).map(l => l.slice(3)).filter(f => /(^|\/)(report|rapporto|tmp|temp|shots|foglio|prova)[\w.-]*|\.log$/i.test(f));
+    if (nuovi.length) add("⚠️", `file di lavoro rimasti nel repo, non tracciati: ${nuovi.slice(0, 5).join(", ")}${nuovi.length > 5 ? "…" : ""}`, "cancellali se non servono più (o mettili in .gitignore se sono uscite volute)");
+  } catch { /* non è un repo git */ }
 
   let settings = {};
   try { settings = JSON.parse(leggi(path.join(dir, ".claude/settings.json")) || "{}"); } catch { /* niente */ }

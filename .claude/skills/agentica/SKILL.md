@@ -15,7 +15,8 @@ description: Impostare o migliorare guida, router, skill e agenti di un progetto
 4. **Agenti con il modello giusto**: haiku per comandi e controlli fissi, sonnet per scrivere codice e testi, opus per architettura e verifiche severe; strumenti in sola lettura per chi revisiona.
 5. **Strumenti invece di letture**: ciò che si decide con una regola diventa uno script con output corto (una riga se va bene, solo gli errori se no) e un test; mappa del codice file → funzioni (`docs/MAPPA.md`, generata) e la regola «`grep -n`, poi leggi solo le righe utili».
 6. **Niente letture inutili**: `permissions.deny` in `.claude/settings.json` per `vendor/`, file generati, segreti; hook per i controlli automatici; comandi rapidi (`/verifica`, `/bug`).
-7. **Niente doppioni**: una skill locale uguale a quella del plugin app-forge attivo entra due volte nel contesto e invecchia; tienila solo se l'app la cambia.
+7. **Pulizia**: la guida dice che file temporanei, report, schermate e prove li cancella a fine attività chi li ha creati (agente, skill, strumento, test), tranne gli archivi voluti; ogni skill o agente che li crea lo ripete nei suoi passi.
+8. **Niente doppioni**: una skill locale uguale a quella del plugin app-forge attivo entra due volte nel contesto e invecchia; tienila solo se l'app la cambia.
 
 ## Passi
 1. **Misura**: `node ${CLAUDE_PLUGIN_ROOT}/tools/agentica.mjs misura --app .` (token in ogni sessione, voce per voce) e `… controlla --app .` (⚠️ da correggere, ❔ da valutare). Leggi solo guida, router e frontmatter, non le skill intere.

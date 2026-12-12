@@ -75,3 +75,5 @@ Se arrivano più «SÌ» su proposte che si escludono (pagine vecchie, senza `gr
 1. Scrivi gli esiti nella spec passando il prompt da stdin: `node ${CLAUDE_PLUGIN_ROOT}/tools/proposte-esiti.mjs docs/proposte/<file>.json - <<'EOF'` … `EOF` (strumento MCP `proposte_esiti`): non serve leggere la spec, e stampa cosa realizzare e cosa riproporre. Commit insieme al lavoro: resta la storia delle decisioni.
 2. Per ogni «SÌ»: requisito in `docs/REQUISITI.md`, codice, testi (`traduzioni`), passo nel wizard se è una funzione visibile (R13), `verifica`. Un commit per proposta.
 3. Se ci sono «RIPROVA», pubblica la nuova pagina insieme al resoconto di ciò che hai realizzato e fermati di nuovo.
+
+**Pulizia**: restano solo la pagina, la spec e le immagini usate in `docs/proposte/<data>-<tema>/` (archivio); a scelta fatta cancella render, varianti e copie di lavoro fuori da lì (es. in `/tmp`).

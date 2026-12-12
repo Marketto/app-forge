@@ -9,6 +9,7 @@ Lingua di lavoro: italiano semplice, tono conciso. Identificatori del codice in 
 - **Chiedi prima di costruire e di cambiare**: domande a scelta per ciò che è del proprietario; le alternative grafiche sempre nella pagina di proposte (R00, skill `proposte`); correzioni a progetti esistenti solo dopo l'elenco a caselle confermato.
 - **Decisioni tecniche misurate** (qualità, tempo, token): `docs/decisioni/0004-strumenti-misurati.md`. Prima di rifare una scelta o indagare: `docs/decisioni/`, `docs/CASISTICA.md`.
 - **Solo lettura** se la richiesta lo dice.
+- **Pulizia**: file temporanei, report, schermate e copie di prova li cancella a fine attività chi li ha creati (agente, skill o strumento), quando non servono più; restano solo gli archivi voluti (`docs/proposte/`, `docs/decisioni/`). Vale anche per le soluzioni agentiche che app-forge crea o revisiona (skill `agentica`, su proposta e conferma).
 
 ## Router
 | Se la richiesta parla di… | Skill | Agente | Modello · effort |

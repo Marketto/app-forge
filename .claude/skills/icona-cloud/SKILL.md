@@ -39,3 +39,5 @@ description: Icona per registrare l'app presso Dropbox o Google, solo se chiesta
    - Dropbox: App Console → app → *Settings → Branding* → icone 64 e 256 px.
    - Google: Cloud Console → *Google Auth Platform → Branding* → logo 120 px (max 1 MB). Con app esterna in produzione il logo compare solo dopo la **verifica del brand** (domini verificati, privacy policy sul dominio).
 7. Commit di `branding/` e `docs/CLOUD.md` (file pubblici: niente chiavi né dati). Le anteprime in `docs/proposte/` restano con la pagina.
+
+**Pulizia**: scelta la variante, cancella le altre e i PNG di prova; restano solo `branding/` e le anteprime della pagina in `docs/proposte/`.

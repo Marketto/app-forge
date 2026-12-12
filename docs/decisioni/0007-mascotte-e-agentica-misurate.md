@@ -18,3 +18,6 @@ Il proprietario vuole che app-forge, su conferma, verifichi e corregga mascotte 
 ## Applicata ad app-forge e al modello (2026-12-11)
 - Guida di app-forge: da ≈5060 a ≈2400 token per sessione (AGENTS.md e CLAUDE.md più corti, router con righe accorpate, descrizioni di skill e agenti di una frase con «Usala per…»).
 - App nuove: skill, agenti e comandi non si copiano più (arrivano dal plugin attivo; gli altri agenti li leggono dai link nel router); AGENTS.md del modello rimanda alla mappa generata. Un'app appena creata: ≈2550 token, prima ≈3600 con le copie doppie.
+
+## Pulizia dei file di lavoro (2026-12-12)
+Regola del proprietario: file temporanei, report, schermate e copie di prova li cancella a fine attività chi li ha creati, quando non servono più; restano gli archivi voluti (`docs/proposte/`, `docs/decisioni/`). In app-forge (guida, regole comuni R20, modello, skill che creano file, test con `test.after`) e controllata da `agentica controlla` nei progetti: regola nella guida, skill/agenti/comandi che creano file senza dire di cancellarli, test con `mkdtemp` senza `rmSync`, file di lavoro non tracciati rimasti nel repo. Nei progetti si corregge su proposta e conferma.

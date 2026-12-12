@@ -30,3 +30,5 @@ Tabella breve: criterio → cosa non va → correzione proposta → cosa si rige
 
 ## 5. Ricontrollo e consegna
 `mascotte.mjs controlla` senza ⚠️, foglio `dopo.png` accanto a `prima.png` da mostrare, test dell'app. Poi, su conferma, skill `rilascio` (versione nuova, perché i telefoni prendano le icone).
+
+**Pulizia**: restano i fogli e la pagina in `docs/proposte/`; a lavoro finito cancella le varianti non scelte e le copie di prova (es. in `/tmp`).

@@ -6,6 +6,7 @@ Creata con [app-forge](https://github.com/Marketto/app-forge).
 
 ## Regole
 **Verifica, non indovinare**: prima si controlla (codice, test, browser), altrimenti si dice «non verificato» e si chiede il dato. **Solo lettura** se la richiesta lo dice.
+**Pulizia**: file temporanei, report, schermate e copie di prova li cancella a fine attività chi li ha creati, quando non servono più; restano solo gli archivi voluti (`docs/proposte/`).
 **Per risparmiare token**: parti da `docs/MAPPA.md`, poi `grep -n`, poi leggi solo le righe utili; mai file interi né `vendor/`, `icons/`, lingue diverse da it/en.
 **Regole comuni R00–R21: skill `regole-app` del plugin app-forge — leggile prima di ogni modifica.** Le regole scritte qui sotto vincono su quelle comuni.
 Specifiche di quest'app:
