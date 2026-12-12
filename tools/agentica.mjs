@@ -222,6 +222,11 @@ export function controlla(dir) {
     if (nuovi.length) add("⚠️", `file di lavoro rimasti nel repo, non tracciati: ${nuovi.slice(0, 5).join(", ")}${nuovi.length > 5 ? "…" : ""}`, "cancellali se non servono più (o mettili in .gitignore se sono uscite volute)");
   } catch { /* non è un repo git */ }
 
+  // R22 nella guida delle app con interfaccia web: chi scrive codice nuovo non deve usare alert/confirm/prompt.
+  const web = ["index.html", "app/index.html", "public/index.html", "src/index.html"].some(f => fs.existsSync(path.join(dir, f)));
+  if (web && !/alert|confirm\(|finestr|R22|native dialog|browser dialog/i.test(testoTutto))
+    add("❔", "la guida non dice di usare solo le finestre dell'app (niente alert/confirm/prompt del browser, R22)", "aggiungi la regola nella guida con il nome del componente dell'app da usare per avvisi, conferme e domande");
+
   let settings = {};
   try { settings = JSON.parse(leggi(path.join(dir, ".claude/settings.json")) || "{}"); } catch { /* niente */ }
   const deny = (settings.permissions?.deny || []).join(" ");

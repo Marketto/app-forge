@@ -1,6 +1,6 @@
 ---
 name: regole-app
-description: Regole comuni R00–R21 delle app. Caricala prima di creare, modificare o verificare un'app.
+description: Regole comuni R00–R22 delle app. Caricala prima di creare, modificare o verificare un'app.
 ---
 # Regole comuni delle app
 
@@ -41,6 +41,7 @@ description: Regole comuni R00–R21 delle app. Caricala prima di creare, modifi
 - **R21 Aggiornamenti in pagina e tastiera** — un'azione che non cambia schermata (inserire, modificare, eliminare, spuntare, ordinare, importare) aggiorna **solo le parti interessate**: niente `location.reload()` (solo per una versione nuova, R06), niente ricostruzione della pagina o del contenitore principale (`main.innerHTML = …`); le liste si aggiornano per chiave (`js/lista.js`), così scorrimento, visuale, focus e testo nei campi restano dove sono.
   - Dopo un'eliminazione il focus va all'elemento vicino, mai su `<body>`. `npm run ui` lo misura (segno nella pagina, scorrimento, focus).
   - **Tastiera del telefono**: `<meta name="viewport" … interactive-widget=resizes-content>` (la pagina si accorcia quando compare la tastiera, Chrome Android); i dialoghi non mettono il focus su un campo di testo da soli sui touch (`focusDialogo`: la tastiera si apre solo se l'utente tocca il campo); a fine azione (Salva) il campo lascia il focus (`chiudiTastiera`); mai togliere o ricostruire un campo mentre è a fuoco (`js/tastiera.js`, `js/lista.js`).
+- **R22 Finestre dell'app, mai quelle del browser** — niente `alert()`, `confirm()` né `prompt()` (né `window.…`): escono con lo stile del sistema («sito.github.io dice»), pulsanti non tradotti, niente temi né mascotte, e bloccano la pagina. Avvisi, conferme e domande si fanno con le finestre dell'app (`avvisa`, `conferma`, `chiedi` di `js/finestra.js` nel modello): `<dialog>` con lo stile dell'app e i suoi temi, titolo collegato, testi e pulsanti tradotti, Esc = annulla, focus restituito a chi l'ha aperta, nelle azioni che non si annullano (eliminare) pulsante col nome dell'azione e focus su «Annulla». Per avvisi brevi senza scelta basta un messaggio in pagina (toast). App native: i componenti dell'app o del sistema operativo con il suo stile, mai una finestra di prova. Controllo: `controlla-app` (R22) e il test del modello.
 
 ## Guida, legale, statistiche
 - **R13 Wizard** — al primo avvio mostra le parti dell'app con un riquadro di focus e una nuvoletta della mascotte con indicazioni brevi; dopo un aggiornamento solo le novità; una volta sola; pulsante «?» per rivederlo. **Il riquadro segue l'elemento a ogni fotogramma** (mai una posizione calcolata una volta dopo un'attesa fissa: lo scorrimento animato, le barre fisse e i contenuti che compaiono lo sfalsano); tiene conto delle barre fisse in alto; la scheda non copre mai l'elemento (sotto, sopra o sul lato più grande). Codice: `place()`/`topBars()`/`track()` in `js/tour.js` del modello; `npm run ui` controlla ogni passo.

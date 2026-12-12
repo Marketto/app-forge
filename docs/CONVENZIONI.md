@@ -1,4 +1,4 @@
-# Convenzioni: come applicare le regole R00–R21
+# Convenzioni: come applicare le regole R00–R22
 
 Le regole sono **solo** in `.claude/skills/regole-app/SKILL.md`. Qui trovi, per ogni regola, dove è già fatta bene:
 nel modello `template/pwa-statica` (punto di partenza di ogni app nuova). Esempi nelle app del proprietario: `profilo/APP.md`, se c'è il profilo.

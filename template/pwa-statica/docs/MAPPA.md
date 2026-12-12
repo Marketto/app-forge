@@ -13,6 +13,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/app.js` | Avvio dell'app: lingue, tema, mascotte, consenso, wizard, strumenti. La logica vive in js/logic/. |  |
 | `js/background.js` | R17: lavoro in secondo piano (tono muto e riquadro del lettore). | `ios`, `humWav`, `enabled`, `state`, `ask`, `begin`, `update`, `end`, `active` |
 | `js/config.js` | Scelte fatte alla creazione dell'app (tools/nuova-app.mjs le riscrive). Cambiale qui, non sparse nel codice. | `CONFIG` |
+| `js/finestra.js` | R22 Finestre dell'app al posto di alert(), confirm() e prompt() del browser: quelli escono con lo stile del | `esito`, `finestra`, `avvisa`, `conferma`, `chiedi` |
 | `js/i18n.js` | R08: ogni testo visibile passa da t("chiave"). Testi in locales/<sigla>.json, riserva: en. | `LINGUE`, `lang`, `setLang`, `chooseLang`, `t`, `apply`, `preferred` |
 | `js/install.js` | R05: pulsante «Installa» quando il browser lo permette; su iPhone/iPad spiega come aggiungere alla Home. | `setupInstall` |
 | `js/legal.js` | R14: privacy e condizioni d'uso da accettare al primo avvio e a ogni nuova versione del testo (POLICY_VERSION). | `POLICY_VERSION`, `accepted`, `gate`, `showLegal` |
@@ -61,6 +62,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/background.test.mjs` |  |  |
 | `tests/backup.test.mjs` |  |  |
 | `tests/colors.test.mjs` |  |  |
+| `tests/finestra.test.mjs` | R22: finestre dell'app al posto di alert/confirm/prompt; esito della finestra e nessun alert nel modello. |  |
 | `tests/i18n.test.mjs` |  |  |
 | `tests/icona-app.test.mjs` | R04: proporzioni dell'icona (tools/icona-app.mjs). |  |
 | `tests/items.test.mjs` |  |  |

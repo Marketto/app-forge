@@ -97,5 +97,7 @@
   "mascot.ev.oops": "Oops! No worries, try again.|Happens to everyone, you've got this!",
   "mascot.ev.done": "Done! You're amazing!|Hooray, all finished!",
   "ads.label": "Advertisements",
-  "ads.settings": "Privacy and cookie settings"
+  "ads.settings": "Privacy and cookie settings",
+  "ui.ok": "OK",
+  "ui.cancel": "Cancel"
 }

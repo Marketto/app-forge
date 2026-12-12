@@ -17,6 +17,7 @@ import { checkDocs } from "./docs-check.mjs";
 import { profilo, fileProfilo } from "./profilo.mjs";
 import * as agentica from "./agentica.mjs";
 import * as mascotte from "./mascotte.mjs";
+import * as finestre from "./finestre.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -37,7 +38,7 @@ const TOOLS = [
   },
   {
     name: "regole",
-    description: "Regole comuni delle app (R00–R21: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
+    description: "Regole comuni delle app (R00–R22: mascotte, offline, lingue, accessibilità, privacy, rilascio) con dove sono fatte. Con codici (es. [\"R08\", \"R14\"]) solo quelle, più il metodo: molto più corto.",
     inputSchema: { type: "object", properties: { codici: { type: "array", items: { type: "string" }, description: "regole da leggere, es. R08; vuoto = tutte" } } },
     run: a => regole(a?.codici || []),
   },
@@ -130,7 +131,7 @@ TOOLS.push(
   },
   {
     name: "controlla_app",
-    description: "Controllo veloce di un'app rispetto alle regole R00–R21. Di base solo i controlli da fare: ok false (manca) o null (da verificare a mano), più il conteggio «ok». Con tutto: true anche quelli a posto (true) e non necessari (\"na\").",
+    description: "Controllo veloce di un'app rispetto alle regole R00–R22. Di base solo i controlli da fare: ok false (manca) o null (da verificare a mano), più il conteggio «ok». Con tutto: true anche quelli a posto (true) e non necessari (\"na\").",
     inputSchema: { type: "object", required: ["cartella"], properties: { cartella: { type: "string", description: "percorso assoluto del repo dell'app" }, tutto: { type: "boolean", description: "anche i controlli a posto (più lungo)" } } },
     run: a => { const r = controlla(a.cartella); return JSON.stringify(a.tutto ? r : problemi(r)); },
   },
@@ -162,6 +163,20 @@ TOOLS.push(
       if (!path.isAbsolute(a.cartella)) throw new Error("cartella: serve un percorso assoluto");
       const m = agentica.misura(a.cartella);
       return JSON.stringify({ token: { totale: m.totale, voci: m.voci.filter(v => v.token) }, controlli: agentica.controlla(a.cartella) });
+    },
+  },
+  {
+    name: "finestre",
+    description: "R22: alert(), confirm() e prompt() del browser da sostituire con le finestre dell'app (file:riga, tipo, testo), finestre di sistema delle app native e <dialog> senza titolo collegato (da valutare). Con rapporto: pagina HTML interattiva per più app. Nessuna modifica.",
+    inputSchema: { type: "object", required: ["cartelle"], properties: {
+      cartelle: { type: "array", items: { type: "string" }, description: "percorsi assoluti dei repo delle app" },
+      rapporto: { type: "string", description: "percorso assoluto dell'HTML da scrivere (facoltativo)" },
+    } },
+    run: a => {
+      for (const c of [...a.cartelle, a.rapporto].filter(Boolean)) if (!path.isAbsolute(c)) throw new Error("serve un percorso assoluto");
+      const dati = finestre.analizza(a.cartelle);
+      if (a.rapporto) fs.writeFileSync(a.rapporto, finestre.rapportoHTML(dati));
+      return JSON.stringify(dati.map(d => ({ app: d.nome, daCorreggere: d.browser, daValutare: [...d.senzaTitolo, ...d.nativi] })));
     },
   },
   {

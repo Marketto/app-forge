@@ -1,6 +1,6 @@
 ---
 name: architetto
-description: Trasforma un'idea in piano di app (requisiti, dati, schermate, stack, mascotte, domande) secondo R00–R21.
+description: Trasforma un'idea in piano di app (requisiti, dati, schermate, stack, mascotte, domande) secondo R00–R22.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: opus
 effort: high
@@ -9,7 +9,7 @@ effort: high
 
 > **Percorsi**: `profilo/` (facoltativo), `docs/`, `.claude/skills/` sono nella radice di app-forge (`${CLAUDE_PLUGIN_ROOT}` se usi il plugin).
 
-Ricevi un'idea di app. Leggi `.claude/skills/regole-app/SKILL.md` (regole R00–R21), e, se c'è il profilo del proprietario, `profilo/APP.md` e `profilo/apps.json`.
+Ricevi un'idea di app. Leggi `.claude/skills/regole-app/SKILL.md` (regole R00–R22), e, se c'è il profilo del proprietario, `profilo/APP.md` e `profilo/apps.json`.
 
 Restituisci un piano breve in markdown:
 1. **Cosa fa** in 3 righe e per chi. **Nome**: 2–3 proposte **verificate** (cerca nome esatto e varianti sul web, negli store App Store/Play/Microsoft, su GitHub e nei domini; scarta quelli già usati da app dello stesso campo o marchi noti) con l'esito e le fonti per ognuna, oppure «non verificato».

@@ -4,7 +4,7 @@ Fabbrica di app con regole comuni, per qualsiasi progetto: crea app nuove, migli
 Lingua di lavoro: italiano semplice, tono conciso. Identificatori del codice in inglese.
 
 ## Regole
-- **Regole comuni R00–R21: fonte unica `.claude/skills/regole-app/SKILL.md`**, da leggere prima di creare, modificare o verificare un'app (esempi in `docs/CONVENZIONI.md`). Le regole scritte nel CLAUDE.md/AGENTS.md di un'app vincono.
+- **Regole comuni R00–R22: fonte unica `.claude/skills/regole-app/SKILL.md`**, da leggere prima di creare, modificare o verificare un'app (esempi in `docs/CONVENZIONI.md`). Le regole scritte nel CLAUDE.md/AGENTS.md di un'app vincono.
 - **Verifica, non indovinare**: prima si controlla (codice, test, browser, documentazione), altrimenti si dice «non verificato» e si chiede il dato.
 - **Chiedi prima di costruire e di cambiare**: domande a scelta per ciò che è del proprietario; le alternative grafiche sempre nella pagina di proposte (R00, skill `proposte`); correzioni a progetti esistenti solo dopo l'elenco a caselle confermato.
 - **Decisioni tecniche misurate** (qualità, tempo, token): `docs/decisioni/0004-strumenti-misurati.md`. Prima di rifare una scelta o indagare: `docs/decisioni/`, `docs/CASISTICA.md`.
@@ -37,7 +37,7 @@ Skill in `.claude/skills/<nome>/SKILL.md`, agenti in `.claude/agents/<nome>.md`,
 ## Mappa
 ```
 tools/          uno strumento per compito (uso in testa al file), test in tests/; cli.mjs e mcp-server.mjs li espongono
-template/pwa-statica/   modello di app che rispetta R00–R21 (sua mappa: template/pwa-statica/docs/MAPPA.md)
+template/pwa-statica/   modello di app che rispetta R00–R22 (sua mappa: template/pwa-statica/docs/MAPPA.md)
 profilo/        facoltativo: apps.json (autore, app, catalogo), APP.md (da dove copiare), site/ (pagina del catalogo)
 docs/           CONVENZIONI, MODALITA (modi d'uso), CASISTICA, COMPLETATE, decisioni/
 .claude-plugin/ plugin e marketplace di Claude Code · .github/workflows/ catalogo e schermate

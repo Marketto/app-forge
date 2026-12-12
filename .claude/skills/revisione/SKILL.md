@@ -4,7 +4,7 @@ description: Revisione completa con due revisori indipendenti, in 2 giri. Usala 
 ---
 # Revisione in 2 giri, con due revisori in parallelo
 
-> Questa skill porta con sé tutto quello che serve: revisore, regole R00–R21 e controllo automatico.
+> Questa skill porta con sé tutto quello che serve: revisore, regole R00–R22 e controllo automatico.
 > Funziona con il plugin (`/app-forge:revisione`) e anche senza, letta da https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/revisione/SKILL.md
 > Le regole del progetto (il suo CLAUDE.md/AGENTS.md) vincono su quelle comuni.
 
@@ -13,7 +13,7 @@ description: Revisione completa con due revisori indipendenti, in 2 giri. Usala 
 |---|---|---|
 | Revisore regole e struttura | agente `revisore` | sottoagente su opus con le istruzioni di https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore.md |
 | Revisore correttezza | agente `revisore-correttezza` | sottoagente su opus con le istruzioni di https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/agents/revisore-correttezza.md |
-| Regole R00–R21 (solo per le app) | skill `regole-app` | https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/regole-app/SKILL.md |
+| Regole R00–R22 (solo per le app) | skill `regole-app` | https://raw.githubusercontent.com/Marketto/app-forge/main/.claude/skills/regole-app/SKILL.md |
 | Controllo automatico (solo per le app) | `node ${CLAUDE_PLUGIN_ROOT}/tools/controlla-app.mjs .` | `npx -y github:Marketto/app-forge controlla` |
 
 Passa ai revisori il link o il testo delle regole: i sottoagenti non le caricano da soli.
@@ -21,6 +21,7 @@ Passa ai revisori il link o il testo delle regole: i sottoagenti non le caricano
 
 ## Prima
 - `git status`: se ci sono modifiche non salvate, chiedi se includerle.
+- Finestre (R22): `node ${CLAUDE_PLUGIN_ROOT}/tools/finestre.mjs --app .`; per più app un rapporto interattivo da mostrare al proprietario: `finestre.mjs rapporto --app <a> --app <b> --out <file.html>` (pubblicalo come pagina privata, poi cancella il file locale).
 - Annota i comandi di test del progetto e lanciali una volta (base di partenza).
 
 ## Giro 1 e giro 2 (stesso procedimento)

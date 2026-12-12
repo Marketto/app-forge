@@ -1,6 +1,6 @@
 ---
 name: verifica
-description: Controllo di tutte le regole R00–R21 prima del commit. Usala per «funziona ancora?».
+description: Controllo di tutte le regole R00–R22 prima del commit. Usala per «funziona ancora?».
 ---
 # Verifica
 

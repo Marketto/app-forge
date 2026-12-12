@@ -1,6 +1,6 @@
 ---
 name: nuova-app
-description: Nuova app dall'idea al primo deploy, con le regole R00–R21. Usala per «fammi un'app che…».
+description: Nuova app dall'idea al primo deploy, con le regole R00–R22. Usala per «fammi un'app che…».
 ---
 # Nuova app
 

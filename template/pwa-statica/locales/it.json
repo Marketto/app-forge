@@ -97,5 +97,7 @@
   "mascot.ev.oops": "Ops! Niente paura, riprova.|Capita a tutti, ce la fai!",
   "mascot.ev.done": "Fatto! Sei fantastico!|Evviva, tutto finito!",
   "ads.label": "Pubblicità",
-  "ads.settings": "Impostazioni privacy e cookie"
+  "ads.settings": "Impostazioni privacy e cookie",
+  "ui.ok": "OK",
+  "ui.cancel": "Annulla"
 }

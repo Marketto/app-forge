@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Controlla un'app rispetto alle regole comuni R00–R21 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
+// Controlla un'app rispetto alle regole comuni R00–R22 (.claude/skills/regole-app/SKILL.md) e stampa cosa manca.
 //   node tools/controlla-app.mjs [cartella] [--json] [--tutto]   (di base solo ⚠️ e ❔: costa meno token)
 // Controllo veloce sui file, senza browser: ✅ ok · ⚠️ manca · ❔ da verificare a mano · ➖ non serve per quest'app.
 // È il punto di partenza delle skill migliora-app, verifica e revisione: ogni ⚠️ va confermato leggendo il codice.
 import { leggiApp, testiLegali, rileva, controlla as controllaLegale } from "./legale.mjs";
 import fs from "node:fs";
 import { appProfilo } from "./profilo.mjs";
+import { trova as trovaFinestre } from "./finestre.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -136,6 +137,11 @@ export function controlla(dir) {
     if (rifatta.length) add(null, 21, "Schermata ricostruita da capo a ogni azione", `${rifatta.join(", ")}: aggiorna solo le parti toccate (js/lista.js del modello), scorrimento e focus restano`);
     const autofocus = code.filter(f => /showModal\(\)[\s\S]{0,200}(input|textarea)[^\n]{0,80}\.focus\(/.test(text(f)));
     if (autofocus.length) add(null, 21, "Focus automatico su un campo all'apertura dei dialoghi", `${autofocus.join(", ")}: sui touch apre la tastiera da sola (focusDialogo in js/tastiera.js)`);
+  }
+  // R22 Finestre dell'app, mai alert/confirm/prompt del browser (tools/finestre.mjs)
+  if (!native || code.some(f => /\.(m?js|ts|tsx|jsx|html)$/.test(f))) {
+    const fin = trovaFinestre(dir);
+    add(!fin.length, 22, "Finestre dell'app, mai alert/confirm/prompt del browser", fin.length ? `${fin.slice(0, 3).map(x => `${x.file}:${x.riga} ${x.funzione}()`).join(", ")}${fin.length > 3 ? ` e altre ${fin.length - 3}` : ""} → avvisa/conferma/chiedi di js/finestra.js del modello` : "");
   }
   add(null, 12, "Semplice e intuitiva", "da valutare guardando l'app: un'azione principale per schermata, max 5 schede");
 
