@@ -50,3 +50,24 @@ test("rapporto: script valido, voci da correggere spuntate, da valutare no, link
   assert.equal((html.match(/type="checkbox"[^>]*checked/g) || []).length, 1, "solo le voci da correggere sono spuntate");
   assert.match(html, /js\/a\.js:1/);
 });
+
+test("finestre senza titolo: guarda il tag di apertura, gli id in tutto il progetto e le finestre create da JS", () => {
+  const { dialoghiSenzaTitolo } = finestre;
+  const d = repo({
+    // senza titolo anche se un'etichetta è nelle righe vicine
+    "js/hud.js": 'el.innerHTML = `<section class="s" hidden role="dialog" aria-modal="false"></section>\n<button aria-label="Chiudi">x</button>`;',
+    // titolo con id creato in un altro file: va bene
+    "index.html": '<div id="w" role="dialog" aria-labelledby="winT"></div>\n<dialog aria-labelledby="manca"></dialog>',
+    "js/app.js": 'box.innerHTML = `<h2 id="winT">${t("win")}</h2>`;',
+    // JSX con id calcolato e alertdialog: va bene; alertdialog senza niente: no
+    "src/C.tsx": '<div\n  role="alertdialog"\n  aria-modal\n  aria-labelledby={titleId}\n>\n</div>\n<div role="alertdialog" onClick={() => x > 1}></div>',
+    // create da JavaScript
+    "js/mp.js": "const ov = D.createElement('div');\nov.setAttribute('role', 'dialog');\nov.innerHTML = '<p>x</p>';",
+    "js/ok.js": "ov.setAttribute('role', 'dialog');\nov.setAttribute('aria-labelledby', 'mpT');",
+    // l'etichetta di un pulsante vicino non conta
+    "js/velo.js": "v.setAttribute('role', 'dialog');\nv.innerHTML = `<button aria-label=\"Vai\">x</button>`;",
+    "js/d.js": "const dlg = document.createElement('dialog');\ndlg.ariaLabel = t('x');",
+  });
+  assert.deepEqual(dialoghiSenzaTitolo(d).map(x => `${x.file}:${x.riga}`).sort(),
+    ["index.html:2", "js/hud.js:1", "js/mp.js:2", "js/velo.js:1", "src/C.tsx:7"]);
+});

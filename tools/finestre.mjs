@@ -96,6 +96,54 @@ function anteprima(dopo, seguito) {
 }
 
 /** Finestre dell'app (<dialog>, role="dialog") senza titolo collegato per i lettori di schermo: da controllare. */
+const ROLE = /role\s*=\s*\{?\s*["'`](alert)?dialog["'`]/;
+const ETICHETTA = /aria-labelledby|aria-label\b|ariaLabel|ariaLabelledBy|aria-labelledBy/;
+
+/**
+ * Finestre senza titolo in un file. Per un tag (<dialog …> o <x … role="dialog">) guarda il tag di apertura
+ * stesso: aria-label, oppure aria-labelledby con un id che esiste nel file (un valore calcolato, es. {titleId},
+ * vale come presente; `altrove` = testo degli altri file, dove il titolo può essere creato). Per le finestre create da JavaScript (createElement, setAttribute("role", …), role: …)
+ * cerca l'etichetta nelle righe vicine.
+ */
+export function senzaTitoloIn(testo, altrove = "") {
+  const out = [], righe = testo.split("\n");
+  const rigaDi = i => testo.slice(0, i).split("\n").length;
+  const commento = n => /^\s*(\/\/|\*)/.test(righe[n - 1] || "") || (righe[n - 1] || "").length > 2000;
+  // 1. tag
+  const tag = /<([a-zA-Z][\w.-]*)\b/g;
+  for (let m; (m = tag.exec(testo));) {
+    let j = m.index + m[0].length, prof = 0, q = null;
+    for (; j < testo.length && j < m.index + 3000; j++) {
+      const c = testo[j];
+      if (q) { if (c === q) q = null; continue; }
+      if (c === '"' || c === "'" || c === "`") q = c;
+      else if (c === "{") prof++;
+      else if (c === "}") prof--;
+      else if (c === ">" && prof <= 0) break;
+    }
+    const apertura = testo.slice(m.index, j + 1);
+    if (!(m[1].toLowerCase() === "dialog" || ROLE.test(apertura))) continue;
+    const n = rigaDi(m.index);
+    if (commento(n)) continue;
+    const lab = /aria-labelledby\s*=\s*(["'])([^"']*)\1/i.exec(apertura);
+    let ok = /aria-label\s*=|ariaLabel\s*=|aria-labelledby\s*=\s*\{/i.test(apertura);
+    if (lab) ok = lab[2].split(/\s+/).filter(Boolean).every(id => id.includes("${") || new RegExp(`id\\s*[=:]\\s*["'\`]${id.replace(/[.*+?^$()|[\]\\]/g, "\\$&")}["'\`]`).test(testo + "\n" + altrove));
+    if (!ok) out.push({ riga: n, testo: righe[n - 1].trim().slice(0, 140) });
+  }
+  // 2. finestre create da JavaScript
+  righe.forEach((riga, i) => {
+    if (commento(i + 1)) return;
+    const m = /(?:([\w$]+)\s*=\s*[\w$.]*createElement\(\s*["']dialog["']\s*\))|(?:([\w$]+)\.setAttribute\(\s*["']role["']\s*,\s*["'](?:alert)?dialog["'])|(role:\s*["'](?:alert)?dialog["'])/.exec(riga);
+    if (!m) return;
+    const vicino = righe.slice(Math.max(0, i - 3), i + 8).join("\n");
+    // con il nome della variabile, l'etichetta deve essere sua (non di un pulsante lì vicino)
+    const v = (m[1] || m[2] || "").replace(/\$/g, "\\$");
+    const ok = v ? new RegExp(`\\b${v}\\.(setAttribute\\(\\s*["']aria-label(ledby)?["']|ariaLabel(ledBy)?\\s*=)`).test(vicino) : ETICHETTA.test(vicino);
+    if (!ok) out.push({ riga: i + 1, testo: riga.trim().slice(0, 140) });
+  });
+  return out.sort((a, b) => a.riga - b.riga);
+}
+
 export function dialoghiSenzaTitolo(dir) {
   dir = path.resolve(dir);
   const out = [];
@@ -106,16 +154,13 @@ export function dialoghiSenzaTitolo(dir) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isDirectory()) { if (!SKIP.test(e.name) && !e.name.startsWith(".")) giro(r); continue; }
       if (!EXT.test(e.name) || /\.(test|spec|min)\./.test(e.name)) continue;
-      const righe = fs.readFileSync(path.join(dir, r), "utf8").split("\n");
-      righe.forEach((riga, i) => {
-        if (riga.length > 2000 || /^\s*(\/\/|\*)/.test(riga)) return;
-        if (!/<dialog\b|createElement\(\s*["']dialog["']\s*\)|role=["']dialog["']|role:\s*["']dialog["']/.test(riga)) return;
-        const vicino = righe.slice(Math.max(0, i - 3), i + 8).join("\n");
-        if (!/aria-labelledby|aria-label\b|ariaLabel|aria-labelledBy/.test(vicino)) out.push({ file: r, riga: i + 1, testo: riga.trim().slice(0, 140) });
-      });
+      file.push([r, fs.readFileSync(path.join(dir, r), "utf8")]);
     }
   };
+  const file = [];
   giro("");
+  const tutto = file.map(f => f[1]).join("\n");
+  for (const [r, testo] of file) for (const x of senzaTitoloIn(testo, tutto)) out.push({ file: r, ...x });
   return out;
 }
 
