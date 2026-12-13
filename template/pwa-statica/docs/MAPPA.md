@@ -21,7 +21,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/logic/backup.js` | R18: esporta e importa i dati da file (copia di sicurezza, passaggio a un altro dispositivo). Logica pura. | `makeBackup`, `readBackup` |
 | `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
 | `js/mascot-fx.js` | R02: effetti della mascotte (scintille, cuori, coriandoli) in un livello sopra la pagina. Solo transform e opacity; | `burst` |
-| `js/mascot-kit.js` | Kit della mascotte (R01): parti kawaii già curate e provate. | `MOODS`, `GROUPS`, `PARTS`, `isColor`, `tint`, `star4`, `rnd`, `palette`, `buildMascot` |
+| `js/mascot-kit.js` | Kit della mascotte (R01): parti kawaii già curate e provate. | `MOODS`, `GROUPS`, `PARTS`, `isColor`, `tint`, `star4`, `rnd`, `COATS`, `coat`, `palette`, `buildMascot` |
 | `js/mascot-live.js` | R01–R02: mascotte viva e interattiva. Il disegno si crea una volta: umori e gesti cambiano | `REACT`, `mountMascot` |
 | `js/mascot.js` | R01: __MASCOTTE__ (__ANIMALE__). UNICA fonte della mascotte: la usano la pagina (js/mascot-live.js), tools/icons.mjs, | `COLORS`, `SPEC`, `mascotSVG` |
 | `js/music.js` | R16: musica di sottofondo a tema (facoltativa, CONFIG.music). Spenta finché l'utente non la accende; | `wanted`, `playing`, `GAIN`, `note`, `STEP`, `FILE_VOLUME`, `setMusic` |
@@ -68,7 +68,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/items.test.mjs` |  |  |
 | `tests/lista.test.mjs` | R21: aggiornaLista riusa i nodi esistenti (niente lista ricostruita) e mette i nuovi al posto giusto. |  |
 | `tests/loudness.test.mjs` |  |  |
-| `tests/mascot.test.mjs` |  |  |
+| `tests/mascot.test.mjs` | ogni rosetta = un centro + 5 macchie; il ghepardo ha solo macchie piene |  |
 | `tests/sw.test.mjs` | R06: la cache offline elenca solo file che esistono (altrimenti l'installazione del service worker fallisce |  |
 | `tests/tastiera.test.mjs` | R21: tastiera solo quando serve. |  |
 | `tests/tour.test.mjs` | Al primo avvio della versione attuale compaiono tutti i passi veri. |  |

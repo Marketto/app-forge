@@ -22,7 +22,8 @@ description: Disegnare mascotte kawaii, icone in font e icona dell'app (R01–R0
   - otto stati nello stesso disegno: `happy`, `joy`, `wow`, `think`, `sleep`, `oops`, `sad`, `love` (si cambiano con `data-mood`, senza ridisegnare);
   - contorno di tre spessori (`m-ol`, `var(--m-line)`), che in alto contrasto prende il colore del testo;
   - versione **mini** (`mini: true`): solo la testa, per favicon (`icons/favicon.svg`), logo, notifiche e 48 px;
-  - id unici per ogni SVG (`uid`).
+  - id unici per ogni SVG (`uid`);
+  - **felini** (gatti, ghepardi, giaguari, leopardi): `ears: "feline"`, `muzzle: "feline"` (cuscinetti dei baffi e naso a triangolo), `cheeks: "ruff"` (ciuffi sulle guance), `pattern: "cheetah"` (macchie piene, anelli e punta chiara sulla coda) o `"rosettes"` (rosette), sempre ritagliati sulle forme; `depth: true` per l'ombra della testa sul corpo e la luce sul bordo. Orecchie tonde e muso unico fanno sembrare un orsetto.
   Nelle app il kit è una copia: le parti proprie (un accessorio, un dettaglio) vanno in `SPEC` di `js/mascot.js`, come `accessory`. Una parte che serve a più app (pinne, ali, becco) si aggiunge al kit in app-forge, con il suo test, e si porta nelle app con `porta-funzione`.
 - **Fonte unica** `js/mascot.js`: `mascotSVG({ mood, size, uid, mini })`, pura se si passa `uid`. Gruppi animati da `css/mascot.css` e `js/mascot-live.js`: elenco in `GROUPS` e `PARTS` di `js/mascot-kit.js` (tra cui `m-look` sguardo, `m-shine` riflessi, `m-lids` ciglia).
 - **Viva e interattiva** (`js/mascot-live.js`, già nel modello):
