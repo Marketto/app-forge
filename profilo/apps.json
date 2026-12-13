@@ -258,6 +258,24 @@
       "stack": "PWA, JavaScript senza build",
       "colore": "#ffe36e",
       "stato": "in sviluppo"
+    },
+    {
+      "id": "scattotto",
+      "nome": "Scattotto",
+      "repo": "Marketto/scattotto",
+      "url": "https://marketto.github.io/scattotto/",
+      "descrizione": "Pianifica la giornata: calendari, attività, pause e imprevisti.",
+      "categoria": "Casa",
+      "mascotte": {
+        "nome": "Scatto",
+        "animale": "ghepardo"
+      },
+      "piattaforme": [
+        "Web"
+      ],
+      "stack": "PWA, JavaScript senza build",
+      "colore": "#ffd98a",
+      "stato": "in sviluppo"
     }
   ]
 }
