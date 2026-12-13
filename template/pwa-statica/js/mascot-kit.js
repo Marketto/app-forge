@@ -16,6 +16,13 @@ const EARS_BOX = { round: [15.5, 15.5, 104.5, 83], pointy: [19, 7.7, 101, 83], l
 const CHEEKS_BOX = { ruff: [16, 17, 104, 83] };
 const CROWN_BOX = { mane: [8.5, 7.4, 110, 96.6], spikes: [6.6, 3.4, 113.1, 83], tuft: [20, 11.1, 100, 83] };
 
+// Ingombri della testa nella forma «volume» (viewBox 120, solo geometria), misurati in Chromium con getBBox delle sagome.
+// La mini aggiunge il contorno (0,8 × 3,6) e un poco di aria.
+const VOL_BOX = { head: [19, 17, 101, 82], round: [9.4, 16.1, 110.6, 82], pointy: [19, 5.3, 101, 82], feline: [18.5, 11.9, 101.5, 82],
+  long: [19, 6, 101, 82], mane: [5.9, 4.7, 114.1, 82], spikes: [6.6, 3.4, 113.1, 83], tuft: [19, 5.9, 101, 82], ruff: [13, 17, 107, 82] };
+const VBOX = s => { const b = [VOL_BOX.head, VOL_BOX[s.ears], VOL_BOX[s.crown], s.cheeks === "ruff" && VOL_BOX.ruff].filter(Boolean);
+  return [0, 1, 2, 3].map(i => (i < 2 ? Math.min : Math.max)(...b.map(x => x[i])) + (i < 2 ? -3.5 : 3.5)); };
+
 /** Colore valido per il kit: #rgb o #rrggbb. */
 export const isColor = c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c || "");
 
@@ -73,8 +80,65 @@ export function coat(pattern, zone, c) {
 
 const DEFAULTS = {
   style: "soft", ears: "round", tail: "puff", crown: "none", muzzle: false, whiskers: false, pattern: "none",
-  cheeks: "none", depth: false, seed: 7, accessory: null,
+  cheeks: "none", depth: false, seed: 7, accessory: null, forma: "classica",
 };
+
+/** Miscela di due colori #rrggbb (t = quanto del secondo). */
+export function mix(a, b, t) {
+  const n = h => parseInt((/^#[0-9a-f]{3}$/i.test(h) ? "#" + [...h.slice(1)].map(x => x + x).join("") : h).slice(1), 16);
+  const x = n(a), y = n(b);
+  return `#${[16, 8, 0].map(s => Math.round(((x >> s) & 255) * (1 - t) + ((y >> s) & 255) * t).toString(16).padStart(2, "0")).join("")}`;
+}
+
+// ---------- Forma «volume» (forma: "volume"): forme che si sovrappongono e luce cel moderna ----------
+// Regole (skill mascotte-e-icone, «Volume e armonia»): una sagoma sola, parti che nascono una dall'altra (mai tangenti),
+// curve a C e a S; luce da in alto a sinistra in 3 tinte nette (luce calda, ombra fredda, ombra di contatto)
+// più il filo di luce sul bordo in ombra e un riflesso netto. Contorno come la forma classica.
+export const VOL = {
+  head: "M60 17C84 17 101 32 101 53C101 71 83 82 60 82C37 82 19 71 19 53C19 32 36 17 60 17Z", // «mochi»: più largo in basso
+  body: "M45 71C37 79 32 89 32 99C32 108 39 113 49 113H71C81 113 88 108 88 99C88 89 83 79 75 71Z", // pera seduta
+  belly: "M60 81C70 81 76 89 76 98C76 107 69 112 60 112C51 112 44 107 44 98C44 89 50 81 60 81Z",
+  haunch: x => `M${x - 12} 104C${x - 12} 96 ${x - 6} 92 ${x} 92C${x + 7} 92 ${x + 12} 97 ${x + 12} 104C${x + 12} 110 ${x + 6} 113 ${x} 113C${x - 7} 113 ${x - 12} 110 ${x - 12} 104Z`,
+  foot: x => `M${x - 8} 111C${x - 8} 107 ${x - 4} 106 ${x} 106C${x + 4} 106 ${x + 8} 107 ${x + 8} 111C${x + 8} 114 ${x + 4} 115.5 ${x} 115.5C${x - 4} 115.5 ${x - 8} 114 ${x - 8} 111Z`,
+  paw: (x, d) => `M${x - 6 * d} 88C${x - 2 * d} 85 ${x + 5 * d} 86 ${x + 6 * d} 91C${x + 6.5 * d} 95 ${x + 2 * d} 98 ${x - 2 * d} 97.5C${x - 6 * d} 97 ${x - 8 * d} 92 ${x - 6 * d} 88Z`,
+  // orecchie: la base entra nella testa, il profilo continua la curva della testa (lato sinistro; il destro è lo specchio)
+  ears: {
+    round: ["M36 30C33 19 24 14 17 17C11 19 8 26 10 32C12 39 19 42 27 40Z", "M31 32C29 25 24 21 19 22C15 23 13 27 14 31C15 35 20 37 25 36Z"],
+    pointy: ["M25 47C19 33 18 18 22 9C24 5 28 4 31 7C38 14 45 22 50 28Z", "M28 39C25 29 25 19 27 13C29 11 31 11 33 14C37 19 40 24 43 29Z"],
+    feline: ["M21 46C17 34 18 22 22 15C24 11 28 11 31 14L48 27Z", "M25 39C23 31 24 23 26 19C27 17 29 17 30 19L41 28Z"],
+    long: ["M37 31C30 17 31 6 36.5 6C42 6 45 16 44 30Z", "M38 27C34 17 35 10.5 37 10.6C39.5 10.7 41 17 40.6 27Z"],
+  },
+  tails: {
+    puff: "M82 99C80 92 85 88 91 88C97 88 100 93 99 99C98 105 92 108 87 106C84 105 82 102 82 99Z",
+    long: "M82 103C94 108 102 104 105 96C107 90 109 85 113 83C115 87 114 93 111 99C105 109 93 113 80 110Z",
+  },
+  tailMarks: [[90, 106.5], [97, 105], [103, 99.5], [107.5, 92.5]], tailTip: [112, 86],
+  ruff: "M23 56C17 57 13 61 13 66C16 64.5 18.5 65 20 67C17 69.5 17 73.5 20 76C21.5 73.5 24 73 26 74C26 77 28.5 80 32 80.5L35 72Z",
+  tuft: "M50 21C47 13 52 8 57 10C58 5 66 4 68 10C72 7 78 10 76 17C73 15 70 15 68 18C65 15 60 15 57 19C55 17 52 18 50 21Z",
+};
+const mirrorX = d => d.replace(/(-?\d+\.?\d*)\s+(-?\d+\.?\d*)/g, (m, x, y) => `${f(120 - +x)} ${y}`);
+/** Ciocche a C attorno alla testa, tutte piegate nello stesso verso (ritmo): base dentro la testa, punta tonda fuori. */
+export function locks(from, to, n, len, w = 7.5) {
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a = (from + (to - from) * i / Math.max(1, n - 1)) * Math.PI / 180, L = len + (i % 2 ? -2 : 1.5);
+    const bx = 60 + Math.cos(a) * 37, by = 51 + Math.sin(a) * 30, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, o = L * 0.3;
+    const P = (r, q) => `${f(bx + ux * r + px * q)} ${f(by + uy * r + py * q)}`;
+    d += `M${P(0, -w)}C${P(L * 0.7, -w + o * 0.4)} ${P(L * 1.15, o - 3)} ${P(L, o + 1)}C${P(L * 0.85, o + 4)} ${P(L * 0.45, w + 1)} ${P(0, w)}Z`;
+  }
+  return d;
+}
+/** Lente affusolata lungo P0→C→P2: linea interna dove una forma copre l'altra (spessa al centro, a zero ai capi). */
+const taper = (x0, y0, cx, cy, x2, y2, t) => {
+  const dx = x2 - x0, dy = y2 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l * t, ny = dx / l * t;
+  return `M${f(x0)} ${f(y0)}Q${f(cx + nx)} ${f(cy + ny)} ${f(x2)} ${f(y2)}Q${f(cx - nx)} ${f(cy - ny)} ${f(x0)} ${f(y0)}Z`;
+};
+/** Tinte cel moderne di un colore: luce calda, ombra fredda (tinta spostata, mai nera), contatto, filo di luce, riflesso. */
+export function celTones(base) {
+  const cool = "#5b4b9a", warm = "#fff1c9";
+  return { lit: mix(base, warm, 0.08), shade: mix(tint(base, -0.17), cool, 0.12), occ: mix(tint(base, -0.36), cool, 0.2),
+    rim: mix(base, warm, 0.12), hi: mix(tint(base, 0.5), warm, 0.3) };
+}
 
 /** Colori completi a partire da quelli dell'app (solo `body` è obbligatorio). */
 export function palette(c) {
@@ -227,7 +291,100 @@ ${nose}
   const state = `<style>.m-st{display:none}${MOODS.map(m => `[data-mood="${m}"] .m-st-${m}`).join(",")}{display:inline}[data-mood="joy"] .m-eyes-open,[data-mood="love"] .m-eyes-open,[data-mood="sleep"] .m-eyes-open{display:none}${["joy", "wow", "think", "sleep", "oops", "sad"].map(m => `[data-mood="${m}"] .m-mouth`).join(",")}{display:none}</style>`;
   const svgOpen = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}" class="m-svg m-${s.style}" data-mood="${MOODS.includes(mood) ? mood : "happy"}"${label ? ` role="img" aria-label="${label.replace(/[<>&"]/g, "")}"` : ` aria-hidden="true"`} focusable="false">`;
 
-  // Mini: solo la testa, ingrandita quanto entra nel riquadro con 4 di margine (ingombri misurati in Chromium).
+  if (s.forma === "volume") return volume();
+
+  /** Forma «volume»: sagome unite, contorno sotto i riempimenti (stesso spessore visibile della classica), luce cel moderna. */
+  function volume() {
+    const T = celTones(c.body), TB = celTones(c.belly), TP = celTones(c.pad), TC = celTones(c.crown);
+    const vbase = defs.replace(new RegExp(`<clipPath id="${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-c[hb]">[^]*?</clipPath>`, "g"), ""); // ritagli della classica: qui hanno altre forme
+    let vdefs = "", n = 0;
+    const soft = !cel; // "soft": stesso disegno, bordo luce/ombra appena sfumato
+    if (soft) vdefs += `<filter id="${id}-vs" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".7"/></filter>`;
+    const B = soft ? ` filter="url(#${id}-vs)"` : "";
+    // contorno: tratto sotto la forma, largo il doppio → fuori resta lo spessore della forma classica
+    const sil = (ds, w = W.out) => `<g class="m-ol" stroke-width="${f(w * 1.6)}" fill="${c.line}" style="stroke:var(--m-line,${c.line});fill:var(--m-line,${c.line})" stroke-linejoin="round">${ds.map(d => `<path d="${d}"/>`).join("")}</g>`;
+    /** Volume di una forma: filo di luce (bordo in ombra) → ombra fredda → luce, a bande nette; poi contatti e riflesso. */
+    const solid = (d, k, t = T, { occl = "", hi = "", cid } = {}) => {
+      cid = cid || `${id}-v${++n}`;
+      const ps = [].concat(d), P = (extra = "") => ps.map(x => `<path d="${x}"${extra}/>`).join(""); // più sagome = una forma (unione)
+      vdefs += `<clipPath id="${cid}">${P()}</clipPath>`;
+      return `<g clip-path="url(#${cid})"><g fill="${t.rim}">${P()}</g>`
+        + `<g transform="translate(${f(-1 * k)} ${f(-1.25 * k)})" fill="${t.shade}"${B}>${P()}</g>`
+        + `<g transform="translate(${f(-4.2 * k)} ${f(-5.2 * k)})" fill="${t.lit}"${B}>${P()}</g>${occl}${hi}</g>`;
+    };
+    const cast = (d, dx, dy, col = T.shade) => `<path d="${d}" transform="translate(${dx} ${dy})" fill="${col}"/>`; // ombra portata, netta
+    const occ = (d, dx, dy, col = T.occ) => `<path d="${d}" transform="translate(${dx} ${dy})" fill="${col}"/>`;
+    // ombra di contatto alla base di ciò che sta dietro: la forma davanti, ingrandita oltre il suo contorno (sennò il contorno la copre)
+    const behind = (d, cx, cy, col = T.occ, k = 1.09) => `<path d="${d}" transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})" fill="${col}"/>`;
+
+    // Orecchie (ognuna nel suo gruppo: si muovono da sole)
+    const E = VOL.ears[s.ears];
+    const earV = side => {
+      if (!E) return "";
+      const [o, i] = side < 0 ? E : E.map(mirrorX), cls = side < 0 ? "m-ear l" : "m-ear r";
+      return `<g class="${cls}" style="transform-origin:${side < 0 ? "34px 30px" : "86px 30px"}">${sil([o])}${solid(o, 0.5, T, { occl: behind(VOL.head, 60, 52) })}`
+        + `${solid(i, 0.3, TP, { occl: behind(VOL.head, 60, 52, TP.occ) })}</g>`;
+    };
+    // Corona dietro la testa: aculei (come la classica) o criniera a ciocche a C; il ciuffo (VOL.tuft) sta davanti
+    const crownV = () => {
+      if (s.crown === "spikes") return crown();
+      if (s.crown === "mane") { const d = locks(-210, 30, 20, 15, 10); return `<g class="m-crown" style="transform-origin:60px 52px">${sil([d], W.part)}${solid(d, 0.4, TC, { occl: behind(VOL.head, 60, 52, TC.occ, 1.08) })}</g>`; }
+      return "";
+    };
+    const ruffV = s.cheeks === "ruff" ? `${sil([VOL.ruff, mirrorX(VOL.ruff)])}${solid(VOL.ruff, 0.4, T, { occl: behind(VOL.head, 60, 52) })}${solid(mirrorX(VOL.ruff), 0.4, T, { occl: behind(VOL.head, 60, 52) })}` : "";
+    const tuftV = s.crown === "tuft" ? `<g class="m-tuft" style="transform-origin:60px 20px">${sil([VOL.tuft], W.part)}${solid(VOL.tuft, 0.35, T)}</g>` : "";
+
+    // Testa: luce cel, riflesso netto in alto a sinistra, manto, muso
+    const headClip = `${id}-ch`;
+    const coatH = COATS[s.pattern] ? coat(s.pattern, "head", c) : "";
+    const spots = s.pattern === "spots" ? Array.from({ length: 5 }, () => `<circle cx="${f(30 + r() * 60)}" cy="${f(24 + r() * 14)}" r="${f(2 + r() * 2.5)}" fill="${T.shade}"/>`).join("") : "";
+    const muz = s.muzzle === "feline"
+      ? `<g fill="${TB.lit}"><ellipse cx="54.2" cy="65.5" rx="7" ry="5.6"/><ellipse cx="65.8" cy="65.5" rx="7" ry="5.6"/><ellipse cx="60" cy="70.5" rx="4.6" ry="3"/></g><path d="M47.5 68C49 71.5 53 73.5 56.5 72.5C58 74.5 62 74.5 63.5 72.5C67 73.5 71 71.5 72.5 68C71 70 67.5 71 64.5 70C62 72 58 72 55.5 70C52.5 71 49 70 47.5 68Z" fill="${TB.shade}"/>${mini ? "" : `<g fill="${c.line}" opacity=".45">${[[51,64.5],[53.5,67],[50.5,68],[69,64.5],[66.5,67],[69.5,68]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75"/>`).join("")}</g>`}`
+      : s.muzzle ? `<path d="M45 65C45 58 52 56 60 56C68 56 75 58 75 65C75 71 68 74 60 74C52 74 45 71 45 65Z" fill="${TB.lit}"/><path d="M47 69C50 72 55 74 60 74C65 74 70 72 73 69C70 71 65 72 60 72C55 72 50 71 47 69Z" fill="${TB.shade}"/>` : "";
+    const headV = `${sil([VOL.head])}${solid(VOL.head, 1.15, T, { cid: headClip, hi: `<path d="M30 36C36 26 47 21 58 21C47 24 39 30 34 39Z" fill="${T.hi}"/>${coatH}${spots}` })}${muz}`;
+
+    // Corpo: pera + cosce come una massa; ombra portata del mento, pancia, linee interne affusolate
+    const hx = [40, 80], H = hx.map(VOL.haunch);
+    const tailD = VOL.tails[s.tail];
+    const tailCoatV = () => {
+      if (!COATS[s.pattern] || s.tail !== "long") return "";
+      const [tx, ty] = VOL.tailTip;
+      return s.pattern === "cheetah"
+        ? `<g stroke="${c.marks}" stroke-width="2.6">${VOL.tailMarks.slice(0, 3).map(([x, y], i) => `<path d="M${x - 1.5 + i} ${y - 4}l${3 - i} ${8 - i}"/>`).join("")}</g><circle cx="${tx}" cy="${ty}" r="3.4" fill="${c.belly}"/>`
+        : VOL.tailMarks.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${c.marks}"/>`).join("");
+    };
+    const tailV = tailD ? `${sil([tailD])}${solid(tailD, 0.6, T, { cid: `${id}-tl`, occl: `${tailCoatV()}${behind(VOL.body, 60, 96)}` })}` : "";
+    const chin = cast(VOL.head, 0, 3.4);
+    const bodyV = `${sil([VOL.body, ...H])}${solid([VOL.body, ...H], 0.6, T, { cid: `${id}-cb`, occl: (COATS[s.pattern] ? coat(s.pattern, "body", c) : "") + chin,
+      hi: `<path d="M38 88C39 82 42 77 46 74C44 79 42 84 42 90Z" fill="${T.hi}"/>` })}`
+      + solid(VOL.belly, 0.6, TB, { occl: cast(VOL.head, 0, 3.4, TB.shade) + occ(VOL.paw(49, 1), 0.5, 1.4, TB.occ) + occ(VOL.paw(71, -1), 0.5, 1.4, TB.occ) })
+      + `<g style="fill:var(--m-line,${c.line})"><path d="${taper(31, 100, 33, 92, 42, 91, 0.9)}"/><path d="${taper(89, 100, 87, 92, 78, 91, 1.1)}"/></g>`;
+    const footV = x => `${sil([VOL.foot(x)], W.part)}${solid(VOL.foot(x), 0.35, T)}<ellipse cx="${x}" cy="112.2" rx="3.4" ry="2" style="fill:var(--m-pad,${c.pad})"/>${[-3.8, 0, 3.8].map(o => `<circle cx="${f(x + o)}" cy="${f(108.6 + Math.abs(o) / 5)}" r="1.15" style="fill:var(--m-pad,${c.pad})"/>`).join("")}`;
+    const pawV = (x, d) => `${sil([VOL.paw(x, d)], W.part)}${solid(VOL.paw(x, d), 0.3, T)}<path d="M${x - 3 * d} 90.5v2M${x + 0.5 * d} 90.2v2" stroke="${c.line}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>`;
+    // ombra a terra: netta, spostata dal lato opposto alla luce, più scura dove tocca
+    const ground = `<ellipse class="m-ground" cx="63" cy="114.6" rx="32" ry="4.4" fill="${c.line}" opacity=".18"/>`
+      + `<ellipse cx="48" cy="115.4" rx="9" ry="1.6" fill="${c.line}" opacity=".28"/><ellipse cx="72" cy="115.4" rx="9" ry="1.6" fill="${c.line}" opacity=".28"/>`;
+    // inclinazione leggera della testa su un gruppo interno (le animazioni CSS di .m-head restano libere)
+    const headGroup = inner => `<g class="m-head" style="transform-origin:60px 80px"><g transform="rotate(-4 60 80)">${inner}</g></g>`;
+    const headAll = `${crownV()}${earV(-1)}${earV(1)}${ruffV}${headV}${tuftV}${face()}`;
+    if (mini) {
+      const [x0, y0, x1, y1] = VBOX(s), k = Math.min(112 / (x1 - x0), 112 / (y1 - y0), 1.32), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      return `${svgOpen}${state}${vbase}<defs>${vdefs}</defs><g transform="translate(60 60) scale(${k.toFixed(3)}) translate(${(-mx).toFixed(2)} ${(-my).toFixed(2)})">${headAll}</g></svg>`;
+    }
+    const out = `${ground}
+<g class="m-body">
+${tailD ? `<g class="m-tail" style="transform-origin:82px 102px">${tailV}</g>` : ""}
+${bodyV}
+<g class="m-feet">${footV(48)}${footV(72)}</g>
+${acc ? `<g class="m-acc">${acc}</g>` : ""}
+<g class="m-paws">${pawV(49, 1)}${pawV(71, -1)}</g>
+${headGroup(headAll)}
+${fx}
+</g></svg>`;
+    return `${svgOpen}${state}${vbase}<defs>${vdefs}</defs>\n${out}`;
+  }
+
+  // Mini classica: solo la testa, ingrandita quanto entra nel riquadro con 4 di margine (ingombri misurati in Chromium).
   const box = [EARS_BOX[s.ears] || EARS_BOX.round, CROWN_BOX[s.crown] || EARS_BOX.round, CHEEKS_BOX[s.cheeks] || EARS_BOX.round];
   const [x0, y0, x1, y1] = [0, 1, 2, 3].map(i => (i < 2 ? Math.min : Math.max)(...box.map(b => b[i])) + (i < 2 ? -1.5 : 1.5));
   const k = Math.min(112 / (x1 - x0), 112 / (y1 - y0), 1.32), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;

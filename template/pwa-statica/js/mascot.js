@@ -16,8 +16,9 @@ export const COLORS = {
 export const SPEC = {
   name: "__MASCOTTE__",
   character: "curiosa, gentile, incoraggiante", // tre parole: guidano frasi e animazioni
-  style: "soft",          // "soft" (sfumature) o "cel" (bande nette): uno solo, su tutte le parti
-  ears: "round",          // "round" | "pointy" | "long" | "none"
+  forma: "volume",        // "volume": parti che si sovrappongono in una sagoma sola e luce cel moderna; "classica": il disegno di prima
+  style: "cel",           // "cel" (tinte nette) o "soft" (stesso disegno, confine luce/ombra appena sfumato)
+  ears: "round",          // "round" | "pointy" | "feline" | "long" | "none"
   tail: "puff",           // "puff" | "long" | "none"
   crown: "none",          // "none" | "spikes" (aculei) | "mane" (criniera) | "tuft" (ciuffo)
   muzzle: false, whiskers: false, pattern: "none", // "spots"

@@ -1,0 +1,54 @@
+{
+  "id": "app-forge-2026-12-13-mascotte-volume",
+  "titolo": "Mascotte: profondità e armonia (prova con 5 animali)",
+  "app": "app-forge",
+  "contesto": "Obiettivo: mascotte meno piatte e meno «a pezzi attaccati». Prova con volpe, koala, drago, axolotl e yeti: stesso viso del kit, cambia come sono fatte e illuminate le forme.\nAnalisi del kit attuale: testa, corpo, zampe, coda sono ellissi separate, ognuna con il contorno pieno e uguale (sembrano accostate); la luce è una sola sfumatura radiale (nessuna ombra di forma, nessuna ombra di contatto).\nTecniche usate (dalla teoria del disegno):\n• Luce in 5 valori: luce, mezzatinta, ombra di forma con la banda scura del terminatore, luce riflessa sul bordo in ombra, ombra di contatto dove le forme si toccano (Proko, Muddy Colors, Vilppu).\n• Ombre di contatto: sotto il mento sul corpo, sotto le zampe sulla pancia, alla base di orecchie e corna, sotto i piedi a terra; ombra a terra spostata dal lato opposto alla luce.\n• Peso della linea: un contorno unico attorno a tutta la sagoma, più spesso in basso a destra (lato in ombra); dentro, linee sottili e affusolate solo dove una forma copre l'altra (bordi «persi e ritrovati»).\n• Forme che si sovrappongono, mai che si toccano appena (niente tangenti): testa a «mochi» che copre il collo, corpo a pera con le cosce nella stessa massa, coda a S che nasce dal corpo, orecchie e corna con la base dentro la testa e il profilo che continua la curva della testa.\n• Ritmo: curve a C e a S invece di triangoli e cerchi, ciocche piegate tutte nello stesso verso, testa inclinata di 4° (tilt alternati), collare di pelo che lega testa e corpo.\n• Controlli: silhouette leggibile a 48 px, su chiaro e scuro.",
+  "proposte": [
+    {
+      "id": "P1",
+      "titolo": "Nuovo modo di disegnare le mascotte nel kit e nella skill",
+      "descrizione": "Il kit costruisce forme unite e le illumina con i 5 valori; la skill mascotte-e-icone e verifica-mascotte spiegano le tecniche e le controllano. Due varianti: tutto, oppure solo le forme (luce come oggi).",
+      "regole": [
+        "R01",
+        "R02",
+        "R04"
+      ],
+      "lavoro": "grande",
+      "pro": [
+        "Volume vero: la testa è una sfera, la pancia rientra, la coda gira",
+        "Le parti nascono una dall'altra: sagoma unica e morbida",
+        "Resta leggibile a 48 px e su sfondo scuro"
+      ],
+      "contro": [
+        "Il kit cresce (filtri, ritagli): SVG più pesanti di circa 2–3 volte",
+        "Le app che usano il kit si aggiornano con porta-funzione, una per una, su conferma",
+        "Con la luce completa l'aspetto è più «lucido», meno piatto anni '90"
+      ],
+      "dispositivo": "phone",
+      "prima": {
+        "img": "prima.jpg",
+        "alt": "Le 5 mascotte disegnate con il kit attuale"
+      },
+      "varianti": [
+        {
+          "id": "A",
+          "titolo": "Forme + luce (completa)",
+          "dopo": {
+            "html": "<img src=\"completa.jpg\" alt=\"Le 5 mascotte con forme unite e luce in 5 valori\" style=\"width:100%;display:block\"><img src=\"dettaglio.jpg\" alt=\"Volpe ingrandita: prima e dopo\" style=\"width:100%;display:block;margin-top:8px\">"
+          }
+        },
+        {
+          "id": "B",
+          "titolo": "Solo forme (luce come oggi)",
+          "dopo": {
+            "img": "forme.jpg",
+            "alt": "Le 5 mascotte con forme unite e la sfumatura di oggi"
+          }
+        }
+      ],
+      "esito": "si",
+      "variante": "A",
+      "nota": "Preferirei lourline come in originale, cerca di seguire regole Cell shading moderne su forme tridimensionali"
+    }
+  ]
+}

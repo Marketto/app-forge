@@ -20,6 +20,8 @@ export const CRITERI = [
   ["kawaii", "Kawaii giapponese anni '90/2000: testa grande e corpo piccolo, occhioni lucidi con due riflessi, guance rosa, pastello."],
   ["contorno", "Contorno morbido scuro, tinta scura del corpo, mai nero puro; uno stile solo (sfumato o a bande) su tutte le parti."],
   ["leggibile", "Si riconosce a 48 px e come silhouette (orecchie, coda, ciuffo)."],
+  ["armonia", "Una sagoma sola: le parti si sovrappongono e nascono una dall'altra (base delle orecchie dentro la testa, coda dal corpo, cosce nel corpo), mai pezzi accostati o tangenti; curve a C e a S, niente angoli vivi."],
+  ["volume", "Forme tridimensionali con una luce sola (in alto a sinistra): luce calda, ombra fredda a bordo netto, ombra di contatto (sotto il mento, alla base di orecchie e zampe, a terra), filo di luce sul bordo in ombra, riflesso netto; mai ombre nere."],
   ["viso-libero", "Nessun oggetto sopra occhi, naso o bocca: davanti alla pancia solo sotto il viso, altrimenti di lato in una mano."],
   ["calza", "Ciò che indossa (cappello, casco) è poco più largo della parte che copre, la avvolge e non la attraversa."],
   ["accessorio", "L'accessorio, se c'è, dice cosa fa l'app; semplice, con 2–3 dettagli di colore."],

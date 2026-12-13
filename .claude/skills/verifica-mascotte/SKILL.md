@@ -18,6 +18,7 @@ Se la fonte non si trova dal nome, passala con `--sorgenti` (es. `app/app.js`, `
 ## 2. A vista, criterio per criterio
 - Criteri (fonte unica): `node ${CLAUDE_PLUGIN_ROOT}/tools/mascotte.mjs criteri`.
 - Foglio: `node ${CLAUDE_PLUGIN_ROOT}/tools/mascotte.mjs foglio --app . --out docs/proposte/<data>-mascotte/prima.png` (ogni icona nel quadrato, nel cerchio come la ritaglia il telefono, a 48 e 32 px, su chiaro e scuro); con il kit anche `npm run mascotte` (espressioni a 240, 96, 48 px).
+- Armonia e volume: guarda la mascotte grande; parti accostate, tangenti, ombre nere o luci da più lati sono ⚠️. Eccezione: con il kit in `forma: "classica"` (scelta già fatta) non sono difetti ma una proposta facoltativa, `forma: "volume"`, da mostrare nella pagina di proposte (R00).
 - Per ogni criterio: ✅, ⚠️ o ❔ con la prova (file e riga, o zona del foglio). Non indovinare: ciò che non si vede è ❔.
 
 ## 3. Rapporto e conferma

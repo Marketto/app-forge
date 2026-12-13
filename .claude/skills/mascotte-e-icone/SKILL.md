@@ -12,10 +12,14 @@ description: Disegnare mascotte kawaii, icone in font e icona dell'app (R01–R0
 - **Stile kawaii giapponese anni '90/2000**: testa grande e corpo piccolo, occhioni lucidi con due riflessi, guance rosa, contorno morbido scuro (non nero puro), pastello, un accessorio riconoscibile. Leggibile a 48 px.
 - **Prima la scheda** (in `js/mascot.js`: forma e carattere in `SPEC`, colori in `COLORS`; da mostrare nella pagina di proposte):
   - nome e **carattere in tre parole** (guidano frasi, gesti e ritmo delle animazioni);
-  - **stile**: `soft` (sfumature morbide) o `cel` (bande di colore nette, come nei cartoni), uno solo su tutte le parti;
+  - **stile**: `cel` (tinte nette, consigliato) o `soft` (confine luce/ombra sfumato), uno solo su tutte le parti; **forma** `volume` (vedi sotto);
   - **sagoma**: orecchie, coda, corona (aculei, criniera, ciuffo), muso, baffi, macchie; deve riconoscersi anche come silhouette;
   - **accessorio** che racconta l'app, tenuto tra le zampe;
   - **colori**: corpo, guance, iride; il contorno è una tinta scura del corpo, mai nero.
+- **Volume e armonia** (`forma: "volume"`, predefinita nel modello; `"classica"` = disegno di prima, per le mascotte già fatte). Criteri `armonia` e `volume` (`tools/mascotte.mjs criteri`); nel kit:
+  - **una sagoma sola**: testa a «mochi» che copre il collo, corpo a pera con le cosce, coda a S dal corpo, base di orecchie e ciocche dentro la testa (`VOL`, `locks`); contorno della classica, sotto i riempimenti (`sil`); dentro solo linee affusolate dove una forma copre l'altra (`taper`).
+  - **luce cel moderna** da in alto a sinistra (`celTones`, `solid`): luce calda, ombra fredda a bordo netto che segue la forma, ombra di contatto nelle pieghe (sotto il mento, zampe, base delle orecchie, a terra), filo di luce sul bordo in ombra, riflesso netto. `style: "soft"` = stesso disegno, confine appena sfumato.
+  - Fonti: [Proko, luce e ombra](https://www.proko.com/course-lesson/elements-of-light-and-shadow), [Gooch 1998](https://www.cs.princeton.edu/courses/archive/fall00/cs597b/papers/gooch98.pdf) e [Mitchell, Valve 2007](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf) (ombra fredda, filo di luce), Preston Blair (niente angoli nei viventi), tangenti e peso della linea.
 - **Si disegna con il kit** `js/mascot-kit.js` (`buildMascot`), non da zero. Il kit dà già:
   - proporzioni chibi (testa ~55%, occhi grandi e bassi, corpo seduto con zampe a cuscinetti, ombra a terra);
   - occhi a strati: iride sfumata o a bande, pupilla, riflesso colorato, due riflessi bianchi, stellina, palpebra e ciglia;
@@ -23,8 +27,8 @@ description: Disegnare mascotte kawaii, icone in font e icona dell'app (R01–R0
   - contorno di tre spessori (`m-ol`, `var(--m-line)`), che in alto contrasto prende il colore del testo;
   - versione **mini** (`mini: true`): solo la testa, per favicon (`icons/favicon.svg`), logo, notifiche e 48 px;
   - id unici per ogni SVG (`uid`);
-  - **felini** (gatti, ghepardi, giaguari, leopardi): `ears: "feline"`, `muzzle: "feline"` (cuscinetti dei baffi e naso a triangolo), `cheeks: "ruff"` (ciuffi sulle guance), `pattern: "cheetah"` (macchie piene, anelli e punta chiara sulla coda) o `"rosettes"` (rosette), sempre ritagliati sulle forme; `depth: true` per l'ombra della testa sul corpo e la luce sul bordo. Orecchie tonde e muso unico fanno sembrare un orsetto.
-  Nelle app il kit è una copia: le parti proprie (un accessorio, un dettaglio) vanno in `SPEC` di `js/mascot.js`, come `accessory`. Una parte che serve a più app (pinne, ali, becco) si aggiunge al kit in app-forge, con il suo test, e si porta nelle app con `porta-funzione`.
+  - **felini** (gatti, ghepardi, giaguari, leopardi): `ears: "feline"`, `muzzle: "feline"` (cuscinetti dei baffi e naso a triangolo), `cheeks: "ruff"` (ciuffi sulle guance), `pattern: "cheetah"` (macchie piene, anelli e punta chiara sulla coda) o `"rosettes"` (rosette), sempre ritagliati sulle forme; `depth: true` (solo nella classica: nella volume ci sono sempre) per l'ombra della testa sul corpo e la luce sul bordo. Orecchie tonde e muso unico fanno sembrare un orsetto.
+  Nelle app il kit è una copia: le parti proprie (un accessorio, un dettaglio) vanno in `SPEC` di `js/mascot.js`, come `accessory`. Una parte che serve a più app (pinne, ali, corna, becco) si aggiunge al kit in app-forge: forma in `VOL` (base dentro la forma da cui nasce; lato destro con `mirrorX`), disegno in `volume()` con `sil` + `solid` + ombra di contatto alla base, ingombro in `VOL_BOX` misurato con getBBox (sennò la mini la taglia), un test; poi si porta nelle app con `porta-funzione`.
 - **Fonte unica** `js/mascot.js`: `mascotSVG({ mood, size, uid, mini })`, pura se si passa `uid`. Gruppi animati da `css/mascot.css` e `js/mascot-live.js`: elenco in `GROUPS` e `PARTS` di `js/mascot-kit.js` (tra cui `m-look` sguardo, `m-shine` riflessi, `m-lids` ciglia).
 - **Viva e interattiva** (`js/mascot-live.js`, già nel modello):
   - respiro, ciglia, orecchie, coda e corona sfalsate, con easing morbidi;

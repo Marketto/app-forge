@@ -31,7 +31,7 @@ export function checkMascot(full, mini, colors = {}) {
   else {
     const m = cls(mini);
     for (const g of ["m-paws", "m-feet", "m-twinkles"]) if (m.has(g)) bad.push(`la versione mini non deve avere .${g} (si legge male a 48 px)`);
-    const w = [...mini.matchAll(/class="m-ol"[^>]*stroke-width="([\d.]+)"/g)].map(x => +x[1]);
+    const w = [...mini.matchAll(/<[^>]*\bclass="m-ol"[^>]*>/g)].map(t => /stroke-width="([\d.]+)"/.exec(t[0])).filter(Boolean).map(x => +x[1]); // ordine degli attributi libero
     if (!w.length || Math.min(...w) < 1.5) bad.push("versione mini: contorni troppo sottili per 48 px (min 1,5)");
   }
   return bad;
