@@ -47,7 +47,7 @@ test("il controllo trova ogni difetto", () => {
     ["gruppo mancante", full.replace(/class="m-look"/g, 'class="x"'), mini, /m-look/],
     ["stato spento", full.replace(/\[data-mood="joy"\] \.m-st-joy/g, ""), mini, /«joy» non si accende/],
     ["stato mancante", full.replace(/m-st-sad/g, "x"), mini, /«sad»/],
-    ["due stili", full.replace("m-soft", "m-soft m-cel"), mini, /un solo stile/],
+    ["due stili", full.replace(/m-(soft|cel)"/, "m-soft m-cel\""), mini, /un solo stile/],
     ["id doppio", full.replace("</svg>", '<g id="dup"/><g id="dup"/></svg>'), mini, /id ripetuti/],
     ["contorno nero", full.replace(/--m-line,\s*#[0-9a-f]+/gi, "--m-line, #000000"), mini, /nero puro/],
     ["senza contorno", full.replace(/--m-line/g, "--x"), mini, /m-ol/],
