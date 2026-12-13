@@ -2,7 +2,7 @@
 // Riempie i riquadri <aside class="ad-slot" data-slot="nome"> messi da tools/annunci.mjs nei punti approvati.
 // Il codice di AdSense non si modifica: unità «Responsive» di AdSense con la misura esatta per larghezza (answer 9183363).
 // Il consenso in EEA/UK/CH lo chiede il messaggio di Google (Privacy e messaggi); AdSense aggiunge il suo link di revoca,
-// il pulsante «Impostazioni privacy e cookie» nel piè è un accesso in più dentro l'app.
+// il pulsante «Impostazioni privacy e cookie» nelle Impostazioni è un accesso in più dentro l'app.
 // Chi chiama decide quando: mai sopra il wizard o una finestra, mai su schermate senza contenuto.
 import { CONFIG } from "./config.js";
 import { t } from "./i18n.js";

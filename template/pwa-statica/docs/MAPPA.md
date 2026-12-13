@@ -19,6 +19,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `js/legal.js` | R14: privacy e condizioni d'uso da accettare al primo avvio e a ogni nuova versione del testo (POLICY_VERSION). | `POLICY_VERSION`, `accepted`, `gate`, `showLegal` |
 | `js/lista.js` | R21 Aggiornamenti in pagina: una lista si aggiorna elemento per elemento (per chiave), senza ricostruire | `aggiornaLista`, `focusDopo` |
 | `js/logic/backup.js` | R18: esporta e importa i dati da file (copia di sicurezza, passaggio a un altro dispositivo). Logica pura. | `makeBackup`, `readBackup` |
+| `js/logic/info.js` | R07: dove si mostrano versione e Condividi (scelta fatta alla creazione, CONFIG.version e CONFIG.share). | `POSTI`, `infoPlaces` |
 | `js/logic/items.js` | Logica pura: niente DOM, testabile con node --test. | `addItem`, `removeItem` |
 | `js/mascot-fx.js` | R02: effetti della mascotte (scintille, cuori, coriandoli) in un livello sopra la pagina. Solo transform e opacity; | `burst` |
 | `js/mascot-kit.js` | Kit della mascotte (R01): parti kawaii già curate e provate. | `MOODS`, `GROUPS`, `PARTS`, `isColor`, `tint`, `star4`, `rnd`, `COATS`, `coat`, `palette`, `buildMascot` |
@@ -55,7 +56,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tools/privacy-check.mjs` | Blocca commit e pubblicazione se nei file finiscono dati sensibili (R20). Identico in app-forge e nel modello. | `MAX_BYTES`, `RULES`, `norm`, `hash`, `scanText` |
 | `tools/test-reporter.mjs` | Reporter compatto per node --test: costa pochi token agli agenti che leggono l'output di npm test. |  |
 | `tools/ui-audit.mjs` | R09–R11: controllo dell'interfaccia con Playwright + axe-core (WCAG 2.2 AA). |  |
-| `tools/ui-geometria.mjs` | Geometria del controllo del wizard (tools/ui-audit.mjs): funzioni pure, provate in tests/ui-geometria.test.mjs. | `scarto`, `bersaglio` |
+| `tools/ui-geometria.mjs` | Geometria del controllo del wizard (tools/ui-audit.mjs): funzioni pure, provate in tests/ui-geometria.test.mjs. | `scarto`, `bersaglio`, `eBarraInBasso`, `problemiBarra` |
 | `tools/verifica.mjs` | Skill verifica: tutti i controlli automatici in fila, senza fermarsi al primo errore, con una riga per controllo. | `STEPS`, `esito` |
 | `tools/versione.mjs` | R06, R13, R14: nuova versione in un colpo solo, senza dimenticare nessun posto (skill rilascio). | `next`, `changelog`, `addStep` |
 | `tests/ads.test.mjs` | js/ads.js (skill pubblicita): codice AdSense standard a misura fissa, niente impressioni da bot o in locale. |  |
@@ -65,6 +66,7 @@ poi `grep -n` sul file giusto e leggi solo le righe utili. Non leggere `vendor/`
 | `tests/finestra.test.mjs` | R22: finestre dell'app al posto di alert/confirm/prompt; esito della finestra e nessun alert nel modello. |  |
 | `tests/i18n.test.mjs` |  |  |
 | `tests/icona-app.test.mjs` | R04: proporzioni dell'icona (tools/icona-app.mjs). |  |
+| `tests/info.test.mjs` | R07 e R11: versione e Condividi dove li ha scelti il proprietario; niente sotto la barra in basso. |  |
 | `tests/items.test.mjs` |  |  |
 | `tests/lista.test.mjs` | R21: aggiornaLista riusa i nodi esistenti (niente lista ricostruita) e mette i nuovi al posto giusto. |  |
 | `tests/loudness.test.mjs` |  |  |

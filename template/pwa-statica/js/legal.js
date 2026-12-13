@@ -51,7 +51,7 @@ export async function gate({ mascotSvg = "", askStats = false } = {}) {
   return { stats };
 }
 
-/** Testo completo, sempre consultabile dal piè di pagina. */
+/** Testo completo, sempre consultabile dalle Impostazioni («Privacy e condizioni»). */
 export async function showLegal() {
   const L = await texts(), d = sheet("legalView");
   d.innerHTML = `<form method="dialog" class="sheet"><div class="sheet-head"><h2 id="legalViewT">${esc(L.title)}</h2>

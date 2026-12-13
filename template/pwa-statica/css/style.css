@@ -49,7 +49,10 @@ body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; bac
   box-shadow: var(--shadow); border-bottom: var(--border) solid var(--line); position: sticky; top: 0; z-index: 10; }
 .logo { width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; }
 .logo svg { width: 100%; height: 100%; display: block; }
-.title { font-size: clamp(1rem, 4vw, 1.25rem); margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logo { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } /* pressione lunga (R07) senza menu del browser */
+.ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.title { font-size: clamp(1rem, 4vw, 1.25rem); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ver { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
 .tools { display: flex; gap: var(--s1); flex: none; }
 .icon-btn { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border-radius: var(--radius-s);
   border: var(--border) solid transparent; background: transparent; color: var(--ink); font-size: 1.35rem; cursor: pointer; }
@@ -90,8 +93,10 @@ main:focus { outline: none; }
 .list li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .list .icon-btn { color: var(--muted); font-size: 1.2rem; }
 .link { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--tap); padding: 0 var(--s2); }
-.foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1) var(--s3); color: var(--muted); font-size: .85rem; padding: var(--s3) var(--s4) var(--s5); text-align: center; }
-.ver { font-variant-numeric: tabular-nums; }
+.about { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1) var(--s3); color: var(--muted); font-size: .85rem; padding-top: var(--s3); border-top: var(--border) solid var(--line); text-align: center; }
+/* R11: barra di navigazione in basso. Ultima cosa del body (dopo main): attaccata al bordo inferiore, niente sotto. */
+.tabbar { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: space-around; background: var(--surface);
+  border-top: var(--border) solid var(--line); padding: var(--s1) var(--s2) calc(var(--s1) + env(safe-area-inset-bottom)); }
 
 /* Finestre */
 dialog { border: var(--border) solid var(--line); border-radius: var(--radius); padding: 0; background: var(--surface); color: var(--ink);
