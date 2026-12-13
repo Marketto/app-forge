@@ -7,6 +7,7 @@ import { leggiApp, testiLegali, rileva, controlla as controllaLegale } from "./l
 import fs from "node:fs";
 import { appProfilo } from "./profilo.mjs";
 import { trova as trovaFinestre } from "./finestre.mjs";
+import { controlla as barraBasso } from "./barra-basso.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -84,8 +85,13 @@ export function controlla(dir) {
   add(ver.length > 0 || !!pkg.version, 6, "Versione in un posto solo", ver[0] || (pkg.version ? `package.json ${pkg.version}` : "manca"));
 
   // R07 Versione e Condividi
-  add(any(code, /APP_VERSION|__APP_VERSION__|VITE_APP_VERSION|appVersion|version\.js/), 7, "Versione visibile nell'app", "");
-  add(any(code, /navigator\.share/), 7, "Pulsante Condividi (navigator.share)", "");
+  // Se mostrarli e dove lo sceglie il proprietario (CONFIG.version / CONFIG.share): con «no» non servono.
+  const cfgTxt = has(/(^|\/)config\.(js|ts|json)$/).map(text).join("\n");
+  const scelta = k => (new RegExp(`["']?${k}["']?\\s*:\\s*["'](alto|mascotte|impostazioni|no)["']`).exec(cfgTxt) || [])[1];
+  if (scelta("version") === "no") add(NA, 7, "Versione", "scelta: non mostrarla");
+  else add(any(code, /APP_VERSION|__APP_VERSION__|VITE_APP_VERSION|appVersion|version\.js/), 7, "Versione visibile nell'app", scelta("version") ? `posto: ${scelta("version")}` : "");
+  if (scelta("share") === "no") add(NA, 7, "Condividi", "scelta: non mostrarlo");
+  else add(any(code, /navigator\.share/), 7, "Pulsante Condividi (navigator.share)", scelta("share") ? `posto: ${scelta("share")}` : "");
 
   // R08 Lingue
   const LANG = /(^|\/)[a-z]{2,3}([-_][A-Za-z]{2,4})?\.(json|js|ts)$/;
@@ -126,6 +132,7 @@ export function controlla(dir) {
   add(fixed <= 10, 10, "Colori solo da variabili", `${fixed} righe CSS con colori fissi fuori dalle variabili`);
   add(any(has(/\.html$/), /name=["']viewport["']/) || native, 11, "Viewport per telefoni", "");
   add(has(/ui[-_]?audit|e2e|layout[-_]?check/i).filter(f => /\.(m?js|ts)$/.test(f)).length > 0, 11, "Controllo automatico layout (overflow, sovrapposizioni)", "");
+  { const b = barraBasso(dir); if (b.barre.length) add(!b.problemi.length, 11, "Barra in basso attaccata al bordo, niente sotto (né versione né link)", b.problemi.map(p => `${p.file}:${p.riga} ${p.barra} → ${p.cosa}`).join("; ")); }
 
   // R21 Aggiornamenti in pagina e tastiera
   if (!native) {
@@ -168,7 +175,7 @@ export function controlla(dir) {
     const okAds = legal.some(f => /adsense|adssettings/i.test(text(f)));
     add(okAds, 14, "Privacy che parla della pubblicità AdSense", okAds ? "" : "aggiungi il paragrafo AdSense (skill pubblicita, npx github:Marketto/app-forge annunci applica)");
     const rev = any(code, /showRevocationMessage/);
-    add(rev, 15, "Revoca del consenso alla pubblicità («Impostazioni privacy e cookie»)", rev ? "" : "pulsante nel piè che chiama googlefc.showRevocationMessage (skill pubblicita)");
+    add(rev, 15, "Revoca del consenso alla pubblicità («Impostazioni privacy e cookie»)", rev ? "" : "pulsante nelle Impostazioni che chiama googlefc.showRevocationMessage (skill pubblicita)");
   }
   const stats = any(code, /goatcounter|plausible|umami|simpleanalytics/i);
   add(stats, 15, "Statistiche anonime d'uso", "");

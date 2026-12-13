@@ -22,7 +22,7 @@ Al massimo **7 miglioramenti**, in quest'ordine di importanza:
 3. accessibilità, temi, layout (R09, R10, R11);
 4. lingue (R08);
 5. test e struttura del codice (R19);
-6. mascotte, personaggi e icone (R01–R04, skill `verifica-mascotte`: `mascotte.mjs controlla`), versione e Condividi (R07);
+6. mascotte, personaggi e icone (R01–R04, skill `verifica-mascotte`: `mascotte.mjs controlla`), versione e Condividi (R07: se mancano le scelte `version`/`share`, fai le due domande di `nuova-app` 10–11) e niente sotto la barra in basso (R11, `controlla-app`);
 7. wizard, statistiche, musica, background, cloud (R13, R15–R18);
 8. soluzione agentica (skill `agentica`: `agentica.mjs misura` e `controlla`): guida corta, router, skill e agenti, doppioni con il plugin.
 Per ognuno: codice della regola, cosa, perché in una riga, lavoro (piccolo/medio/grande), da dove prenderlo: il modello `template/pwa-statica` (temi, wizard, legale, statistiche, font di icone, audit UI) o un'altra app. Le domande «chiedi» non grafiche (mascotte sì/no, musica, cloud, sostegno: niente / donazione / pubblicità AdSense con la skill `pubblicita`) falle qui, a scelta; le alternative grafiche (mascotte, palette, icone, varianti) solo nella pagina della skill `proposte` (R00).

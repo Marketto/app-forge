@@ -7,7 +7,7 @@ description: Dal bug alla causa vera, con la prova, prima di correggere. Usala p
 Mette in pratica «verifica, non indovinare»: niente correzioni su un'ipotesi.
 
 1. **Casistica**: cerca il sintomo in `docs/CASISTICA.md` dell'app e di app-forge (https://github.com/Marketto/app-forge/blob/main/docs/CASISTICA.md). Se c'è, parti da lì e verifica che sia proprio quel caso.
-2. **Riproduci**: scrivi i passi esatti (larghezza, tema, lingua, prima apertura o no, online/offline). Se non riesci, chiedi UN dato mirato (schermata, passi, versione mostrata nel piè).
+2. **Riproduci**: scrivi i passi esatti (larghezza, tema, lingua, prima apertura o no, online/offline). Se non riesci, chiedi UN dato mirato (schermata, passi, versione dell'app, dove è mostrata (R07)).
 3. **Ultima versione**: controlla che succeda ancora sull'ultimo `main` (`git pull`). Sparito? Fermati e dillo.
 4. **Percorso**: segui il codice dall'azione (clic, evento, avvio) alla riga sbagliata, con `docs/MAPPA.md` e `grep -n`; leggi solo le righe utili.
 5. **Causa in due righe** con la prova (riga di codice, output, schermata prima/dopo).

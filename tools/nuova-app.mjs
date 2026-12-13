@@ -7,6 +7,7 @@
 // Facoltative, da chiedere: --firma noreply|noreply-assisted|noreply-coautore (regola sulle firme dei commit, R20)
 //                           --sostegno https://… (link «Sostieni il progetto»)  --pubblicita (voce in TODO: skill pubblicita)
 //                           --licenza mit|polyform-nc (mit = uso libero; polyform-nc = gratis solo non commerciale)
+// R07: --versione alto|mascotte|impostazioni|no  --condividi alto|mascotte|impostazioni|no (predefinito: alto, accanto alla mascotte)
 import fs from "node:fs";
 import { LICENZE, polyformNC } from "./licenze.mjs";
 import { profilo, haProfilo, fileProfilo } from "./profilo.mjs";
@@ -58,6 +59,11 @@ if (bad.length) { console.error(`--sync: valori ammessi dropbox, gdrive, webdav 
 const FIRME = { noreply: "nessuna", "noreply-assisted": "assisted-by", "noreply-coautore": "co-autore" };
 if (opt.licenza !== undefined && !LICENZE[opt.licenza]) { console.error(`--licenza: ${Object.keys(LICENZE).join(", ")}`); process.exit(1); }
 if (opt.firma !== undefined && !FIRME[opt.firma]) { console.error(`--firma: ${Object.keys(FIRME).join(", ")}`); process.exit(1); }
+const POSTI = ["alto", "mascotte", "impostazioni", "no"];
+for (const k of ["versione", "condividi"]) {
+  if (opt[k] !== undefined && !POSTI.includes(opt[k])) { console.error(`--${k}: ${POSTI.join(" | ")}`); process.exit(1); }
+  if (opt[k] === "mascotte" && noMascot) { console.error(`--${k} mascotte: con --senza-mascotte scegli alto, impostazioni o no`); process.exit(1); }
+}
 if (opt.sostegno !== undefined && !/^https:\/\/\S+$/.test(String(opt.sostegno))) { console.error("--sostegno: un indirizzo https://…"); process.exit(1); }
 if (opt.goatcounter !== undefined && !/^[a-z0-9-]+$/.test(String(opt.goatcounter))) { console.error("--goatcounter: solo minuscole, numeri e trattini (il codice del sito GoatCounter)"); process.exit(1); }
 const dest = path.resolve(opt.dest || (inForge ? path.join(ROOT, "..", opt.id) : opt.id));
@@ -85,7 +91,7 @@ if (fs.existsSync(path.join(dest, "gitignore"))) fs.renameSync(path.join(dest, "
 
 // Scelte → js/config.js
 fs.writeFileSync(path.join(dest, "js/config.js"), `// Scelte fatte alla creazione dell'app (tools/nuova-app.mjs). Cambiale qui, non sparse nel codice.
-export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__, support: opt.sostegno ? { type: "donazione", url: opt.sostegno } : null, ads: null }, null, 2)};
+export const CONFIG = ${JSON.stringify({ id: opt.id, mascot: !noMascot, music: !!opt.musica, version: opt.versione || "alto", share: opt.condividi || "alto", background: !!opt.background, goatcounter: typeof opt.goatcounter === "string" ? opt.goatcounter : "", sync, repo: vars.__REPO__, support: opt.sostegno ? { type: "donazione", url: opt.sostegno } : null, ads: null }, null, 2)};
 `);
 if (sync.length) fs.appendFileSync(path.join(dest, "docs/TODO.md"), `- [ ] Salvataggio cloud (${sync.join(", ")}): porta una sync già fatta (\`js/sync/\`, vedi il profilo) con la skill porta-funzione e citala nella privacy (R18, R14).${sync.some(s => s !== "webdav") ? " Chiedi al proprietario se vuole l'icona per registrare l'app presso il servizio (skill icona-cloud): si fa solo se la vuole." : ""}\n`);
 if (noMascot) fs.rmSync(path.join(dest, "tests/mascot.test.mjs"), { force: true }); // il simbolo dell'app non ha stati né occhi

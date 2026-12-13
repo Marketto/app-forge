@@ -90,7 +90,10 @@ test("nuova-app: firme, sostegno, hook, comandi e mappa", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "af-new-"));
   const dest = path.join(dir, "app");
   execFileSync("node", ["tools/nuova-app.mjs", "--id", "prova-x", "--nome", "Prova", "--mascotte", "Momo", "--animale", "ornitorinco", "--colore", "#ffd6a5",
-    "--firma", "noreply-assisted", "--sostegno", "https://ko-fi.com/esempio", "--prova", "--dest", dest], { stdio: "pipe" });
+    "--firma", "noreply-assisted", "--sostegno", "https://ko-fi.com/esempio", "--versione", "mascotte", "--prova", "--dest", dest], { stdio: "pipe" });
+  const cfg = fs.readFileSync(path.join(dest, "js/config.js"), "utf8");
+  assert.match(cfg, /"version": "mascotte"/); assert.match(cfg, /"share": "alto"/, "R07: Condividi in alto se non scelto");
+  assert.doesNotMatch(fs.readFileSync(path.join(dest, "index.html"), "utf8"), /<footer/, "R07/R11: niente piè di pagina");
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dest, "tools/commit-policy.json"), "utf8")), { autore: "noreply", firme: "assisted-by" });
   assert.match(fs.readFileSync(path.join(dest, "js/config.js"), "utf8"), /"url": "https:\/\/ko-fi\.com\/esempio"/);
   const s = JSON.parse(fs.readFileSync(path.join(dest, ".claude/settings.json"), "utf8"));
@@ -102,6 +105,8 @@ test("nuova-app: firme, sostegno, hook, comandi e mappa", async () => {
   assert.ok(!fs.existsSync(path.join(dest, ".claude/agents/revisore-correttezza.md")));
   assert.equal(execFileSync("node", ["tools/mappa.mjs", "--check"], { cwd: dest, encoding: "utf8" }).trim(), "Mappa OK");
   assert.throws(() => execFileSync("node", ["tools/nuova-app.mjs", "--id", "y", "--nome", "Y", "--mascotte", "M", "--animale", "tapiro", "--colore", "#ffd6a5", "--firma", "boh", "--prova", "--dest", path.join(dir, "y")], { stdio: "pipe" }));
+  assert.throws(() => execFileSync("node", ["tools/nuova-app.mjs", "--id", "z", "--nome", "Z", "--mascotte", "M", "--animale", "tapiro", "--colore", "#ffd6a5", "--versione", "piede", "--prova", "--dest", path.join(dir, "z")], { stdio: "pipe" }), "posto non valido");
+  assert.throws(() => execFileSync("node", ["tools/nuova-app.mjs", "--id", "w", "--nome", "W", "--mascotte", "M", "--animale", "tapiro", "--colore", "#ffd6a5", "--senza-mascotte", "--condividi", "mascotte", "--prova", "--dest", path.join(dir, "w")], { stdio: "pipe" }), "pressione lunga senza mascotte");
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

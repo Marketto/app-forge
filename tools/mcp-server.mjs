@@ -71,6 +71,8 @@ const TOOLS = [
         goatcounter: { type: "string", description: "R15: codice del sito GoatCounter per le statistiche anonime" },
         firma: { enum: ["noreply", "noreply-assisted", "noreply-coautore"], description: "R20: regola sulle firme dei commit (vuoto = nessuna regola)" },
         sostegno: { type: "string", description: "link https per donazioni (vuoto = niente sostegno)" },
+        versione: { type: "string", enum: ["alto", "mascotte", "impostazioni", "no"], description: "R07: dove mostrare la versione (predefinito alto, accanto alla mascotte)" },
+        condividi: { type: "string", enum: ["alto", "mascotte", "impostazioni", "no"], description: "R07: dove mostrare Condividi (predefinito alto)" },
         pubblicita: { type: "boolean", description: "pubblicità Google AdSense scelta: voce in TODO per la skill pubblicita dopo la prima versione" },
         licenza: { enum: ["mit", "polyform-nc"], description: "mit = uso libero anche commerciale; polyform-nc = gratis solo per uso non commerciale, per il resto si contatta l'autore (vuoto = mit)" },
       },
@@ -89,6 +91,8 @@ const TOOLS = [
       if (a.autore) args.push("--autore", a.autore);
       if (a.firma) args.push("--firma", a.firma);
       if (a.sostegno) args.push("--sostegno", a.sostegno);
+      if (a.versione) args.push("--versione", a.versione);
+      if (a.condividi) args.push("--condividi", a.condividi);
       if (a.pubblicita) args.push("--pubblicita");
       if (a.licenza) args.push("--licenza", a.licenza);
       const r = spawnSync(process.execPath, [path.join(ROOT, "tools/nuova-app.mjs"), ...args], { encoding: "utf8", cwd: path.dirname(path.resolve(a.dest)) });

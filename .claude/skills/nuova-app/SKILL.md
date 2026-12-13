@@ -22,7 +22,9 @@ Usa AskUserQuestion (o una lista numerata se non c'è). Non andare avanti senza 
 7. **Firme dei commit (R20)**: «Vuoi una regola sulle firme dei commit?» → «Nessuna regola» / «Autore noreply, niente righe di co-autore» (`--firma noreply`) / «Autore noreply, solo Assisted-by» (`noreply-assisted`, es. progetti GPL) / «Autore noreply, Co-Authored-By ammessa» (`noreply-coautore`). Gli hook la fanno rispettare.
 8. **Licenza**: «Uso libero, anche commerciale (MIT)» / «Gratis solo per uso non commerciale; per il resto mi si contatta (PolyForm Noncommercial)» (`--licenza mit|polyform-nc`). Con PolyForm il contatto è la pagina delle issue del repo dell'app.
 9. **Sostegno**: «Niente» / «Link "Sostieni il progetto" (donazione)» (`--sostegno https://…`, chiedi l'indirizzo) / «Pubblicità Google AdSense» (`--pubblicita`: voce in `docs/TODO.md`; dopo la prima versione funzionante skill `pubblicita`, che propone i punti con i mockup nella pagina di proposte e applica solo quelli scelti). Un'app con pubblicità è uso commerciale: per chi non è l'autore di app-forge serve la [licenza commerciale](https://github.com/Marketto/app-forge/blob/main/COMMERCIALE.md).
-10. **Pubblico**: «Adulti» / «Tutti, anche ragazzi» / «Bambini» (con bambini: niente statistiche né annunci personalizzati, sezione «minori» con il consenso dei genitori, COPPA se anche negli Stati Uniti; skill `legale` con `--bambini`).
+10. **Versione (R07)**: «Mostrarla?» e dove → «In alto, accanto alla mascotte (consigliato)» / «Tenendo premuta la mascotte» / «Nelle Impostazioni» / «Non mostrarla» (`--versione alto|mascotte|impostazioni|no`). Senza mascotte: «In alto» la mette accanto al nome e «Tenendo premuta la mascotte» non si propone.
+11. **Condividi (R07)**, domanda a parte: stesse scelte (`--condividi alto|mascotte|impostazioni|no`). Mai sotto la barra in basso: se l'app ha schede in basso, la barra resta attaccata al bordo e sotto non va niente (R11).
+12. **Pubblico**: «Adulti» / «Tutti, anche ragazzi» / «Bambini» (con bambini: niente statistiche né annunci personalizzati, sezione «minori» con il consenso dei genitori, COPPA se anche negli Stati Uniti; skill `legale` con `--bambini`).
 
 Android/Play Store non si chiede: si fa solo se il proprietario lo chiede (skill `android`).
 
@@ -34,10 +36,11 @@ Il proprietario crea su GitHub un repo **vuoto e pubblico** con l'id scelto (min
 npm run nuova-app -- --id <id> --nome "<Nome>" --mascotte <Nome> --animale <animale> --colore "#rrggbb" \
   --categoria <Categoria> --descrizione "<una riga>" --dest ../<id> \
   [--senza-mascotte] [--musica] [--background] [--sync dropbox,gdrive,webdav] [--goatcounter <codice>] \
-  [--firma noreply|noreply-assisted|noreply-coautore] [--licenza mit|polyform-nc] [--sostegno https://…]
+  [--firma noreply|noreply-assisted|noreply-coautore] [--licenza mit|polyform-nc] [--sostegno https://…] \
+  [--versione alto|mascotte|impostazioni|no] [--condividi alto|mascotte|impostazioni|no]
 ```
 Da un altro repo (plugin): `node ${CLAUDE_PLUGIN_ROOT}/tools/nuova-app.mjs … --dest .` (non tocca il catalogo: se c'è il profilo, aggiornalo poi da app-forge con la skill `catalogo`; `--autore <utente GitHub>` se non c'è il profilo).
-Il modello ha già: icone in font (R03), installazione (R05), offline e aggiornamenti (R06), versione e Condividi (R07), temi chiaro/scuro/alto contrasto/daltonici (R10), wizard (R13), consenso con scarico di responsabilità (R14), statistiche con consenso (R15), musica facoltativa con volume misurato (R16), Worker (R17), audit dell'interfaccia (R09–R11), hook automatici e controlli git (R20), mappa del codice, decisioni, casistica, licenze, comandi rapidi, tag automatici. Le scelte vanno in `js/config.js`.
+Il modello ha già: icone in font (R03), installazione (R05), offline e aggiornamenti (R06), versione e Condividi dove scelti (R07), barra in basso pronta (`.tabbar`, R11), temi chiaro/scuro/alto contrasto/daltonici (R10), wizard (R13), consenso con scarico di responsabilità (R14), statistiche con consenso (R15), musica facoltativa con volume misurato (R16), Worker (R17), audit dell'interfaccia (R09–R11), hook automatici e controlli git (R20), mappa del codice, decisioni, casistica, licenze, comandi rapidi, tag automatici. Le scelte vanno in `js/config.js`.
 
 ## 5. Prima dei contenuti
 - Requisiti del piano in `docs/REQUISITI.md` (ogni cambio futuro parte da lì).

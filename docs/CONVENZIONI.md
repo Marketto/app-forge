@@ -12,7 +12,7 @@ nel modello `template/pwa-statica` (punto di partenza di ogni app nuova). Esempi
 | R04 Icona dell'app | `tools/icons.mjs` (ingombro misurato nel browser) + `tools/icona-app.mjs` (proporzioni, gradiente, puntini; testato) + `iconGradient` in `tools/colors.mjs`; accessorio in `SPEC.accessory` di `js/mascot.js` |
 | R05 Installabile | `js/install.js`, `manifest.webmanifest` |
 | R06 Offline e aggiornamenti | `sw.js`, `js/update.js`, `pages.yml` (versione nella cache) |
-| R07 Versione e Condividi | piè di pagina, `js/share.js` |
+| R07 Versione e Condividi | dove sceglie il proprietario (`CONFIG.version`/`share`, predefinito in alto accanto alla mascotte), `js/logic/info.js`, `js/share.js`; mai sotto la barra in basso |
 | R08 42 lingue | `js/i18n.js` (`LINGUE`), `tools/i18n-check.mjs --tutte` |
 | R09 Accessibilità | `tools/ui-audit.mjs` (axe, WCAG 2.2 AA) |
 | R10 Temi | `css/style.css`, `js/theme.js` (auto, chiaro, scuro, contrasto, daltonici) |

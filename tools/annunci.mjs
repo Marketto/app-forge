@@ -126,7 +126,7 @@ export function legaleAds(legal, lang, { age = 0 } = {}) {
   return { legal: out, avvisi };
 }
 
-/** Frase del piè «I tuoi dati restano su questo dispositivo»: con la pubblicità vale solo per i dati inseriti. */
+/** Frase delle Impostazioni (`ui.privacy`) «I tuoi dati restano su questo dispositivo»: con la pubblicità vale solo per i dati inseriti. */
 export function piedeAds(loc, lang) {
   const t = TESTI[lang];
   if (!t || !loc["ui.privacy"]) return loc;
@@ -261,7 +261,7 @@ export function applica(app, specFile, client, eta) {
   // Tutto o niente: si preparano tutti i file, si scrivono solo se nessuno dà errore.
   const f = n => path.join(app, n), out = new Map(), avvisi = [];
   const manca = ["js/ads.js"].filter(n => !fs.existsSync(f(n)));
-  if (manca.length || !/id="adsPrivacy"/.test(fs.readFileSync(f("index.html"), "utf8"))) throw new Error("App senza i pezzi della pubblicità del modello (js/ads.js, pulsante #adsPrivacy nel piè, CSS .ad-slot, chiavi ads.*): portali dal modello con la skill porta-funzione");
+  if (manca.length || !/id="adsPrivacy"/.test(fs.readFileSync(f("index.html"), "utf8"))) throw new Error("App senza i pezzi della pubblicità del modello (js/ads.js, pulsante #adsPrivacy nelle Impostazioni, CSS .ad-slot, chiavi ads.*): portali dal modello con la skill porta-funzione");
   let html = fs.readFileSync(f("index.html"), "utf8");
   const [, main = ""] = html.match(/<main[\s\S]*<\/main>/) ? [null, html.match(/<main[\s\S]*<\/main>/)[0]] : [];
   for (const p of si) {
@@ -292,10 +292,10 @@ export function applica(app, specFile, client, eta) {
     `AdSense → Siti: aggiungi ${user}.github.io. Serve una home con contenuto in https://${user}.github.io/ (repo ${user}/${user}.github.io) con il codice di verifica di AdSense`,
     `ads.txt nella radice del sito (repo ${user}/${user}.github.io, o nel tuo dominio) con la riga: google.com, ${client.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0`,
     `AdSense → Annunci → Per unità pubblicitaria: un'unità display «Responsive» per ${si.map(id).join(", ")} (la misura esatta la sceglie js/ads.js); i numeri in CONFIG.ads.slots`,
-    "AdSense → Privacy e messaggi → Regolamenti europei: attiva il messaggio di consenso di Google (obbligatorio in EEA, UK, CH); il pulsante «Impostazioni privacy e cookie» è già nel piè",
+    "AdSense → Privacy e messaggi → Regolamenti europei: attiva il messaggio di consenso di Google (obbligatorio in EEA, UK, CH); il pulsante «Impostazioni privacy e cookie» è già nelle Impostazioni dell'app",
     "AdSense → Controllo bloccante → reti pubblicitarie: se le reti terze restano attive sono elencate nel messaggio di Google (la privacy rimanda lì)",
     ...(altre.length ? [`Testi legali di ${altre.length} lingue con il testo inglese: riassunto, paragrafo 1, paragrafo AdSense e diritti, più «ui.privacy» e «ads.*» in locales/<lingua>.json, con la skill traduzioni (legal-check --tutte) nello stesso commit`] : []),
-    "Rileggi la privacy (paragrafi 1, 3 e 4) e il piè: devono dire il vero (skill verifica-testi)",
+    "Rileggi la privacy (paragrafi 1, 3 e 4) e la frase sui dati nelle Impostazioni: devono dire il vero (skill verifica-testi)",
     "Rilascio con npm run versione (POLICY_VERSION sale: gli utenti riaccettano)",
   ] };
 }
